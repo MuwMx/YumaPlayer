@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -44,12 +44,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoritePainter
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.ui.theme.LocalYumaArtworkSurfaceColor
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.utils.makeTimeString
 
 @Composable
@@ -64,6 +72,11 @@ fun SpotifyLikedHeaderHero(
     onShuffle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val coverRadius = (tokens.cornerRadiusDp * (SettingsDimensions.LibraryCardRadius.value / 16f)).coerceAtMost(32f)
+    val coverShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = coverRadius)
+    val pillShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 24f)
+
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -73,26 +86,49 @@ fun SpotifyLikedHeaderHero(
                 Modifier
                     .padding(top = SettingsDimensions.SpaceS, bottom = 20.dp),
         ) {
+            val coverMaskColor = LocalYumaArtworkSurfaceColor.current.takeOrElse { MaterialTheme.colorScheme.surface }
             Surface(
                 modifier =
                     Modifier
                         .size(240.dp)
-                        .shadow(
-                            elevation = 24.dp,
-                            shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
-                            spotColor =
-                                gradientColors.getOrNull(0)?.copy(alpha = SettingsDimensions.AlphaLow)
-                                    ?: MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+                        .yumaHardShadow(shape = coverShape, enabled = tokens.hardShadowEnabled)
+                        .then(
+                            if (tokens.pixelCornersEnabled) {
+                                Modifier.yumaCoverBorder(
+                                    shape = coverShape,
+                                    tokens = tokens,
+                                    maskColor = coverMaskColor,
+                                )
+                            } else {
+                                Modifier
+                                    .shadow(
+                                        elevation = if (tokens.hardShadowEnabled) 0.dp else 24.dp,
+                                        shape = coverShape,
+                                        spotColor =
+                                            gradientColors.getOrNull(0)?.copy(alpha = SettingsDimensions.AlphaLow)
+                                                ?: MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+                                    )
+                                    .yumaCoverBorder(coverShape, tokens)
+                            },
                         ),
-                shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
-                color = MaterialTheme.colorScheme.errorContainer,
+                shape = coverShape,
+                color = if (tokens.pixelCornersEnabled) Color.Transparent else MaterialTheme.colorScheme.errorContainer,
             ) {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .then(
+                                if (tokens.pixelCornersEnabled) {
+                                    Modifier.background(MaterialTheme.colorScheme.errorContainer)
+                                } else {
+                                    Modifier
+                                },
+                            ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.favorite),
+                        painter = yumaFavoritePainter(isLiked = true),
                         contentDescription = null,
                         modifier = Modifier.size(80.dp),
                         tint = MaterialTheme.colorScheme.error,
@@ -170,11 +206,12 @@ fun SpotifyLikedHeaderHero(
                             pressedScale = SettingsAnimations.PressScale,
                             onClick = onRefresh,
                         )
+                        .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                         .yumaGlassCard(
-                            shape = CircleShape,
+                            shape = pillShape,
                             backgroundColor = LocalYumaColors.current.glassBackground,
                         )
-                        .clip(CircleShape)
+                        .clip(pillShape)
                         .semantics(mergeDescendants = true) {
                             contentDescription = refreshLabel
                             role = Role.Button
@@ -189,6 +226,28 @@ fun SpotifyLikedHeaderHero(
                 )
             }
 
+            val playBgColor =
+                if (hasTracks) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.primary.copy(alpha = SettingsDimensions.AlphaDisabled)
+                }
+            val pixelPlayBgColor =
+                if (hasTracks) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    lerp(
+                        MaterialTheme.colorScheme.surface,
+                        MaterialTheme.colorScheme.primary,
+                        SettingsDimensions.AlphaDisabled,
+                    )
+                }
+            val pixelPlayFgColor = rememberYumaPixelOnColor(pixelPlayBgColor)
+            val resolvedPlayContentColor = if (tokens.pixelCornersEnabled) {
+                if (hasTracks) pixelPlayFgColor else pixelPlayFgColor.copy(alpha = SettingsDimensions.AlphaDisabled)
+            } else {
+                if (hasTracks) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimary.copy(alpha = SettingsDimensions.AlphaDisabled)
+            }
             Box(
                 modifier =
                     Modifier
@@ -199,16 +258,28 @@ fun SpotifyLikedHeaderHero(
                             pressedScale = SettingsAnimations.PressScale,
                             onClick = onPlay,
                         )
-                        .background(
-                            color =
-                                if (hasTracks) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.primary.copy(alpha = SettingsDimensions.AlphaDisabled)
-                                },
-                            shape = CircleShape,
+                        .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
+                        .then(
+                            if (tokens.pixelCornersEnabled) {
+                                Modifier.yumaPixelSurface(
+                                    backgroundColor = pixelPlayBgColor,
+                                    borderColor =
+                                        MaterialTheme.colorScheme.outlineVariant.copy(
+                                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                        ),
+                                    borderWidth = tokens.borderWidthDp.dp,
+                                    cornerRadiusDp = 24f,
+                                    tokens = tokens,
+                                )
+                            } else {
+                                Modifier
+                                    .background(
+                                        color = playBgColor,
+                                        shape = pillShape,
+                                    )
+                                    .clip(pillShape)
+                            },
                         )
-                        .clip(CircleShape)
                         .semantics(mergeDescendants = true) {
                             role = Role.Button
                         },
@@ -222,12 +293,7 @@ fun SpotifyLikedHeaderHero(
                     Icon(
                         painter = painterResource(R.drawable.play),
                         contentDescription = null,
-                        tint =
-                            if (hasTracks) {
-                                MaterialTheme.colorScheme.onPrimary
-                            } else {
-                                MaterialTheme.colorScheme.onPrimary.copy(alpha = SettingsDimensions.AlphaDisabled)
-                            },
+                        tint = resolvedPlayContentColor,
                         modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -235,12 +301,7 @@ fun SpotifyLikedHeaderHero(
                         text = stringResource(R.string.play),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
-                        color =
-                            if (hasTracks) {
-                                MaterialTheme.colorScheme.onPrimary
-                            } else {
-                                MaterialTheme.colorScheme.onPrimary.copy(alpha = SettingsDimensions.AlphaDisabled)
-                            },
+                        color = resolvedPlayContentColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -256,11 +317,12 @@ fun SpotifyLikedHeaderHero(
                             pressedScale = SettingsAnimations.PressScale,
                             onClick = onShuffle,
                         )
+                        .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                         .yumaGlassCard(
-                            shape = CircleShape,
+                            shape = pillShape,
                             backgroundColor = LocalYumaColors.current.glassBackground,
                         )
-                        .clip(CircleShape)
+                        .clip(pillShape)
                         .semantics(mergeDescendants = true) {
                             contentDescription = shuffleLabel
                             role = Role.Button
@@ -291,10 +353,13 @@ private fun MetadataChip(
     text: String,
     modifier: Modifier = Modifier,
 ) {
-    val chipShape = remember { RoundedCornerShape(SettingsDimensions.LibraryCardRadius) }
+    val tokens = LocalYumaDesignTokens.current
+    val chipRadius = (tokens.cornerRadiusDp * (SettingsDimensions.LibraryCardRadius.value / 16f)).coerceAtMost(32f)
+    val chipShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = chipRadius)
     Row(
         modifier =
             modifier
+                .yumaHardShadow(shape = chipShape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
                     shape = chipShape,
                     backgroundColor = LocalYumaColors.current.glassBackground,

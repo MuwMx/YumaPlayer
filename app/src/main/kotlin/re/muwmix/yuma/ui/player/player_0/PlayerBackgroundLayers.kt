@@ -185,7 +185,7 @@ fun PlayerBackgroundLayers(
         maxOf(currentLyricsProvider(), queueFadeFraction)
     }
     val effectiveCanvasMirrorAlpha: () -> Float = {
-        if (!isCanvasBlurMode) {
+        if (!isCanvasBlurMode || !canvasGlassState.hasContent) {
             0f
         } else {
             val sheetFade = canvasSheetFade(currentExpansionProvider())
@@ -293,11 +293,22 @@ fun PlayerBackgroundLayers(
                 isVideoReady = isVideoOrCanvasReady,
                 expansionFractionProvider = expansionFractionProvider,
                 overlayFractionProvider = mirrorOverlayFraction,
-                upright = state.isImmersiveEnabled || coverMorphState != null,
+                upright = state.isImmersiveEnabled,
                 coverRectProvider = { coverMorphState?.immersiveRect() },
                 magnifyProvider = { 1f },
                 videoAlphaProvider = { currentCanvasMirrorVideoAlpha },
                 modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        if (needsBlur || isCanvasBlurMode) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = maxOf(blurOverlayAlpha, effectiveCanvasMirrorAlpha()).coerceIn(0f, 1f)
+                    }
+                    .background(Color.Black.copy(alpha = 0.35f)),
             )
         }
 
@@ -373,7 +384,7 @@ fun PlayerBackgroundLayers(
                         .align(Alignment.TopCenter)
                         .graphicsLayer {
                             val f = currentExpansionProvider().coerceIn(0f, 1f)
-                            alpha = ((f - 0.60f) / 0.35f).coerceIn(0f, 1f)
+                            alpha = liveMediaMorphFade(f)
                         }
                         .artworkBottomFade(immersiveTransitionAlpha * queueArtworkFade)
                 )

@@ -27,8 +27,10 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.about.AboutContributorsUiState
 
 @Composable
@@ -57,11 +59,21 @@ internal fun ContributorsSection(
             }
 
             else -> {
+                val tokens = LocalYumaDesignTokens.current
+                val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+                val statusShape = RoundedCornerShape(18.dp)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(end = shadowPad, bottom = shadowPad)
+                        .yumaHardShadow(
+                            shape = statusShape,
+                            enabled = tokens.hardShadowEnabled,
+                            offsetX = 2.dp,
+                            offsetY = 2.dp,
+                        )
                         .yumaGlassCard(
-                            shape = RoundedCornerShape(18.dp),
+                            shape = statusShape,
                             backgroundColor = colors.glassBackground,
                             borderColor = colors.glassBorder,
                             strokeWidth = SettingsDimensions.GlassBorderThickness,

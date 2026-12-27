@@ -30,6 +30,7 @@ import androidx.media3.exoplayer.offline.Download.STATE_COMPLETED
 import androidx.media3.exoplayer.offline.Download.STATE_DOWNLOADING
 import androidx.media3.exoplayer.offline.Download.STATE_QUEUED
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoritePainter
 import re.muwmix.yuma.constants.SwipeLeftActionKey
 import re.muwmix.yuma.constants.SwipeRightActionKey
 import re.muwmix.yuma.utils.rememberPreference
@@ -91,7 +92,7 @@ fun SwipeToSongBox(
 @Composable
 fun ItemFavoriteBadge(modifier: Modifier = Modifier) {
     Icon(
-        painter = painterResource(R.drawable.favorite),
+        painter = yumaFavoritePainter(isLiked = true),
         contentDescription = null,
         tint = MaterialTheme.colorScheme.error,
         modifier =

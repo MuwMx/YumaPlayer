@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.extensions.metadata
 import re.muwmix.yuma.ui.component.YumaRollingText
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
@@ -114,10 +115,11 @@ internal fun QueueSheetHeader(
             ((queueFractionProvider().coerceIn(0f, 1f) - 0.85f) / 0.15f).coerceIn(0f, 1f)
         },
     ) {
+        val tokens = LocalYumaDesignTokens.current
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(CapsuleDefaults.Shape)
+                .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(CapsuleDefaults.Shape))
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

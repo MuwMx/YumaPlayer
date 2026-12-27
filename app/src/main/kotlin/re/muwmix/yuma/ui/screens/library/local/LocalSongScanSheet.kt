@@ -30,14 +30,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -58,11 +55,16 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import re.muwmix.yuma.R
 import re.muwmix.yuma.localmedia.LocalSongScanConfig
+import re.muwmix.yuma.ui.component.YumaElasticSlider
 import re.muwmix.yuma.ui.component.YumaPopupSheet
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.localmedia.LocalSongsScanState
 
 @OptIn(
@@ -85,6 +87,10 @@ internal fun LocalSongScanSheet(
     onDismiss: () -> Unit,
     onPrimaryAction: () -> Unit,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val cardRadius = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+    val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = cardRadius)
+    val pillShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 28f)
     val lastSummary = scanState.lastSummary
     val hasError = scanState.errorMessage != null
     val hasSummary = lastSummary != null
@@ -192,7 +198,7 @@ internal fun LocalSongScanSheet(
                     modifier =
                         Modifier
                             .size(80.dp)
-                            .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                            .clip(cardShape)
                             .background(heroContainerColor),
                 ) {
                     AnimatedContent(
@@ -244,8 +250,9 @@ internal fun LocalSongScanSheet(
                             Modifier
                                 .fillMaxWidth()
                                 .alpha(contentAlpha)
-                                .yumaGlassCard(shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
-                                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
+                                .yumaGlassCard(shape = cardShape)
+                                .clip(cardShape)
                                 .padding(horizontal = SettingsDimensions.BottomSheetContentPaddingH, vertical = SettingsDimensions.SpaceL),
                     ) {
                         CircularWavyProgressIndicator(
@@ -267,8 +274,9 @@ internal fun LocalSongScanSheet(
                         Modifier
                             .fillMaxWidth()
                             .alpha(contentAlpha)
-                            .yumaGlassCard(shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
-                            .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                            .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
+                            .yumaGlassCard(shape = cardShape)
+                            .clip(cardShape)
                             .padding(vertical = 6.dp),
                 ) {
                     ScanSheetInfoRow(
@@ -279,7 +287,7 @@ internal fun LocalSongScanSheet(
                             Box(
                                 modifier =
                                     Modifier
-                                        .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                                        .clip(cardShape)
                                         .background(
                                             if (hasStoragePermission) {
                                                 MaterialTheme.colorScheme.primaryContainer
@@ -370,7 +378,7 @@ internal fun LocalSongScanSheet(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.secondary,
                         )
-                        Slider(
+                        YumaElasticSlider(
                             value = minimumDurationSeconds.toFloat(),
                             onValueChange = { onMinimumDurationSecondsChange(it.roundToInt()) },
                             valueRange = 0f..180f,
@@ -495,11 +503,28 @@ internal fun LocalSongScanSheet(
                                 pressedScale = SettingsAnimations.PressScale,
                                 onClick = onPrimaryAction,
                             )
-                            .background(
-                                color = scanButtonBg,
-                                shape = CircleShape,
+                            .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
+                            .then(
+                                if (tokens.pixelCornersEnabled) {
+                                    Modifier.yumaPixelSurface(
+                                        backgroundColor = scanButtonBg,
+                                        borderColor =
+                                            MaterialTheme.colorScheme.outlineVariant.copy(
+                                                alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                            ),
+                                        borderWidth = tokens.borderWidthDp.dp,
+                                        cornerRadiusDp = 28f,
+                                        tokens = tokens,
+                                    )
+                                } else {
+                                    Modifier
+                                        .background(
+                                            color = scanButtonBg,
+                                            shape = pillShape,
+                                        )
+                                        .clip(pillShape)
+                                },
                             )
-                            .clip(CircleShape)
                             .semantics(mergeDescendants = true) {
                                 role = Role.Button
                             },
@@ -561,8 +586,9 @@ internal fun LocalSongScanSheet(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .yumaGlassCard(shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
-                                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
+                                .yumaGlassCard(shape = cardShape)
+                                .clip(cardShape)
                                 .padding(horizontal = 18.dp, vertical = 14.dp),
                     ) {
                         Icon(

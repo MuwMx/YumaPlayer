@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -33,8 +34,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import re.muwmix.yuma.ui.screens.Screens
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaMotion
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaPixelActiveSurfaceColor
 import re.muwmix.yuma.ui.theme.yumaCombinedClickable
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 import re.muwmix.yuma.constants.NavigationTabContentPaddingVertical
 import re.muwmix.yuma.constants.NavigationTabIconSize
@@ -56,6 +61,7 @@ internal fun RowScope.NavigationTabItem(
     onDoubleClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     drawSelector: Boolean = false,
+    isDragging: Boolean = false,
 ) {
     val selectionFactor by animateFloatAsState(
         targetValue = if (selected) 1f else 0f,
@@ -73,6 +79,13 @@ internal fun RowScope.NavigationTabItem(
         label = "ContentColor",
     )
 
+    val tokens = LocalYumaDesignTokens.current
+    val tabShape = if (tokens.pixelCornersEnabled) {
+        rememberYumaCardShape(tokens = tokens)
+    } else {
+        CircleShape
+    }
+
     Box(
         modifier = modifier
             .weight(1f)
@@ -81,29 +94,64 @@ internal fun RowScope.NavigationTabItem(
                 horizontal = NavigationTabSlotPaddingHorizontal,
                 vertical = NavigationTabSlotPaddingVertical,
             )
-            .clip(CircleShape)
             .yumaCombinedClickable(
                 pressedScale = NavigationTabPressedScale,
                 onClick = onClick,
                 onDoubleClick = onDoubleClick,
-            ),
+            )
+            .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(tabShape)),
         contentAlignment = Alignment.Center,
     ) {
-        if (drawSelector && selectionFactor > NavigationTabSelectorVisibleThreshold) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        val scale = lerp(NavigationTabSelectorInitialScale, 1.0f, selectionFactor)
-                        scaleX = scale
-                        scaleY = scale
-                        alpha = selectionFactor
-                    }
-                    .background(
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = NavigationTabSelectorAlpha),
-                        shape = CircleShape,
-                    ),
-            )
+        if (drawSelector && !isDragging && selectionFactor > NavigationTabSelectorVisibleThreshold) {
+            if (tokens.pixelCornersEnabled) {
+                val activeBg = rememberYumaPixelActiveSurfaceColor()
+                val borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                    alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                )
+                val outerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(18f)
+                val selectorRadiusDp = (outerRadiusDp - 4f).coerceAtLeast(tokens.pixelStepDp)
+                val selectorHorizontalInsetDp = maxOf(tokens.borderWidthDp.dp + 1.dp, 2.dp)
+                val extraVerticalInsetDp = maxOf(
+                    (4.dp - NavigationTabSlotPaddingVertical).coerceAtLeast(0.dp),
+                    (tokens.borderWidthDp.dp + 2.dp - NavigationTabSlotPaddingVertical).coerceAtLeast(0.dp),
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(
+                            horizontal = selectorHorizontalInsetDp,
+                            vertical = extraVerticalInsetDp,
+                        )
+                        .graphicsLayer {
+                            val scale = lerp(NavigationTabSelectorInitialScale, 1.0f, selectionFactor)
+                            scaleX = scale
+                            scaleY = scale
+                            alpha = selectionFactor
+                        }
+                        .yumaPixelSurface(
+                            backgroundColor = activeBg,
+                            borderColor = borderColor,
+                            borderWidth = tokens.borderWidthDp.dp,
+                            cornerRadiusDp = selectorRadiusDp,
+                            tokens = tokens,
+                        ),
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            val scale = lerp(NavigationTabSelectorInitialScale, 1.0f, selectionFactor)
+                            scaleX = scale
+                            scaleY = scale
+                            alpha = selectionFactor
+                        }
+                        .background(
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = NavigationTabSelectorAlpha),
+                            shape = tabShape,
+                        ),
+                )
+            }
         }
 
         Column(

@@ -73,6 +73,7 @@ All dimensions, paddings, and radii must be referenced directly from design toke
 * **`AlphaDisabled`:** `0.38f` (standard disabled alpha, matching `SwitchDisabledAlpha = 0.38f` and `SliderDisabledAlpha = 0.38f`), whereas `YumaRowDisabledAlpha = 0.5f` applies to disabled sheet/menu rows.
 * **`primaryContainer` / `primary`:** Dynamic accent color for active toggle pills, badges, and switch thumbs.
 * **`Semantic Token Integrity`:** Design tokens must be selected by semantic purpose, not numerical equivalence. A token describing padding must not be reused for elevation, or a horizontal spacing token for an unrelated vertical gap, solely because their values match. Introduce a properly named token when no suitable semantic token exists. Avoid unnecessary global tokens for isolated component-specific values.
+* **Tokenized & Pixel Art Theme (`YDS_PIXEL`):** Runtime material modes (`DEFAULT`, `STRICT_MONOCHROME`, `PASTEL_PIXEL`), `YumaDesignTokens`, pixel geometry primitives, hard shadows, and mascot overlay rules are documented in [YDS_PIXEL.md](YDS_PIXEL.md).
 ---
 
 ## 5. Settings & Preferences (Pattern: Glass Segmented Rows)

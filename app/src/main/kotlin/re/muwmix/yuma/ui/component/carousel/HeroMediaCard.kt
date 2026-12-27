@@ -7,9 +7,7 @@
 package re.muwmix.yuma.ui.component.carousel
 
 import android.graphics.Shader
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -22,8 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +56,14 @@ import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.heroScrollCoverMotion
 import re.muwmix.yuma.ui.screens.home.HomeLayoutConfig
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaCombinedClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.utils.resize
 
 @Composable
@@ -82,7 +86,7 @@ internal fun rememberHeroImageSizePx(): Pair<Int, Int> {
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun HeroMediaCard(
     item: HeroItem,
@@ -100,6 +104,11 @@ internal fun HeroMediaCard(
     trailingIconRes: Int? = null,
 ) {
     val context = LocalContext.current
+    val tokens = LocalYumaDesignTokens.current
+    val shapeScale = tokens.cornerRadiusDp / 16f
+    val artistShape = rememberYumaArtistShape(tokens)
+    val seedCoverShape = rememberYumaCardShape(tokens, radiusOverrideDp = 4f * shapeScale)
+    val actionPillShape = rememberYumaCardShape(tokens, radiusOverrideDp = 18f * shapeScale)
     val (wPx, hPx) = rememberHeroImageSizePx()
     val imageRequest = remember(item.thumbnailUrl, wPx, hPx, context) {
         ImageRequest.Builder(context)
@@ -129,7 +138,7 @@ internal fun HeroMediaCard(
         curve = wipeCurve,
         blur = edgeBlur,
         blurFactor = blurFactor,
-        modifier = modifier.combinedClickable(
+        modifier = modifier.yumaCombinedClickable(
             onClick = onPrimaryClick,
             onLongClick = onLongClick,
         ),
@@ -231,13 +240,25 @@ internal fun HeroMediaCard(
                                     .scale(Scale.FILL)
                                     .build()
                             }
+                            val resolvedSeedShape = if (isRoundSeed) artistShape else seedCoverShape
                             AsyncImage(
                                 model = seedRequest,
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .size(18.dp)
-                                    .clip(if (isRoundSeed) CircleShape else RoundedCornerShape(4.dp)),
+                                    .then(
+                                        if (tokens.pixelCornersEnabled) {
+                                            Modifier.yumaPixelClippedCover(
+                                                cornerRadiusDp = if (isRoundSeed) tokens.artistCornerRadiusDp else 4f * shapeScale,
+                                                tokens = tokens,
+                                            )
+                                        } else {
+                                            Modifier
+                                                .clip(resolvedSeedShape)
+                                                .yumaCoverBorder(shape = resolvedSeedShape, tokens = tokens)
+                                        },
+                                    ),
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                         }
@@ -294,20 +315,42 @@ internal fun HeroMediaCard(
                     if (isThisPlaying) R.string.widget_pause else R.string.play
                 )
 
+                val actionContentColor = if (tokens.pixelCornersEnabled) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    HeroCarouselTokens.ArtOverlayButtonContent
+                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .height(36.dp)
-                        .clip(CircleShape)
-                        .background(HeroCarouselTokens.ArtOverlayButtonSurface)
-                        .combinedClickable(onClick = onPrimaryClick, onLongClick = onLongClick)
+                        .yumaCombinedClickable(onClick = onPrimaryClick, onLongClick = onLongClick)
+                        .yumaHardShadow(shape = actionPillShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
+                        .then(
+                            if (tokens.pixelCornersEnabled) {
+                                Modifier.yumaPixelSurface(
+                                    backgroundColor = MaterialTheme.colorScheme.primaryContainer,
+                                    borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                        alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                    ),
+                                    borderWidth = tokens.borderWidthDp.dp,
+                                    cornerRadiusDp = 18f * shapeScale,
+                                    tokens = tokens,
+                                )
+                            } else {
+                                Modifier
+                                    .clip(actionPillShape)
+                                    .background(HeroCarouselTokens.ArtOverlayButtonSurface)
+                                    .yumaCoverBorder(shape = actionPillShape, tokens = tokens)
+                            },
+                        )
                         .padding(horizontal = 16.dp)
                 ) {
                     if (resolvedLeadingIcon != null) {
                         Icon(
                             painter = painterResource(resolvedLeadingIcon),
                             contentDescription = null,
-                            tint = HeroCarouselTokens.ArtOverlayButtonContent,
+                            tint = actionContentColor,
                             modifier = Modifier.size(20.dp),
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -316,14 +359,14 @@ internal fun HeroMediaCard(
                         text = resolvedActionLabel,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
-                        color = HeroCarouselTokens.ArtOverlayButtonContent,
+                        color = actionContentColor,
                     )
                     if (trailingIconRes != null) {
                         Spacer(modifier = Modifier.width(6.dp))
                         Icon(
                             painter = painterResource(trailingIconRes),
                             contentDescription = null,
-                            tint = HeroCarouselTokens.ArtOverlayButtonContent,
+                            tint = actionContentColor,
                             modifier = Modifier.size(16.dp),
                         )
                     }

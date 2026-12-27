@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.lyrics.language.LyricsTranslator
+import re.muwmix.yuma.ui.component.YumaElasticSlider
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.LocalArchiveTuneFontFamily
@@ -73,17 +72,14 @@ internal fun LyricsMenuSyncOffset(
                 modifier = Modifier.padding(bottom = 16.dp)
             )
 
-            Slider(
+            YumaElasticSlider(
                 value = tempOffset.toFloat(),
                 onValueChange = { tempOffset = it.roundToInt() },
                 valueRange = -1000f..1000f,
                 steps = 79,
+                activeTrackColor = Color(state.vibrantColor),
+                inactiveTrackColor = Color.White.copy(alpha = 0.2f),
                 modifier = Modifier.fillMaxWidth(),
-                colors = SliderDefaults.colors(
-                    thumbColor = Color(state.vibrantColor),
-                    activeTrackColor = Color(state.vibrantColor),
-                    inactiveTrackColor = Color.White.copy(alpha = 0.2f)
-                )
             )
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

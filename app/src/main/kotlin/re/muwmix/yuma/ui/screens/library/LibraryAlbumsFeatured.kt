@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.Icon
@@ -52,9 +50,13 @@ import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 fun FeaturedAlbumCard(
@@ -65,6 +67,10 @@ fun FeaturedAlbumCard(
     modifier: Modifier = Modifier,
 ) {
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val cardRadius = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+    val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = cardRadius)
+    val pillShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 24f)
 
     Box(
         modifier =
@@ -72,20 +78,21 @@ fun FeaturedAlbumCard(
                 .fillMaxWidth()
                 .containerTransformSource(
                     key = "album-${album.id}",
-                    cornerRadius = SettingsDimensions.SegmentedCornerLarge,
+                    cornerRadius = cardRadius.dp,
                     coverUrl = album.album.thumbnailUrl,
                 )
                 .yumaClickable(
                     pressedScale = SettingsAnimations.PressScale,
                     onClick = onClick,
                 )
+                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
+                    shape = cardShape,
                     backgroundColor = yumaColors.glassBackground,
                     borderColor = yumaColors.glassBorder,
                     position = YumaSegmentPosition.Single,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                .clip(cardShape)
                 .padding(20.dp),
     ) {
         Column {
@@ -100,7 +107,8 @@ fun FeaturedAlbumCard(
                     modifier =
                         Modifier
                             .size(80.dp)
-                            .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)),
+                            .clip(cardShape)
+                            .yumaCoverBorder(cardShape, tokens),
                 )
 
                 Spacer(modifier = Modifier.width(16.dp))
@@ -143,7 +151,7 @@ fun FeaturedAlbumCard(
                 YumaButton(
                     onClick = onPlayClick,
                     variant = YumaButtonVariant.Primary,
-                    shape = CircleShape,
+                    shape = pillShape,
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
                 ) {
                     Icon(

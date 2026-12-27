@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,8 +47,11 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.innertube.pages.HomePage
 import re.muwmix.yuma.ui.component.horizontalFadingEdge
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -60,6 +62,15 @@ fun HomeCategoryChips(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val outerShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * 1.5f).coerceAtMost(32f),
+    )
+    val chipCardShape = rememberYumaCardShape(tokens = tokens)
+    val chipShape = if (tokens.pixelCornersEnabled) chipCardShape else CircleShape
+    val outerHorizontalPadding = tokens.sectionSpacingDp.dp
+    val chipSpacing = (tokens.sectionSpacingDp * 0.5f).dp
     val scrollState = rememberScrollState()
     var containerWidth by remember { mutableIntStateOf(0) }
     val chipBoundsMap = remember { mutableStateMapOf<HomePage.Chip, Pair<Int, Int>>() }
@@ -79,13 +90,17 @@ fun HomeCategoryChips(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .padding(horizontal = outerHorizontalPadding, vertical = 6.dp)
+                .yumaHardShadow(
+                    shape = outerShape,
+                    enabled = tokens.hardShadowEnabled,
+                )
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(24.dp),
+                    shape = outerShape,
                     backgroundColor = colors.glassBackground,
                     borderColor = colors.glassBorder,
                 )
-                .padding(horizontal = 8.dp, vertical = 6.dp),
+                .padding(horizontal = chipSpacing, vertical = 6.dp),
     ) {
         Box(
             modifier =
@@ -95,7 +110,7 @@ fun HomeCategoryChips(
                     .horizontalFadingEdge(scrollState = scrollState, length = 20.dp),
         ) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(chipSpacing),
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -133,7 +148,7 @@ fun HomeCategoryChips(
                                 }
                                 .yumaClickable(pressedScale = 0.94f) { onChipSelected(chip) }
                                 .yumaGlassCard(
-                                    shape = CircleShape,
+                                    shape = chipShape,
                                     backgroundColor = chipBgColor,
                                     borderColor = Color.Transparent,
                                 )

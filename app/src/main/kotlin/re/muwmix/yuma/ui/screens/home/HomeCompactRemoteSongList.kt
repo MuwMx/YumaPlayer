@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -32,6 +33,7 @@ import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.YouTubeSongMenu
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.makeTimeString
@@ -110,10 +112,15 @@ private fun HomeCompactRemoteSongPage(
     val count = pageSongs.size
     val context = LocalContext.current
     val haptics = rememberYumaHaptics()
-
+    val tokens = LocalYumaDesignTokens.current
     Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentGap),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(
+                end = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp,
+                bottom = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp,
+            ),
+        verticalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 3.dp else SettingsDimensions.SegmentGap),
     ) {
         pageSongs.forEachIndexed { index, song ->
             val globalIndex = pageIndex * REMOTE_SONG_PAGE_SIZE + index

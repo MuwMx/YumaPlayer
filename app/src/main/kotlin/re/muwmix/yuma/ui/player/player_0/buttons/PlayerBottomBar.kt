@@ -5,6 +5,8 @@
 package re.muwmix.yuma.ui.player.player_0.buttons
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -19,11 +21,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -39,7 +44,9 @@ import re.muwmix.yuma.ui.player.player_0.LocalCanvasPlaybackController
 import re.muwmix.yuma.ui.player.video.LocalResolvedTrackVideo
 import re.muwmix.yuma.ui.scaffold.YumaSnackbarVisuals
 import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.utils.rememberPreference
 
 private val ButtonClickAreaSize = 48.dp
@@ -83,6 +90,11 @@ fun PlayerBottomBar(
         isCanvasReady -> R.string.player_mode_canvas
         else -> R.string.player_mode_cover
     }
+    val animatedAccentColor by animateColorAsState(
+        targetValue = Color(state.vibrantColor),
+        animationSpec = tween(500),
+        label = "BottomBarAccentColor",
+    )
 
     Row(
         modifier = modifier
@@ -103,6 +115,7 @@ fun PlayerBottomBar(
             PlayerModeChip(
                 label = stringResource(modeLabelRes),
                 isVideoModeOn = isVideoModeActive,
+                accentColor = animatedAccentColor,
                 enabled = enabled && youtubeVideoEnabled,
                 onClick = {
                     if (!isVideoModeActive && !hasVideoAvailable) {
@@ -137,22 +150,58 @@ fun PlayerBottomBar(
 private fun PlayerModeChip(
     label: String,
     isVideoModeOn: Boolean,
+    accentColor: Color,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val colorScheme = MaterialTheme.colorScheme
+    val solidAccent = accentColor.copy(alpha = 1f)
     val surfaceColor = if (isVideoModeOn) {
         Color.White.copy(alpha = 0.14f)
     } else {
         Color.Black.copy(alpha = 0.24f)
+    }
+    val pixelBg = if (isVideoModeOn) {
+        solidAccent
+    } else {
+        lerp(colorScheme.surfaceContainerHigh, solidAccent, 0.18f).copy(alpha = 1f)
+    }
+    val pixelBorderColor = lerp(
+        colorScheme.outlineVariant,
+        solidAccent,
+        if (isVideoModeOn) 0.5f else 0.25f,
+    ).copy(alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f))
+    val labelColor = if (tokens.pixelCornersEnabled) {
+        if (isVideoModeOn) {
+            if (solidAccent.luminance() > 0.5f) Color.Black else Color.White
+        } else {
+            colorScheme.onSurface
+        }
+    } else {
+        Color.White.copy(alpha = if (isVideoModeOn) 0.95f else 0.78f)
     }
 
     Box(
         modifier = Modifier
             .height(32.dp)
             .yumaClickable(enabled = enabled, pressedScale = 0.94f, onClick = onClick)
-            .clip(ChipShape)
-            .background(surfaceColor)
-            .border(1.dp, Color.White.copy(alpha = 0.14f), ChipShape)
+            .then(
+                if (tokens.pixelCornersEnabled) {
+                    Modifier.yumaPixelSurface(
+                        backgroundColor = pixelBg,
+                        borderColor = pixelBorderColor,
+                        borderWidth = tokens.borderWidthDp.dp,
+                        cornerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(8f),
+                        tokens = tokens,
+                    )
+                } else {
+                    Modifier
+                        .clip(ChipShape)
+                        .background(surfaceColor)
+                        .border(1.dp, Color.White.copy(alpha = 0.14f), ChipShape)
+                }
+            )
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -163,7 +212,7 @@ private fun PlayerModeChip(
         ) { text ->
             Text(
                 text = text,
-                color = Color.White.copy(alpha = if (isVideoModeOn) 0.95f else 0.78f),
+                color = labelColor,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,

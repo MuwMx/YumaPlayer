@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -49,8 +48,11 @@ import re.muwmix.yuma.ui.menu.YouTubeSongMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 private const val COMPACT_GRID_PAGE_SIZE = 4
 
@@ -90,11 +92,12 @@ fun HomeCompactYouTubeGrid(
         return
     }
 
+    val tokens = LocalYumaDesignTokens.current
     val pagerState = rememberPagerState(pageCount = { pages.size })
     HorizontalPager(
         state = pagerState,
-        contentPadding = PaddingValues(start = 16.dp, end = 36.dp),
-        pageSpacing = 12.dp,
+        contentPadding = PaddingValues(start = tokens.sectionSpacingDp.dp, end = 36.dp),
+        pageSpacing = tokens.cardSpacingDp.dp,
         verticalAlignment = Alignment.Top,
         modifier = modifier.fillMaxWidth(),
     ) { pageIndex ->
@@ -185,8 +188,12 @@ private fun HomeCompactYouTubeGridCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
     val haptics = rememberYumaHaptics()
-    val shape = remember { RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge) }
+    val shape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f),
+    )
     val currentMetadata = mediaMetadata()
 
     Box(
@@ -240,11 +247,14 @@ private fun HomeCompactYouTubeGridCard(
                         }
                     },
                 )
+                .yumaHardShadow(
+                    shape = shape,
+                    enabled = tokens.hardShadowEnabled,
+                )
                 .yumaGlassCard(
                     shape = shape,
                     backgroundColor = colors.glassBackground,
                     borderColor = colors.glassBorder,
-                    strokeWidth = SettingsDimensions.GlassBorderThickness,
                 )
                 .clip(shape)
                 .padding(SettingsDimensions.SpaceS),

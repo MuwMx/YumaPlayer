@@ -47,9 +47,13 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.viewmodels.DownloadLibraryTab
 import kotlin.math.roundToInt
 
@@ -63,6 +67,8 @@ internal fun DownloadTabs(
     if (tabs.isEmpty()) return
 
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val animationsDisabled = LocalAnimationsDisabled.current
     val selectedIndex = pagerState.currentPage.coerceIn(0, tabs.lastIndex)
 
@@ -77,6 +83,13 @@ internal fun DownloadTabs(
     )
 
     val itemHeight = 38.dp
+    val outerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(16f)
+    val innerRadiusDp = (outerRadiusDp - 4f).coerceAtLeast(tokens.pixelStepDp)
+    val outerShape = if (tokens.pixelCornersEnabled) {
+        rememberYumaCardShape(tokens = tokens, radiusOverrideDp = outerRadiusDp)
+    } else {
+        CircleShape
+    }
 
     Box(
         modifier = modifier
@@ -85,14 +98,21 @@ internal fun DownloadTabs(
                 horizontal = SettingsDimensions.ScreenHorizontalPadding,
                 vertical = 6.dp,
             )
+            .padding(end = shadowPad, bottom = shadowPad)
+            .yumaHardShadow(
+                shape = outerShape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
             .yumaGlassCard(
-                shape = CircleShape,
+                shape = outerShape,
                 backgroundColor = colors.glassBackground,
                 borderColor = colors.glassBorder,
                 position = YumaSegmentPosition.Single,
                 strokeWidth = SettingsDimensions.GlassBorderThickness,
             )
-            .clip(CircleShape),
+            .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(CircleShape)),
         contentAlignment = Alignment.Center,
     ) {
         BoxWithConstraints(
@@ -104,15 +124,31 @@ internal fun DownloadTabs(
         ) {
             val tabWidth = maxWidth / tabs.size
 
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .width(tabWidth)
-                    .fillMaxHeight()
-                    .offset { IntOffset((tabWidth.toPx() * indicatorOffset).roundToInt(), 0) },
-            ) {}
+            if (tokens.pixelCornersEnabled) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .width(tabWidth)
+                        .fillMaxHeight()
+                        .offset { IntOffset((tabWidth.toPx() * indicatorOffset).roundToInt(), 0) }
+                        .yumaPixelSurface(
+                            backgroundColor = MaterialTheme.colorScheme.primary,
+                            borderColor = colors.glassBorder,
+                            cornerRadiusDp = innerRadiusDp,
+                            tokens = tokens,
+                        ),
+                )
+            } else {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .width(tabWidth)
+                        .fillMaxHeight()
+                        .offset { IntOffset((tabWidth.toPx() * indicatorOffset).roundToInt(), 0) },
+                ) {}
+            }
 
             Row(
                 modifier = Modifier
@@ -142,7 +178,7 @@ internal fun DownloadTabs(
                                 pressedScale = SettingsAnimations.PressScale,
                                 onClick = { onSelect(index) },
                             )
-                            .clip(CircleShape)
+                            .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(CircleShape))
                             .padding(horizontal = 10.dp),
                     ) {
                         Icon(

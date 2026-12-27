@@ -47,7 +47,9 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.YumaGooSwitch
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import re.muwmix.yuma.viewmodels.AudioAddonsUiState
 
@@ -154,11 +156,21 @@ internal fun AddAddonSheet(
                     items = state.repositories,
                     key = { _, repo -> repo.url },
                 ) { index, repo ->
+                    val tokens = LocalYumaDesignTokens.current
+                    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
                     val shape = segmentedSettingsItemShape(index, state.repositories.size)
                     val position = yumaSegmentPosition(index, state.repositories.size)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .padding(end = shadowPad, bottom = shadowPad)
+                            .yumaHardShadow(
+                                shape = shape,
+                                enabled = tokens.hardShadowEnabled,
+                                offsetX = 2.dp,
+                                offsetY = 2.dp,
+                                segmentPosition = position,
+                            )
                             .yumaGlassCard(shape = shape, position = position)
                             .clip(shape)
                             .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),

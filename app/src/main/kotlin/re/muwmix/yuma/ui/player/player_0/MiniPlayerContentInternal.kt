@@ -35,7 +35,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -57,7 +59,10 @@ import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.player.player_0.buttons.MiniPlayerButtons
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.SoftTextShadow
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,6 +90,9 @@ internal fun MiniPlayerContentInternal(
 
     val coverMorphState = LocalCoverMorphState.current
     val isAudible = state.isPlaying && state.isReady
+    val tokens = LocalYumaDesignTokens.current
+    val miniCoverRadiusDp = (tokens.cornerRadiusDp * 0.7f).coerceAtMost(10f)
+    val miniCoverShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = miniCoverRadiusDp)
 
     Row(
         modifier = modifier
@@ -102,32 +110,64 @@ internal fun MiniPlayerContentInternal(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            modifier = Modifier.size(48.dp),
+            modifier = Modifier
+                .size(48.dp)
+                .then(
+                    if (tokens.pixelCornersEnabled) {
+                        Modifier.miniPlayerPixelSnake(
+                            progressProvider = {
+                                val duration = state.durationMs
+                                if (duration > 0L) {
+                                    (progressMs.toFloat() / duration).coerceIn(0f, 1f)
+                                } else {
+                                    0f
+                                }
+                            },
+                            isPlaying = state.isPlaying,
+                            isVisible = isVisible,
+                        )
+                    } else {
+                        Modifier
+                    },
+                ),
             contentAlignment = Alignment.Center
         ) {
-            CircularWavyProgressIndicator(
-                progress = {
-                    val duration = state.durationMs
-                    if (duration > 0L) {
-                        (progressMs.toFloat() / duration).coerceIn(0f, 1f)
-                    } else {
-                        0f
-                    }
-                },
-                modifier = Modifier.fillMaxSize(),
-                trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-                waveSpeed = if (isAudible && isVisible) WavyProgressIndicatorDefaults.CircularWavelength else 0.dp,
-            )
+            if (!tokens.pixelCornersEnabled) {
+                CircularWavyProgressIndicator(
+                    progress = {
+                        val duration = state.durationMs
+                        if (duration > 0L) {
+                            (progressMs.toFloat() / duration).coerceIn(0f, 1f)
+                        } else {
+                            0f
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                    trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                    waveSpeed = if (isAudible && isVisible) WavyProgressIndicatorDefaults.CircularWavelength else 0.dp,
+                )
+            }
 
             Box(
                 modifier = Modifier
                     .size(40.dp)
                     .aspectRatio(1f)
                     .graphicsLayer {
-                        rotationZ = coverMorphState?.vinylRotationDeg?.invoke() ?: 0f
+                        rotationZ = if (tokens.pixelCornersEnabled) 0f else (coverMorphState?.vinylRotationDeg?.invoke() ?: 0f)
                         alpha = if (coverMorphState?.isMorphActive() == true) 0f else 1f
                     }
-                    .clip(CircleShape)
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaCoverBorder(
+                                shape = miniCoverShape,
+                                tokens = tokens,
+                                cornerRadiusDp = miniCoverRadiusDp,
+                                useTrueClip = true,
+                            )
+                        } else {
+                            Modifier.clip(CircleShape)
+                        },
+                    )
             ) {
                 val targetUrl = state.coverUrl.takeIf { it.isNotBlank() }
                 Crossfade(
@@ -174,13 +214,42 @@ internal fun MiniPlayerContentInternal(
                 .padding(start = 16.dp, end = 12.dp),
             verticalArrangement = Arrangement.Center
         ) {
+            val colorScheme = MaterialTheme.colorScheme
+            val pixelRealBg = if (tokens.pixelCornersEnabled) {
+                val baseContainer = colorScheme.surfaceContainer
+                val raw = if (state.gradientColor != 0) Color(state.gradientColor) else baseContainer
+                if (raw.alpha < 1f) raw.compositeOver(baseContainer) else raw
+            } else {
+                Color.Unspecified
+            }
+            val isPixelLightBg = tokens.pixelCornersEnabled && pixelRealBg.luminance() > 0.45f
+            val titleColor = if (tokens.pixelCornersEnabled) {
+                if (isPixelLightBg) {
+                    if (colorScheme.onSurface.luminance() < 0.45f) colorScheme.onSurface else colorScheme.scrim
+                } else {
+                    Color.White
+                }
+            } else {
+                Color.White
+            }
+            val artistColor = if (tokens.pixelCornersEnabled) {
+                if (isPixelLightBg) {
+                    if (colorScheme.onSurfaceVariant.luminance() < 0.45f) colorScheme.onSurfaceVariant else colorScheme.scrim.copy(alpha = 0.72f)
+                } else {
+                    Color.White.copy(alpha = 0.9f)
+                }
+            } else {
+                Color(0xE6FFFFFF)
+            }
+            val textShadow = if (isPixelLightBg) null else SoftTextShadow
+
             MarqueeText(
                 text = state.title,
                 style = TextStyle(
-                    color = Color.White,
+                    color = titleColor,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    shadow = SoftTextShadow
+                    shadow = textShadow
                 ),
                 maxLines = 1,
                 isVisible = isVisible
@@ -189,9 +258,9 @@ internal fun MiniPlayerContentInternal(
             MarqueeText(
                 text = state.artist,
                 style = TextStyle(
-                    color = Color(0xE6FFFFFF),
+                    color = artistColor,
                     fontSize = 12.sp,
-                    shadow = SoftTextShadow
+                    shadow = textShadow
                 ),
                 maxLines = 1,
                 isVisible = isVisible

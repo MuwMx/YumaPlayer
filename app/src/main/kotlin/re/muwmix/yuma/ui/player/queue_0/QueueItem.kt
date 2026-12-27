@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.rounded.ThumbDown
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -53,6 +53,9 @@ import re.muwmix.yuma.extensions.metadata
 import re.muwmix.yuma.ui.component.ActiveBoxAlpha
 import re.muwmix.yuma.ui.component.ListItem
 import re.muwmix.yuma.ui.component.PlayingIndicatorBox
+import re.muwmix.yuma.ui.component.YumaPopupMenu
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.makeTimeString
@@ -187,7 +190,7 @@ internal fun QueueItem(
                 )
 
                 if (onToggleDislike != null) {
-                    DropdownMenu(
+                    YumaPopupMenu(
                         expanded = showRowMenu,
                         onDismissRequest = { showRowMenu = false },
                     ) {
@@ -225,6 +228,7 @@ private fun QueueItemThumbnail(
     cropToSquare: Boolean,
 ) {
     val context = LocalContext.current
+    val tokens = LocalYumaDesignTokens.current
     val shouldApplySquareCrop = remember(thumbnailUrl, cropToSquare) {
         cropToSquare && thumbnailUrl?.contains("ytimg.com", ignoreCase = true) == true
     }
@@ -234,7 +238,16 @@ private fun QueueItemThumbnail(
         modifier =
             Modifier
                 .size(ListThumbnailSize)
-                .clip(QueueThumbnailShape),
+                .then(
+                    if (tokens.pixelCornersEnabled) {
+                        Modifier.yumaPixelClippedCover(
+                            cornerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(YumaThumbnailCornerRadius.value),
+                            tokens = tokens,
+                        )
+                    } else {
+                        Modifier.clip(QueueThumbnailShape)
+                    },
+                ),
     ) {
         if (shouldLoadImage && !thumbnailUrl.isNullOrBlank()) {
             val request =
@@ -270,7 +283,7 @@ private fun QueueItemThumbnail(
                     .fillMaxSize()
                     .background(
                         color = Color.Black.copy(alpha = ActiveBoxAlpha),
-                        shape = QueueThumbnailShape,
+                        shape = if (tokens.pixelCornersEnabled) RectangleShape else QueueThumbnailShape,
                     ),
         )
     }

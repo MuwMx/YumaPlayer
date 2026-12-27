@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -36,11 +37,15 @@ import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.playback.video.YouTubeVideoSessions
 import re.muwmix.yuma.ui.component.glass.glassRoot
 import re.muwmix.yuma.ui.player.player_0.LocalCanvasGlassState
+import re.muwmix.yuma.ui.player.player_0.LocalCoverMorphState
 import re.muwmix.yuma.ui.player.video.LocalResolvedTrackVideo
 import re.muwmix.yuma.ui.player.video.YouTubeVideoSurface
 import re.muwmix.yuma.ui.player.video.rememberResolvedTrackVideo
 import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 private const val VIDEO_FADE_MS = 350
 
@@ -66,7 +71,7 @@ internal fun VideoCoverOverlay(
         derivedStateOf {
             !state.isImmersiveEnabled &&
                 !isCoverOverlayVisible &&
-                slideOffset() > 0.95f &&
+                slideOffset() > 0.01f &&
                 queueFractionProvider().coerceIn(0f, 1f) < 0.95f &&
                 lyricsFractionProvider().coerceIn(0f, 1f) < 0.05f
         }
@@ -81,7 +86,7 @@ internal fun VideoCoverOverlay(
         derivedStateOf {
             hasLiveBackdrop &&
                 !state.isImmersiveEnabled &&
-                slideOffset() > 0.95f
+                slideOffset() > 0.01f
         }
     }
 
@@ -111,8 +116,11 @@ internal fun VideoCoverOverlay(
 
     val context = LocalContext.current
     val autoCap = remember(context) { YouTubeVideoModeState.computeAutoCap(context) }
+    val tokens = LocalYumaDesignTokens.current
+    val colorScheme = MaterialTheme.colorScheme
     val shape24 = remember { RoundedCornerShape(24.dp) }
     val canvasGlassState = LocalCanvasGlassState.current
+    val coverMorphState = LocalCoverMorphState.current
     val isGlassSamplingActive by rememberUpdatedState(
         !state.isImmersiveEnabled && hasValidFrame && isCoverSlotVisible
     )
@@ -120,8 +128,21 @@ internal fun VideoCoverOverlay(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .clip(shape24)
-            .graphicsLayer { alpha = if (isCoverSlotVisible) videoAlpha else 0f },
+            .then(
+                if (tokens.pixelCornersEnabled) {
+                    Modifier.yumaPixelClippedCover(
+                        cornerRadiusDp = tokens.cornerRadiusDp,
+                        borderColor = Color.Unspecified,
+                        borderWidth = 0.dp,
+                        tokens = tokens,
+                    )
+                } else {
+                    Modifier.clip(shape24)
+                },
+            )
+            .graphicsLayer {
+                alpha = if (isCoverSlotVisible) videoAlpha else 0f
+            },
     ) {
         YouTubeVideoSurface(
             videoId = omv.targetVideoId,
@@ -142,6 +163,7 @@ internal fun VideoCoverOverlay(
                         Modifier.glassRoot(
                             state = canvasGlassState,
                             isActive = { isGlassSamplingActive },
+                            drawOnScreen = { coverMorphState?.isMorphActive() != true },
                         )
                     } else {
                         Modifier
@@ -150,7 +172,7 @@ internal fun VideoCoverOverlay(
         )
 
         AnimatedVisibility(
-            visible = showFullscreenButton && hasValidFrame,
+            visible = showFullscreenButton && hasValidFrame && coverMorphState?.isMorphActive() != true,
             enter = fadeIn(tween(200)),
             exit = fadeOut(tween(200)),
             modifier = Modifier.align(Alignment.BottomEnd),
@@ -162,14 +184,27 @@ internal fun VideoCoverOverlay(
                     .yumaClickable(pressedScale = 0.92f) {
                         YouTubeVideoModeState.enterFullscreen()
                     }
-                    .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.52f)),
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaPixelSurface(
+                                backgroundColor = colorScheme.surfaceContainerHigh,
+                                borderColor = colorScheme.outlineVariant.copy(alpha = tokens.surfaceBorderAlpha),
+                                borderWidth = tokens.borderWidthDp.dp,
+                                cornerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(6f),
+                                tokens = tokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(CircleShape)
+                                .background(Color.Black.copy(alpha = 0.52f))
+                        },
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_fullscreen),
                     contentDescription = stringResource(R.string.video_fullscreen),
-                    tint = Color.White,
+                    tint = if (tokens.pixelCornersEnabled) colorScheme.onSurface else Color.White,
                     modifier = Modifier.size(18.dp),
                 )
             }

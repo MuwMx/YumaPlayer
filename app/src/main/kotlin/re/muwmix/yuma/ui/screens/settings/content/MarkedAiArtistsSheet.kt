@@ -30,13 +30,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.aicontentfilter.MarkedAiArtist
 import re.muwmix.yuma.ui.component.YumaPopupSheet
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 @Composable
@@ -71,6 +74,8 @@ internal fun MarkedAiArtistsSheet(
             )
         } else {
             val colors = LocalYumaColors.current
+            val tokens = LocalYumaDesignTokens.current
+            val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -82,15 +87,21 @@ internal fun MarkedAiArtistsSheet(
                     key = { _, item -> item.key },
                     contentType = { _, _ -> "marked_ai_artist" },
                 ) { index, artist ->
-                    val shape = remember(index, markedArtists.size) {
-                        segmentedSettingsItemShape(index, markedArtists.size)
-                    }
+                    val shape = segmentedSettingsItemShape(index, markedArtists.size)
                     val position = remember(index, markedArtists.size) {
                         yumaSegmentPosition(index, markedArtists.size)
                     }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .padding(end = shadowPad, bottom = shadowPad)
+                            .yumaHardShadow(
+                                shape = shape,
+                                enabled = tokens.hardShadowEnabled,
+                                offsetX = 2.dp,
+                                offsetY = 2.dp,
+                                segmentPosition = position,
+                            )
                             .yumaGlassCard(
                                 shape = shape,
                                 backgroundColor = colors.glassBackground,

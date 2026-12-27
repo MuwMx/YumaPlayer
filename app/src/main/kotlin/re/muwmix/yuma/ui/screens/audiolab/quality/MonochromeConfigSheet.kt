@@ -21,7 +21,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
-import androidx.compose.material3.FilledTonalIconButton
+import re.muwmix.yuma.ui.component.YumaIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,7 +52,9 @@ import re.muwmix.yuma.ui.component.PreferenceGroup
 import re.muwmix.yuma.ui.component.SwitchPreference
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 @Immutable
@@ -200,7 +202,12 @@ internal fun MonochromeConfigSheet(
                 keyboardActions = KeyboardActions(onDone = { submitRelay() }),
             )
             Spacer(Modifier.width(8.dp))
-            FilledTonalIconButton(onClick = submitRelay) {
+            YumaIconButton(
+                onClick = submitRelay,
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                size = 40.dp,
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.add),
                     contentDescription = stringResource(R.string.monochrome_relay_add),
@@ -227,11 +234,21 @@ internal fun MonochromeConfigSheet(
                     items = servers,
                     key = { _, url -> url },
                 ) { index, url ->
+                    val tokens = LocalYumaDesignTokens.current
+                    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
                     val shape = segmentedSettingsItemShape(index, servers.size)
                     val position = yumaSegmentPosition(index, servers.size)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .padding(end = shadowPad, bottom = shadowPad)
+                            .yumaHardShadow(
+                                shape = shape,
+                                enabled = tokens.hardShadowEnabled,
+                                offsetX = 2.dp,
+                                offsetY = 2.dp,
+                                segmentPosition = position,
+                            )
                             .yumaGlassCard(shape = shape, position = position)
                             .clip(shape)
                             .padding(horizontal = 16.dp, vertical = 10.dp),

@@ -56,8 +56,10 @@ import re.muwmix.yuma.spotify.SpotifyAccountUiState
 import re.muwmix.yuma.spotify.SpotifyLoginStep
 import re.muwmix.yuma.ui.component.YumaPopupSheet
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 fun SpotifyLoginFallback(
@@ -65,11 +67,21 @@ fun SpotifyLoginFallback(
     modifier: Modifier = Modifier,
     requiresRelogin: Boolean = false,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val cardShape = RoundedCornerShape(SettingsDimensions.RadiusXL)
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
-                .yumaGlassCard(shape = RoundedCornerShape(SettingsDimensions.RadiusXL))
+                .padding(end = shadowPad, bottom = shadowPad)
+                .yumaHardShadow(
+                    shape = cardShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                )
+                .yumaGlassCard(shape = cardShape)
                 .padding(SettingsDimensions.SpaceXL),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,

@@ -47,13 +47,14 @@ import re.muwmix.yuma.spotify.SpotifyHomeAction
 import re.muwmix.yuma.spotify.SpotifyHomeNavigationEvent
 import re.muwmix.yuma.spotify.SpotifyHomeScreenState
 import re.muwmix.yuma.spotify.SpotifyHomeViewModel
-import re.muwmix.yuma.spotify.SpotifyTracksQueue
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
 import re.muwmix.yuma.spotify.models.SpotifyAlbum
 import re.muwmix.yuma.spotify.models.SpotifyImage
 import re.muwmix.yuma.spotify.models.SpotifyPlaylist
 import re.muwmix.yuma.spotify.models.SpotifyPlaylistTracksRef
 import re.muwmix.yuma.spotify.models.SpotifyTrack
 import re.muwmix.yuma.spotify.spotifyAwareQueue
+import re.muwmix.yuma.spotify.toPlaceholderId
 import re.muwmix.yuma.spotify.toPlaceholderMetadata
 import re.muwmix.yuma.utils.rememberPreference
 import re.muwmix.yuma.utils.reportException
@@ -351,15 +352,21 @@ fun SpotifyHomeScreen(
                                 contentType = "section_content"
                             ) {
                                 val onTrackClick: (SpotifyTrack) -> Unit = { track ->
-                                    playerConnection.playQueue(
-                                        SpotifyTracksQueue(
-                                            title = section.title,
-                                            initialTracks = section.tracks,
-                                            startIndex = section.tracks.indexOf(track),
-                                            totalCount = section.tracks.size,
-                                            hasCustomOrder = true,
+                                    val startId = track.toPlaceholderId()
+                                    val items = section.tracks.mapNotNull { it.toPlaceholderMetadata() }
+                                    if (startId != null && items.isNotEmpty()) {
+                                        SpotifyPlaceholders.register(items)
+                                        val queueStart = items.indexOfFirst { it.id == startId }.takeIf { it >= 0 } ?: 0
+                                        val requestToken = playerConnection.beginPlayQueueRequest()
+                                        playerConnection.playQueueIfCurrent(
+                                            spotifyAwareQueue(
+                                                title = section.title,
+                                                items = items,
+                                                startIndex = queueStart,
+                                            ),
+                                            generation = requestToken,
                                         )
-                                    )
+                                    }
                                 }
                                 val onTrackLongClick: (SpotifyTrack) -> Unit = { track ->
                                     haptics.longPress()
@@ -367,17 +374,7 @@ fun SpotifyHomeScreen(
                                         SpotifyTrackMenu(
                                             track = track,
                                             navController = navController,
-                                            onPlay = {
-                                                playerConnection.playQueue(
-                                                    SpotifyTracksQueue(
-                                                        title = section.title,
-                                                        initialTracks = section.tracks,
-                                                        startIndex = section.tracks.indexOf(track),
-                                                        totalCount = section.tracks.size,
-                                                        hasCustomOrder = true,
-                                                    )
-                                                )
-                                            },
+                                            onPlay = { onTrackClick(track) },
                                             onDismiss = menuState::dismiss,
                                         )
                                     }

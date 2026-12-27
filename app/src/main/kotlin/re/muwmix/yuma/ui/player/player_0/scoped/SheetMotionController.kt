@@ -24,6 +24,9 @@ internal class SheetMotionController(
     private val defaultAnimationSpec: AnimationSpec<Float>,
     private val expandedY: Float = 0f
 ) {
+    @Volatile
+    internal var isTransitionActiveProvider: () -> Boolean = { false }
+
     suspend fun animateTo(
         targetExpanded: Boolean,
         canExpand: Boolean,
@@ -78,8 +81,8 @@ internal class SheetMotionController(
         }
     }
 
-    suspend fun syncToExpansion(collapsedY: Float) {
-        if (translationY.isRunning || expansionFraction.isRunning) return
+    suspend fun syncToExpansion(collapsedY: Float, isDragging: Boolean = false) {
+        if (translationY.isRunning || expansionFraction.isRunning || isDragging || isTransitionActiveProvider()) return
         val adjustedY = collapsedY + (expandedY - collapsedY) * expansionFraction.value
         if (translationY.value == adjustedY) return
         mutex.mutate {

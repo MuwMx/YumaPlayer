@@ -41,8 +41,11 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import re.muwmix.yuma.utils.GitCommit
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -56,20 +59,32 @@ internal fun CommitItem(
     onClick: () -> Unit,
 ) {
     val colors = LocalYumaColors.current
-    val itemShape = remember(index, count) { segmentedSettingsItemShape(index, count) }
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val itemShape = segmentedSettingsItemShape(index, count)
+    val position = remember(index, count) { yumaSegmentPosition(index, count) }
 
     Box(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .padding(end = shadowPad, bottom = shadowPad)
                 .yumaClickable(
                     pressedScale = SettingsAnimations.PressScale,
                     onClick = onClick,
+                )
+                .yumaHardShadow(
+                    shape = itemShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                    segmentPosition = position,
                 )
                 .yumaGlassCard(
                     shape = itemShape,
                     backgroundColor = colors.glassBackground,
                     borderColor = if (index == 0) colors.glassBorder else Color.Transparent,
+                    position = position,
                     strokeWidth = SettingsDimensions.GlassBorderThickness,
                 )
                 .padding(horizontal = 14.dp, vertical = 12.dp),

@@ -7,7 +7,6 @@
 package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -38,9 +37,7 @@ internal fun PlayerCanvasArtworkHost(
 ) {
     val sharedController = LocalCanvasPlaybackController.current
     val canvasGlassState = LocalCanvasGlassState.current
-    DisposableEffect(canvasGlassState) {
-        onDispose { canvasGlassState?.discard() }
-    }
+    val coverMorphState = LocalCoverMorphState.current
     val ambientColors = LocalAmbientColors.current
     val hasLiveBackdrop = state.isBlurBackgroundEnabled || state.isLiveBackgroundEnabled
     val canPlayCanvas by remember(
@@ -72,6 +69,7 @@ internal fun PlayerCanvasArtworkHost(
                             isActive = {
                                 canPlayCanvas && (sharedController?.isVideoReady ?: isLocalVideoReady)
                             },
+                            drawOnScreen = { coverMorphState?.isMorphActive() != true },
                         )
                     } else {
                         Modifier

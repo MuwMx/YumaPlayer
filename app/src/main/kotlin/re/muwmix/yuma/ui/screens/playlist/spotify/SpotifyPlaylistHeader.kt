@@ -37,6 +37,9 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.spotify.models.SpotifyPlaylist
 import re.muwmix.yuma.ui.component.YumaHeroHeaderContainer
 import re.muwmix.yuma.ui.screens.playlist.MetadataChip
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.utils.makeTimeString
 
 @Composable
@@ -66,12 +69,15 @@ internal fun SpotifyPlaylistHeader(
         modifier = modifier,
     ) {
         if (!hasArtwork) {
+            val tokens = LocalYumaDesignTokens.current
+            val coverShape = rememberYumaCardShape(tokens, radiusOverrideDp = 16f)
             Surface(
                 modifier =
                     Modifier
                         .size(120.dp)
-                        .padding(bottom = 16.dp),
-                shape = RoundedCornerShape(16.dp),
+                        .padding(bottom = 16.dp)
+                        .yumaCoverBorder(shape = coverShape, tokens = tokens),
+                shape = coverShape,
                 color = MaterialTheme.colorScheme.surfaceVariant,
             ) {
                 Box(

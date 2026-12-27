@@ -55,6 +55,9 @@ import re.muwmix.yuma.ui.component.glass.GlassState
 import re.muwmix.yuma.ui.screens.Screens
 import re.muwmix.yuma.ui.screens.search.OnlineSearchResultRoutePrefix
 import re.muwmix.yuma.ui.screens.search.OnlineSearchSortMenu
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.utils.backToMain
 import re.muwmix.yuma.utils.rememberEnumPreference
 import re.muwmix.yuma.utils.rememberPreference
@@ -177,22 +180,41 @@ fun ScaffoldSearchBarHost(
                                 }
                             }
                             if (searchState.searchSource == SearchSource.ONLINE && isSpotifyAuthenticated) {
+                                val tokens = LocalYumaDesignTokens.current
+                                val chipBg =
+                                    if (effectiveSearchEngine == OnlineSearchEngine.SPOTIFY) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.secondaryContainer
+                                    }
+                                val chipContent =
+                                    if (effectiveSearchEngine == OnlineSearchEngine.SPOTIFY) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSecondaryContainer
+                                    }
+                                val chipShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = if (tokens.pixelCornersEnabled) 6f else 50f)
                                 Surface(
                                     onClick = { onlineSearchEngine = effectiveSearchEngine.toggle() },
-                                    shape = CircleShape,
-                                    color =
-                                        if (effectiveSearchEngine == OnlineSearchEngine.SPOTIFY) {
-                                            MaterialTheme.colorScheme.primaryContainer
-                                        } else {
-                                            MaterialTheme.colorScheme.secondaryContainer
-                                        },
-                                    contentColor =
-                                        if (effectiveSearchEngine == OnlineSearchEngine.SPOTIFY) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer
-                                        } else {
-                                            MaterialTheme.colorScheme.onSecondaryContainer
-                                        },
-                                    modifier = Modifier.padding(end = 4.dp),
+                                    shape = if (tokens.pixelCornersEnabled) chipShape else CircleShape,
+                                    color = if (tokens.pixelCornersEnabled) Color.Transparent else chipBg,
+                                    contentColor = chipContent,
+                                    modifier = Modifier
+                                        .padding(end = 4.dp)
+                                        .then(
+                                            if (tokens.pixelCornersEnabled) {
+                                                Modifier.yumaPixelSurface(
+                                                    backgroundColor = chipBg,
+                                                    borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                                        alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                                    ),
+                                                    cornerRadiusDp = 6f,
+                                                    tokens = tokens,
+                                                )
+                                            } else {
+                                                Modifier
+                                            },
+                                        ),
                                 ) {
                                     Text(
                                         text = stringResource(

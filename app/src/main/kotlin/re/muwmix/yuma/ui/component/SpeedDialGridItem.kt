@@ -38,13 +38,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import re.muwmix.yuma.R
 import re.muwmix.yuma.innertube.models.SongItem
 import re.muwmix.yuma.innertube.models.YTItem
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.scrollCurveItem
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.resize
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -79,9 +84,12 @@ fun SpeedDialGridItem(
         animationSpec = motionScheme.fastSpatialSpec(),
         label = "speedDialPlayingScale",
     )
-    val shape = if (isActive) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.large
+    val tokens = LocalYumaDesignTokens.current
+    val shape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = if (tokens.pixelCornersEnabled) null else if (isActive) 28f else 16f,
+    )
     val foregroundColor = Color.White
-    val pinnedIconColor = Color.Black.copy(alpha = 0.86f)
     val labelGradient =
         Brush.verticalGradient(
             colors =
@@ -92,19 +100,7 @@ fun SpeedDialGridItem(
                 ),
         )
 
-    Surface(
-        color = containerColor,
-        contentColor = foregroundColor,
-        shape = shape,
-        tonalElevation = if (isActive) 8.dp else 2.dp,
-        border = BorderStroke(borderWidth, MaterialTheme.colorScheme.inverseOnSurface),
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .scrollCurveItem()
-                .scale(playingScale),
-    ) {
+    val tileContent: @Composable () -> Unit = {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val widthPx = with(density) { maxWidth.roundToPx().coerceAtLeast(1) }
             val heightPx = with(density) { maxHeight.roundToPx().coerceAtLeast(1) }
@@ -172,6 +168,45 @@ fun SpeedDialGridItem(
                             .size(24.dp),
                 )
             }
+        }
+    }
+
+    if (tokens.pixelCornersEnabled) {
+        Box(
+            modifier =
+                modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+                    .scrollCurveItem()
+                    .scale(playingScale)
+                    .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled)
+                    .background(containerColor)
+                    .yumaCoverBorder(
+                        shape = shape,
+                        tokens = tokens,
+                        borderColor = if (isActive) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                        borderWidth = if (isActive) 3.dp else Dp.Unspecified,
+                    ),
+        ) {
+            tileContent()
+        }
+    } else {
+        val defaultShape = if (isActive) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.large
+        Surface(
+            color = containerColor,
+            contentColor = foregroundColor,
+            shape = defaultShape,
+            tonalElevation = if (isActive) 8.dp else 2.dp,
+            border = BorderStroke(borderWidth, MaterialTheme.colorScheme.inverseOnSurface),
+            modifier =
+                modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+                    .scrollCurveItem()
+                    .scale(playingScale)
+                    .yumaHardShadow(shape = defaultShape, enabled = tokens.hardShadowEnabled),
+        ) {
+            tileContent()
         }
     }
 }

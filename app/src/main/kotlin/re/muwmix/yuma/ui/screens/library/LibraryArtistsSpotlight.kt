@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,7 +41,12 @@ import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.screens.library.MostPlayedAlbumUiState
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 
 fun LazyListScope.spotlightSection(
     albumUiState: MostPlayedAlbumUiState,
@@ -69,12 +73,14 @@ fun LazyListScope.artistsRowSection(
 ) {
     if (artists.isNotEmpty()) {
         item(key = "your_artists") {
+            val tokens = LocalYumaDesignTokens.current
+            val artistShape = rememberYumaArtistShape(tokens)
             Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding, vertical = 8.dp),
+                            .padding(horizontal = tokens.sectionSpacingDp.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -109,8 +115,8 @@ fun LazyListScope.artistsRowSection(
                     }
                 }
                 LazyRow(
-                    contentPadding = PaddingValues(horizontal = SettingsDimensions.ScreenHorizontalPadding),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    contentPadding = PaddingValues(horizontal = tokens.sectionSpacingDp.dp),
+                    horizontalArrangement = Arrangement.spacedBy(tokens.cardSpacingDp.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -136,7 +142,19 @@ fun LazyListScope.artistsRowSection(
                                 modifier =
                                     Modifier
                                         .size(72.dp)
-                                        .clip(CircleShape),
+                                        .yumaHardShadow(shape = artistShape, enabled = tokens.hardShadowEnabled)
+                                        .then(
+                                            if (tokens.pixelCornersEnabled) {
+                                                Modifier.yumaPixelClippedCover(
+                                                    cornerRadiusDp = tokens.artistCornerRadiusDp,
+                                                    tokens = tokens,
+                                                )
+                                            } else {
+                                                Modifier
+                                                    .clip(artistShape)
+                                                    .yumaCoverBorder(artistShape, tokens)
+                                            },
+                                        ),
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
@@ -164,8 +182,22 @@ fun LazyListScope.artistsRowSection(
                                 modifier =
                                     Modifier
                                         .size(72.dp)
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                                        .yumaHardShadow(shape = artistShape, enabled = tokens.hardShadowEnabled)
+                                        .then(
+                                            if (tokens.pixelCornersEnabled) {
+                                                Modifier
+                                                    .yumaPixelClippedCover(
+                                                        cornerRadiusDp = tokens.artistCornerRadiusDp,
+                                                        tokens = tokens,
+                                                    )
+                                                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                                            } else {
+                                                Modifier
+                                                    .clip(artistShape)
+                                                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                                                    .yumaCoverBorder(artistShape, tokens)
+                                            },
+                                        ),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(

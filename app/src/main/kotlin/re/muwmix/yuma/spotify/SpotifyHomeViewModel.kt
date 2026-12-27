@@ -30,6 +30,9 @@ import re.muwmix.yuma.innertube.models.ArtistItem
 import re.muwmix.yuma.models.SpotifyRecentItem
 import re.muwmix.yuma.spotify.models.SpotifyArtist
 import re.muwmix.yuma.spotify.models.SpotifyHomeFeedItem
+import re.muwmix.yuma.spotify.models.SpotifyImage
+import re.muwmix.yuma.spotify.models.SpotifySimpleAlbum
+import re.muwmix.yuma.spotify.models.SpotifySimpleArtist
 import re.muwmix.yuma.spotify.models.SpotifyTrack
 import timber.log.Timber
 import java.time.Instant
@@ -299,30 +302,27 @@ class SpotifyHomeViewModel @Inject constructor(
                         }.orEmpty()
 
                 val recentSections = mutableListOf<SpotifyHomeSection>()
-                if (recentlyPlayedSucceeded) {
-                    val mergedRecentTracks = mergeRecentTracks(localRecentTracks, remoteRecentTracks, RECENT_TRACKS_LIMIT)
-                    if (mergedRecentTracks.isNotEmpty()) {
-                        recentSections.add(
-                            SpotifyHomeSection(
-                                title = TITLE_QUICK_PICKS,
-                                type = SectionType.TRACKS,
-                                tracks = mergedRecentTracks,
-                            ),
-                        )
-                    }
-                } else {
-                    val fallbackMerged = mergeRecentTracks(localRecentTracks, emptyList(), RECENT_TRACKS_LIMIT)
-                    if (fallbackMerged.isNotEmpty()) {
-                        recentSections.add(
-                            SpotifyHomeSection(
-                                title = TITLE_QUICK_PICKS,
-                                type = SectionType.TRACKS,
-                                tracks = fallbackMerged,
-                            ),
-                        )
+                val mergedRecentTracks =
+                    if (recentlyPlayedSucceeded) {
+                        mergeRecentTracks(localRecentTracks, remoteRecentTracks, RECENT_TRACKS_LIMIT)
                     } else {
-                        previousQuickPicks?.let { recentSections.add(it) }
+                        mergeRecentTracks(localRecentTracks, emptyList(), RECENT_TRACKS_LIMIT)
                     }
+                val quickPickTracks =
+                    enrichQuickPicksWithYouTube(
+                        baseTracks = mergedRecentTracks,
+                        limit = RECENT_TRACKS_LIMIT,
+                    )
+                if (quickPickTracks.isNotEmpty()) {
+                    recentSections.add(
+                        SpotifyHomeSection(
+                            title = TITLE_QUICK_PICKS,
+                            type = SectionType.TRACKS,
+                            tracks = quickPickTracks,
+                        ),
+                    )
+                } else if (!recentlyPlayedSucceeded) {
+                    previousQuickPicks?.let { recentSections.add(it) }
                 }
 
                 val dynamicSections =
@@ -488,6 +488,99 @@ class SpotifyHomeViewModel @Inject constructor(
         dynamicMixCachedAtMs = nowMs
         lastCompletedCount = completedCount
         return newSections
+    }
+
+    private suspend fun enrichQuickPicksWithYouTube(
+        baseTracks: List<SpotifyTrack>,
+        limit: Int,
+    ): List<SpotifyTrack> {
+        if (limit <= 0) return emptyList()
+        val ytQuickPicks =
+            try {
+                val songs =
+                    database
+                        .quickPicks()
+                        .first()
+                        .filter { song -> song.artists.none { it.blockedAt != null } }
+                        .distinctBy { it.id }
+                if (songs.isEmpty()) {
+                    emptyList()
+                } else {
+                    val matchesByYouTubeId =
+                        database
+                            .getSpotifyMatchesByYouTubeIds(songs.map { it.id })
+                            .associateBy { it.youtubeId }
+                    songs
+                        .mapNotNull { song ->
+                            val match = matchesByYouTubeId[song.id] ?: return@mapNotNull null
+                            if (match.spotifyId.isBlank()) return@mapNotNull null
+                            val artistNames =
+                                song.artists
+                                    .map { it.name }
+                                    .filter { it.isNotBlank() }
+                                    .ifEmpty { listOfNotNull(match.artist.takeIf { it.isNotBlank() }) }
+                            val thumbUrl =
+                                song.thumbnailUrl?.takeIf { it.isNotBlank() }
+                                    ?: song.album?.thumbnailUrl?.takeIf { it.isNotBlank() }
+                            val images = thumbUrl?.let { listOf(SpotifyImage(url = it)) }.orEmpty()
+                            val album =
+                                if (song.album != null || images.isNotEmpty()) {
+                                    SpotifySimpleAlbum(
+                                        id = song.album?.id.orEmpty(),
+                                        name = song.album?.title.orEmpty(),
+                                        images = images,
+                                    )
+                                } else {
+                                    null
+                                }
+                            SpotifyTrack(
+                                id = match.spotifyId,
+                                name = song.title.ifBlank { match.title },
+                                artists = artistNames.map { SpotifySimpleArtist(name = it) },
+                                album = album,
+                                durationMs = (song.song.duration * 1000).coerceAtLeast(0),
+                                explicit = song.song.explicit,
+                            )
+                        }
+                        .shuffled()
+                        .take(limit)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.tag(SYNC_TAG).w(e, "yt_quick_picks_fallback_failed error=%s message=%s", e::class.simpleName, e.message)
+                emptyList()
+            }
+
+        if (ytQuickPicks.isEmpty()) return baseTracks.take(limit)
+        if (baseTracks.isEmpty()) return ytQuickPicks.take(limit)
+
+        val seenIds = mutableSetOf<String>()
+        val seenKeys = mutableSetOf<String>()
+        val blended = mutableListOf<SpotifyTrack>()
+
+        fun tryAdd(candidate: SpotifyTrack): Boolean {
+            val id = candidate.id.trim()
+            val key = normalizedTrackKey(candidate)
+            if (id.isNotEmpty() && id in seenIds) return false
+            if (key != null && key in seenKeys) return false
+            if (id.isNotEmpty()) seenIds.add(id)
+            if (key != null) seenKeys.add(key)
+            blended.add(candidate)
+            return true
+        }
+
+        var baseIndex = 0
+        var ytIndex = 0
+        while (blended.size < limit && (baseIndex < baseTracks.size || ytIndex < ytQuickPicks.size)) {
+            while (baseIndex < baseTracks.size && blended.size < limit) {
+                if (tryAdd(baseTracks[baseIndex++])) break
+            }
+            while (ytIndex < ytQuickPicks.size && blended.size < limit) {
+                if (tryAdd(ytQuickPicks[ytIndex++])) break
+            }
+        }
+        return blended
     }
 
     private fun buildLocalListenRecords(

@@ -17,6 +17,7 @@ import androidx.compose.animation.shrinkOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,7 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DropdownMenu
@@ -42,6 +42,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -49,7 +50,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.designsystem.R
 import re.muwmix.yuma.ui.screens.OptionStats
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaMotion
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 fun <E> ChipsRow(
@@ -117,6 +121,24 @@ fun <Int> ChoiceChipsRow(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val chipShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 20f)
+    val effectiveContainerColor = if (tokens.bgEffectAlpha != 0.12f) {
+        containerColor.copy(
+            alpha = (containerColor.alpha * (tokens.bgEffectAlpha / 0.12f)).coerceIn(0f, 0.95f),
+        )
+    } else {
+        containerColor
+    }
+    val chipBorder = if (tokens.borderWidthDp > 0f && tokens.surfaceBorderAlpha > 0f && tokens.pixelCornersEnabled) {
+        BorderStroke(
+            width = tokens.borderWidthDp.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f)),
+        )
+    } else {
+        null
+    }
+
     var expandIconDegree by remember { mutableFloatStateOf(0f) }
     val rotationAnimation by animateFloatAsState(
         targetValue = expandIconDegree,
@@ -134,7 +156,11 @@ fun <Int> ChoiceChipsRow(
 
         Column {
             AssistChip(
-                modifier = Modifier.height(38.dp),
+                modifier =
+                    Modifier
+                        .height(38.dp)
+                        .yumaHardShadow(shape = chipShape, enabled = tokens.hardShadowEnabled)
+                        .clip(chipShape),
                 onClick = {
                     expanded = !expanded
                     expandIconDegree -= 180
@@ -157,11 +183,11 @@ fun <Int> ChoiceChipsRow(
                         modifier = Modifier.graphicsLayer(rotationZ = rotationAnimation),
                     )
                 },
-                shape = RoundedCornerShape(20.dp),
-                border = null,
+                shape = chipShape,
+                border = chipBorder,
                 colors =
                     AssistChipDefaults.assistChipColors(
-                        containerColor = containerColor,
+                        containerColor = effectiveContainerColor,
                         labelColor = MaterialTheme.colorScheme.onSurface,
                     ),
             )

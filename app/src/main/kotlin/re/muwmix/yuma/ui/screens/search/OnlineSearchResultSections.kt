@@ -52,9 +52,14 @@ import re.muwmix.yuma.ui.component.shimmer.ListItemPlaceHolder
 import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaCombinedClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.makeTimeString
 
@@ -151,7 +156,10 @@ internal fun SpotifySearchTrackRow(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val shape = remember(position) { segmentedSearchItemShape(position) }
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val shape = segmentedSearchItemShape(position)
+    val thumbShape = rememberYumaCardShape(tokens, radiusOverrideDp = YumaThumbnailCornerRadius.value)
     val subtitle =
         joinByBullet(
             track.artists.joinToString { it.name },
@@ -169,8 +177,10 @@ internal fun SpotifySearchTrackRow(
                 thumbnailUrl = SpotifyMapper.getTrackThumbnailMedium(track),
                 isActive = isActive,
                 isPlaying = isPlaying,
-                shape = RoundedCornerShape(YumaThumbnailCornerRadius),
-                modifier = Modifier.size(ListThumbnailSize),
+                shape = thumbShape,
+                modifier = Modifier
+                    .size(ListThumbnailSize)
+                    .yumaCoverBorder(shape = thumbShape, tokens = tokens),
             )
         },
         trailingContent = {
@@ -184,9 +194,17 @@ internal fun SpotifySearchTrackRow(
         modifier =
             modifier
                 .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
+                .padding(end = shadowPad, bottom = shadowPad)
                 .yumaCombinedClickable(
                     onClick = onClick,
                     onLongClick = onMenuClick,
+                )
+                .yumaHardShadow(
+                    shape = shape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                    segmentPosition = position,
                 )
                 .yumaGlassCard(
                     shape = shape,
@@ -204,7 +222,10 @@ internal fun SpotifySearchAlbumRow(
     onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = remember(position) { segmentedSearchItemShape(position) }
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val shape = segmentedSearchItemShape(position)
+    val thumbShape = rememberYumaCardShape(tokens, radiusOverrideDp = YumaThumbnailCornerRadius.value)
     val thumbnailUrl = SpotifyMapper.getAlbumThumbnail(album)
     ListItem(
         title = album.name,
@@ -217,8 +238,10 @@ internal fun SpotifySearchAlbumRow(
                 thumbnailUrl = thumbnailUrl,
                 isActive = false,
                 isPlaying = false,
-                shape = RoundedCornerShape(YumaThumbnailCornerRadius),
-                modifier = Modifier.size(ListThumbnailSize),
+                shape = thumbShape,
+                modifier = Modifier
+                    .size(ListThumbnailSize)
+                    .yumaCoverBorder(shape = thumbShape, tokens = tokens),
             )
         },
         trailingContent = {
@@ -232,6 +255,7 @@ internal fun SpotifySearchAlbumRow(
         modifier =
             modifier
                 .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
+                .padding(end = shadowPad, bottom = shadowPad)
                 .containerTransformSource(
                     key = "spotify_album-${album.id}",
                     coverUrl = thumbnailUrl,
@@ -239,6 +263,13 @@ internal fun SpotifySearchAlbumRow(
                 .yumaCombinedClickable(
                     onClick = onClick,
                     onLongClick = onMenuClick,
+                )
+                .yumaHardShadow(
+                    shape = shape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                    segmentPosition = position,
                 )
                 .yumaGlassCard(
                     shape = shape,
@@ -256,7 +287,10 @@ internal fun SpotifySearchArtistRow(
     onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = remember(position) { segmentedSearchItemShape(position) }
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val shape = segmentedSearchItemShape(position)
+    val artistShape = rememberYumaArtistShape(tokens)
     ListItem(
         title = artist.name,
         subtitle = stringResource(R.string.spotify_integration),
@@ -268,7 +302,8 @@ internal fun SpotifySearchArtistRow(
                 thumbnailUrl = SpotifyMapper.getArtistThumbnail(artist),
                 isActive = false,
                 isPlaying = false,
-                shape = CircleShape,
+                shape = artistShape,
+                useTrueClip = true,
                 modifier = Modifier.size(ListThumbnailSize),
             )
         },
@@ -283,9 +318,17 @@ internal fun SpotifySearchArtistRow(
         modifier =
             modifier
                 .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
+                .padding(end = shadowPad, bottom = shadowPad)
                 .yumaCombinedClickable(
                     onClick = onClick,
                     onLongClick = onMenuClick,
+                )
+                .yumaHardShadow(
+                    shape = shape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                    segmentPosition = position,
                 )
                 .yumaGlassCard(
                     shape = shape,
@@ -303,7 +346,10 @@ internal fun SpotifySearchPlaylistRow(
     onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = remember(position) { segmentedSearchItemShape(position) }
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val shape = segmentedSearchItemShape(position)
+    val thumbShape = rememberYumaCardShape(tokens, radiusOverrideDp = YumaThumbnailCornerRadius.value)
     val thumbnailUrl = SpotifyMapper.getPlaylistThumbnail(playlist)
     val trackCount = playlist.tracks?.total ?: 0
     val countText = if (trackCount > 0) pluralStringResource(R.plurals.n_track, trackCount, trackCount) else null
@@ -318,8 +364,10 @@ internal fun SpotifySearchPlaylistRow(
                 thumbnailUrl = thumbnailUrl,
                 isActive = false,
                 isPlaying = false,
-                shape = RoundedCornerShape(YumaThumbnailCornerRadius),
-                modifier = Modifier.size(ListThumbnailSize),
+                shape = thumbShape,
+                modifier = Modifier
+                    .size(ListThumbnailSize)
+                    .yumaCoverBorder(shape = thumbShape, tokens = tokens),
             )
         },
         trailingContent = {
@@ -333,6 +381,7 @@ internal fun SpotifySearchPlaylistRow(
         modifier =
             modifier
                 .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
+                .padding(end = shadowPad, bottom = shadowPad)
                 .containerTransformSource(
                     key = "spotify_playlist-${playlist.id}",
                     coverUrl = thumbnailUrl,
@@ -340,6 +389,13 @@ internal fun SpotifySearchPlaylistRow(
                 .yumaCombinedClickable(
                     onClick = onClick,
                     onLongClick = onMenuClick,
+                )
+                .yumaHardShadow(
+                    shape = shape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                    segmentPosition = position,
                 )
                 .yumaGlassCard(
                     shape = shape,

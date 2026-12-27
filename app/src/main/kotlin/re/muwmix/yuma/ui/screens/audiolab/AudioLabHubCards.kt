@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,8 +34,12 @@ import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.MarqueeText
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
 internal fun StageHubCard(
@@ -44,12 +49,21 @@ internal fun StageHubCard(
     onClick: () -> Unit,
     sketch: @Composable () -> Unit,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 128.dp)
+            .padding(end = shadowPad, bottom = shadowPad)
             .yumaClickable(onClick = onClick)
+            .yumaHardShadow(
+                shape = cardShape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
             .yumaGlassCard(shape = cardShape)
             .clip(cardShape)
             .padding(
@@ -102,12 +116,21 @@ internal fun AudioPassHubCard(
     onClick: () -> Unit,
     sketch: @Composable () -> Unit,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 128.dp)
+            .padding(end = shadowPad, bottom = shadowPad)
             .yumaClickable(onClick = onClick)
+            .yumaHardShadow(
+                shape = cardShape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
             .yumaGlassCard(shape = cardShape)
             .clip(cardShape)
             .padding(
@@ -152,11 +175,20 @@ internal fun SummarySketchCard(
     modifier: Modifier = Modifier,
     sketch: @Composable () -> Unit,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
     Column(
         modifier = modifier
             .heightIn(min = 128.dp)
+            .padding(end = shadowPad, bottom = shadowPad)
             .yumaClickable(onClick = onClick)
+            .yumaHardShadow(
+                shape = cardShape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
             .yumaGlassCard(shape = cardShape)
             .clip(cardShape)
             .padding(
@@ -209,16 +241,44 @@ internal fun StatusBadgePill(
     label: String,
     active: Boolean,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val pixelBg = if (active) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHighest
+    }
+    val pixelBorder = lerp(
+        pixelBg,
+        if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+        0.45f,
+    ).copy(alpha = 1f)
     val bg = if (active) {
         MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
     } else {
         MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.55f)
     }
-    val fg = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-    Box(
-        modifier = Modifier
+    val fg = if (tokens.pixelCornersEnabled) {
+        rememberYumaPixelOnColor(pixelBg)
+    } else if (active) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val pillModifier = if (tokens.pixelCornersEnabled) {
+        Modifier.yumaPixelSurface(
+            backgroundColor = pixelBg,
+            borderColor = pixelBorder,
+            borderWidth = tokens.borderWidthDp.dp,
+            cornerRadiusDp = 8f,
+            tokens = tokens,
+        )
+    } else {
+        Modifier
             .clip(RoundedCornerShape(SettingsDimensions.BadgeCornerRadius))
             .background(bg)
+    }
+    Box(
+        modifier = pillModifier
             .padding(
                 horizontal = SettingsDimensions.BadgePaddingH,
                 vertical = SettingsDimensions.BadgePaddingV,

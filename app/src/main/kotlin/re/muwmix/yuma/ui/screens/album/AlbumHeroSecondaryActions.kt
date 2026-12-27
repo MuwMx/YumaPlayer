@@ -50,8 +50,11 @@ import re.muwmix.yuma.ui.component.LocalArtworkAccentColor
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.HeaderDownloadProgressIndicator
 import re.muwmix.yuma.ui.utils.HeaderDownloadState
 import re.muwmix.yuma.utils.makeTimeString
@@ -63,6 +66,8 @@ internal fun AlbumHeroShuffleButton(
 ) {
     val shuffleLabel = stringResource(R.string.shuffle)
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val buttonShape = rememberYumaCardShape(tokens, radiusOverrideDp = 24f)
     Box(
         modifier =
             modifier
@@ -71,12 +76,18 @@ internal fun AlbumHeroShuffleButton(
                     pressedScale = SettingsAnimations.PressScale,
                     onClick = { actions.onShuffle() },
                 )
+                .yumaHardShadow(
+                    shape = buttonShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                )
                 .yumaGlassCard(
-                    shape = CircleShape,
+                    shape = buttonShape,
                     backgroundColor = yumaColors.artworkGlassBackground,
                     borderColor = yumaColors.artworkGlassBorder,
                 )
-                .clip(CircleShape)
+                .clip(buttonShape)
                 .semantics(mergeDescendants = true) {
                     contentDescription = shuffleLabel
                     role = Role.Button
@@ -101,6 +112,8 @@ internal fun AlbumHeroDownloadButton(
     val isDownloaded = downloadState == HeaderDownloadState.Completed
     val downloadContentDescription = stringResource(R.string.download)
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val buttonShape = rememberYumaCardShape(tokens, radiusOverrideDp = 24f)
     val artworkAccent = LocalArtworkAccentColor.current?.value
     Box(
         modifier =
@@ -110,8 +123,14 @@ internal fun AlbumHeroDownloadButton(
                     pressedScale = SettingsAnimations.PressScale,
                     onClick = { actions.onDownload() },
                 )
+                .yumaHardShadow(
+                    shape = buttonShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                )
                 .yumaGlassCard(
-                    shape = CircleShape,
+                    shape = buttonShape,
                     backgroundColor =
                         if (isDownloaded) {
                             artworkAccent?.copy(alpha = 0.24f) ?: MaterialTheme.colorScheme.primaryContainer
@@ -120,7 +139,7 @@ internal fun AlbumHeroDownloadButton(
                         },
                     borderColor = yumaColors.artworkGlassBorder,
                 )
-                .clip(CircleShape)
+                .clip(buttonShape)
                 .semantics(mergeDescendants = true) {
                     contentDescription = downloadContentDescription
                     role = Role.Button
@@ -160,6 +179,8 @@ internal fun AlbumHeroMenuButton(
 ) {
     val moreOptionsLabel = stringResource(R.string.more_options)
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val buttonShape = rememberYumaCardShape(tokens, radiusOverrideDp = 24f)
     Box(
         modifier =
             modifier
@@ -168,12 +189,18 @@ internal fun AlbumHeroMenuButton(
                     pressedScale = SettingsAnimations.PressScale,
                     onClick = { actions.onMenu() },
                 )
+                .yumaHardShadow(
+                    shape = buttonShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                )
                 .yumaGlassCard(
-                    shape = CircleShape,
+                    shape = buttonShape,
                     backgroundColor = yumaColors.artworkGlassBackground,
                     borderColor = yumaColors.artworkGlassBorder,
                 )
-                .clip(CircleShape)
+                .clip(buttonShape)
                 .semantics(mergeDescendants = true) {
                     contentDescription = moreOptionsLabel
                     role = Role.Button

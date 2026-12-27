@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Album
 import androidx.compose.material.icons.outlined.Hearing
@@ -39,7 +38,10 @@ import re.muwmix.yuma.ui.component.YumaRollingText
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.formatCompactCount
 import java.util.Locale
 
@@ -48,7 +50,8 @@ fun ArtistStatsButtonGroup(
     stats: List<ArtistStatItemUiModel>,
     modifier: Modifier = Modifier,
 ) {
-    val chipShape = remember { RoundedCornerShape(SettingsDimensions.LibraryCardRadius) }
+    val tokens = LocalYumaDesignTokens.current
+    val chipShape = rememberYumaCardShape(tokens, radiusOverrideDp = SettingsDimensions.LibraryCardRadius.value)
     val yumaColors = LocalYumaColors.current
 
     Row(
@@ -64,6 +67,12 @@ fun ArtistStatsButtonGroup(
                 modifier =
                     Modifier
                         .weight(1f, fill = false)
+                        .yumaHardShadow(
+                            shape = chipShape,
+                            enabled = tokens.hardShadowEnabled,
+                            offsetX = 2.dp,
+                            offsetY = 2.dp,
+                        )
                         .yumaGlassCard(
                             shape = chipShape,
                             backgroundColor = yumaColors.artworkGlassBackground,

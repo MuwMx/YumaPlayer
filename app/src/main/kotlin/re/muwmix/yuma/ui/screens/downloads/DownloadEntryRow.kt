@@ -48,9 +48,11 @@ import re.muwmix.yuma.ui.main.LocalPureBlack
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.formatFileSize
 import re.muwmix.yuma.utils.makeTimeString
 
@@ -73,6 +75,8 @@ internal fun DownloadEntry(
     onLongClick: (() -> Unit)? = null,
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val pureBlack = LocalPureBlack.current
     val rowBackgroundColor =
         if (isSelected) {
@@ -91,10 +95,18 @@ internal fun DownloadEntry(
         modifier =
             modifier
                 .fillMaxWidth()
+                .padding(end = shadowPad, bottom = shadowPad)
                 .yumaClickable(
                     pressedScale = SettingsAnimations.PressScale,
                     onLongClick = onLongClick,
                     onClick = onRowClick,
+                )
+                .yumaHardShadow(
+                    shape = shape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                    segmentPosition = position,
                 )
                 .yumaGlassCard(
                     shape = shape,

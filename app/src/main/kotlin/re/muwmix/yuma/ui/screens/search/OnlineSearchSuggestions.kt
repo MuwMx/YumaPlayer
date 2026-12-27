@@ -43,9 +43,12 @@ import re.muwmix.yuma.db.entities.SearchHistory
 import re.muwmix.yuma.ui.component.YumaChip
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 internal fun LazyListScope.onlineSearchSuggestions(
@@ -166,12 +169,16 @@ fun SuggestionItem(
     position: YumaSegmentPosition = YumaSegmentPosition.Single,
 ) {
     val colors = LocalYumaColors.current
-    val itemShape = remember(position) { segmentedSearchItemShape(position) }
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val itemShape = segmentedSearchItemShape(position)
+    val iconShape = rememberYumaCardShape(tokens, radiusOverrideDp = SettingsDimensions.SegmentedCornerSmall.value)
+    val bgScale = if (tokens.bgEffectAlpha != 0.12f) tokens.bgEffectAlpha / 0.12f else 1f
     val iconContainerColor =
         if (pureBlack) {
-            Color.White.copy(alpha = 0.08f)
+            Color.White.copy(alpha = (0.08f * bgScale).coerceIn(0f, 0.95f))
         } else {
-            colors.glassBackground
+            colors.glassBackground.copy(alpha = (colors.glassBackground.alpha * bgScale).coerceIn(0f, 0.95f))
         }
 
     val iconTint =
@@ -187,12 +194,20 @@ fun SuggestionItem(
             modifier
                 .fillMaxWidth()
                 .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
+                .padding(end = shadowPad, bottom = shadowPad)
                 .yumaClickable(onClick = onClick)
+                .yumaHardShadow(
+                    shape = itemShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                    segmentPosition = position,
+                )
                 .yumaGlassCard(
                     shape = itemShape,
                     position = position,
                 )
-                .clip(itemShape)
+                .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(itemShape))
                 .heightIn(min = SearchRowMinHeight)
                 .padding(start = SettingsDimensions.SpaceM, end = SettingsDimensions.SpaceXS, top = SettingsDimensions.SpaceS, bottom = SettingsDimensions.SpaceS),
     ) {
@@ -203,7 +218,7 @@ fun SuggestionItem(
                     .size(40.dp)
                     .background(
                         color = iconContainerColor,
-                        shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerSmall),
+                        shape = iconShape,
                     ),
         ) {
             Icon(
@@ -272,7 +287,7 @@ internal fun RecentQueriesRow(
             modifier
                 .fillMaxWidth()
                 .horizontalScroll(scrollState)
-                .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding),
+                .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding, vertical = 2.dp),
     ) {
         queries.forEach { historyItem ->
             YumaChip(

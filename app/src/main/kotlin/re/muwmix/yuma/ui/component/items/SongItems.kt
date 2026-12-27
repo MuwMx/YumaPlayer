@@ -9,8 +9,6 @@ package re.muwmix.yuma.ui.component
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +29,7 @@ import kotlinx.coroutines.withContext
 import re.muwmix.yuma.ui.main.LocalDatabase
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoritePainter
 import re.muwmix.yuma.constants.GridThumbnailHeight
 import re.muwmix.yuma.constants.HomeShelfThumbnailCornerRadius
 import re.muwmix.yuma.constants.ListThumbnailSize
@@ -46,7 +45,9 @@ import re.muwmix.yuma.innertube.models.SongItem
 import re.muwmix.yuma.innertube.models.YTItem
 import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.playback.queues.LocalAlbumRadio
-import re.muwmix.yuma.ui.theme.coverBorder
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.makeTimeString
@@ -105,16 +106,14 @@ fun SongGridItem(
     },
     badges = badges,
     thumbnailContent = {
-        val shape = RoundedCornerShape(thumbnailCornerRadius)
+        val tokens = LocalYumaDesignTokens.current
+        val shape = rememberYumaCardShape(tokens, radiusOverrideDp = thumbnailCornerRadius.value * (tokens.cornerRadiusDp / 16f))
         ItemThumbnail(
             thumbnailUrl = song.song.thumbnailUrl,
             isActive = isActive,
             isPlaying = isPlaying,
             shape = shape,
-            modifier =
-                Modifier
-                    .size(thumbnailHeight)
-                    .coverBorder(shape = shape),
+            modifier = Modifier.size(thumbnailHeight),
         )
         if (!isActive) {
             OverlayPlayButton(
@@ -148,6 +147,8 @@ fun MediaMetadataListItem(
                 makeTimeString(mediaMetadata.duration * 1000L, context),
             ),
         thumbnailContent = {
+            val tokens = LocalYumaDesignTokens.current
+            val coverShape = rememberYumaCardShape(tokens, radiusOverrideDp = YumaThumbnailCornerRadius.value * (tokens.cornerRadiusDp / 16f))
             ItemThumbnail(
                 thumbnailUrl = mediaMetadata.thumbnailUrl,
                 albumIndex = null,
@@ -155,7 +156,7 @@ fun MediaMetadataListItem(
                 isActive = isActive,
                 isPlaying = isPlaying,
                 shouldLoadImage = shouldLoadImage,
-                shape = RoundedCornerShape(YumaThumbnailCornerRadius),
+                shape = coverShape,
                 cropToSquare = cropToSquare,
                 thumbnailSize = ListThumbnailSize,
                 modifier = Modifier.size(ListThumbnailSize),
@@ -228,14 +229,19 @@ fun YouTubeListItem(
                 },
             badges = badges,
             thumbnailContent = {
+                val tokens = LocalYumaDesignTokens.current
+                val artistShape = rememberYumaArtistShape(tokens)
+                val cardShape = rememberYumaCardShape(tokens, radiusOverrideDp = YumaThumbnailCornerRadius.value * (tokens.cornerRadiusDp / 16f))
+                val coverShape = if (item is ArtistItem) artistShape else cardShape
                 ItemThumbnail(
                     thumbnailUrl = item.thumbnail,
                     albumIndex = albumIndex,
                     isSelected = isSelected,
                     isActive = isActive,
                     isPlaying = isPlaying,
-                    shape = if (item is ArtistItem) CircleShape else RoundedCornerShape(YumaThumbnailCornerRadius),
+                    shape = coverShape,
                     thumbnailSize = ListThumbnailSize,
+                    useTrueClip = tokens.pixelCornersEnabled && item is ArtistItem,
                     modifier = Modifier.size(ListThumbnailSize),
                 )
             },
@@ -246,7 +252,7 @@ fun YouTubeListItem(
                         modifier = Modifier.size(40.dp),
                     ) {
                         Icon(
-                            painter = painterResource(if (isFavorite) R.drawable.favorite else R.drawable.favorite_border),
+                            painter = yumaFavoritePainter(isLiked = isFavorite),
                             contentDescription = null,
                             tint = if (isFavorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp),
@@ -299,6 +305,7 @@ fun YouTubeGridItem(
     thumbnailHeight: Dp = GridThumbnailHeight,
     thumbnailCornerRadius: Dp = HomeShelfThumbnailCornerRadius,
     thumbnailModifier: Modifier = Modifier,
+    useTrueClip: Boolean = false,
     onPlayClick: (() -> Unit)? = null,
 ) = GridItem(
     title = {
@@ -331,7 +338,10 @@ fun YouTubeGridItem(
     thumbnailContent = {
         val database = LocalDatabase.current
         val playerConnection = LocalPlayerConnection.current
-        val shape = if (item is ArtistItem) CircleShape else RoundedCornerShape(thumbnailCornerRadius)
+        val tokens = LocalYumaDesignTokens.current
+        val artistShape = rememberYumaArtistShape(tokens)
+        val cardShape = rememberYumaCardShape(tokens, radiusOverrideDp = thumbnailCornerRadius.value * (tokens.cornerRadiusDp / 16f))
+        val shape = if (item is ArtistItem) artistShape else cardShape
 
         ItemThumbnail(
             thumbnailUrl = item.thumbnail,
@@ -339,12 +349,8 @@ fun YouTubeGridItem(
             isPlaying = isPlaying,
             shape = shape,
             thumbnailRatio = thumbnailRatio,
-            modifier =
-                if (thumbnailRatio == 1f) {
-                    thumbnailModifier.coverBorder(shape = shape)
-                } else {
-                    thumbnailModifier
-                },
+            useTrueClip = useTrueClip || (tokens.pixelCornersEnabled && item is ArtistItem),
+            modifier = thumbnailModifier,
         )
 
         if (item is SongItem && !isActive) {

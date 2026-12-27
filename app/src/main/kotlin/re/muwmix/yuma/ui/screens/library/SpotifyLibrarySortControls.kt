@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,8 +41,11 @@ import re.muwmix.yuma.ui.component.YumaDropdownMenu
 import re.muwmix.yuma.ui.component.YumaDropdownMenuItem
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 internal fun SpotifyLibrarySortControls(
@@ -55,6 +57,9 @@ internal fun SpotifyLibrarySortControls(
     onGridViewChange: (Boolean) -> Unit,
 ) {
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val pillShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 24f)
+    val toggleShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 16f)
     var showSortMenu by remember { mutableStateOf(false) }
     val currentSortLabel =
         when (sortType) {
@@ -83,13 +88,13 @@ internal fun SpotifyLibrarySortControls(
                         Modifier
                             .height(SettingsDimensions.LibraryChipHeight)
                             .yumaClickable { showSortMenu = true }
+                            .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                             .yumaGlassCard(
-                                shape = CircleShape,
+                                shape = pillShape,
                                 backgroundColor = yumaColors.glassBackground,
                                 borderColor = yumaColors.glassBorder,
-                                strokeWidth = SettingsDimensions.GlassBorderThickness,
                             )
-                            .clip(CircleShape)
+                            .clip(pillShape)
                             .padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -139,13 +144,13 @@ internal fun SpotifyLibrarySortControls(
                         Modifier
                             .size(SettingsDimensions.LibraryChipHeight)
                             .yumaClickable { onSortDescendingChange(!sortDescending) }
+                            .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                             .yumaGlassCard(
-                                shape = CircleShape,
+                                shape = pillShape,
                                 backgroundColor = yumaColors.glassBackground,
                                 borderColor = yumaColors.glassBorder,
-                                strokeWidth = SettingsDimensions.GlassBorderThickness,
                             )
-                            .clip(CircleShape),
+                            .clip(pillShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -168,13 +173,13 @@ internal fun SpotifyLibrarySortControls(
             modifier =
                 Modifier
                     .height(SettingsDimensions.LibraryChipHeight)
+                    .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                     .yumaGlassCard(
-                        shape = CircleShape,
+                        shape = pillShape,
                         backgroundColor = yumaColors.glassBackground,
                         borderColor = yumaColors.glassBorder,
-                        strokeWidth = SettingsDimensions.GlassBorderThickness,
                     )
-                    .clip(CircleShape)
+                    .clip(pillShape)
                     .padding(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -183,7 +188,7 @@ internal fun SpotifyLibrarySortControls(
                     Modifier
                         .size(32.dp)
                         .yumaClickable { onGridViewChange(false) }
-                        .clip(CircleShape)
+                        .clip(toggleShape)
                         .background(if (!isGridView) MaterialTheme.colorScheme.primary else Color.Transparent),
                 contentAlignment = Alignment.Center,
             ) {
@@ -199,7 +204,7 @@ internal fun SpotifyLibrarySortControls(
                     Modifier
                         .size(32.dp)
                         .yumaClickable { onGridViewChange(true) }
-                        .clip(CircleShape)
+                        .clip(toggleShape)
                         .background(if (isGridView) MaterialTheme.colorScheme.primary else Color.Transparent),
                 contentAlignment = Alignment.Center,
             ) {

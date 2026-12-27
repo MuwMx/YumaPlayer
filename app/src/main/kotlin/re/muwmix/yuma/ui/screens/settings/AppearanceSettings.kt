@@ -49,8 +49,6 @@ import re.muwmix.yuma.constants.ScreenOrientationKey
 import re.muwmix.yuma.constants.ScrollCurveEnabledKey
 import re.muwmix.yuma.constants.ShowHomeCategoryChipsKey
 import re.muwmix.yuma.constants.ShowTagsInLibraryKey
-import re.muwmix.yuma.constants.SliderStyle
-import re.muwmix.yuma.constants.SliderStyleKey
 import re.muwmix.yuma.constants.SplashOverlayEnabledKey
 import re.muwmix.yuma.constants.SplashShapePreference
 import re.muwmix.yuma.constants.SplashShapePreferenceKey
@@ -106,11 +104,6 @@ fun AppearanceSettings(navController: NavController) {
     val (customFontUri, onCustomFontUriChange) = rememberPreference(CustomFontUriKey, defaultValue = "")
     val (customFontName, onCustomFontNameChange) = rememberPreference(CustomFontNameKey, defaultValue = "")
     val (dotMatrixAccents, onDotMatrixAccentsChange) = rememberPreference(DotMatrixAccentsKey, defaultValue = true)
-    val (sliderStyle, onSliderStyleChange) =
-        rememberEnumPreference(
-            SliderStyleKey,
-            defaultValue = SliderStyle.Stardust,
-        )
     val (defaultOpenTab, onDefaultOpenTabChange) =
         rememberEnumPreference(
             DefaultOpenTabKey,
@@ -259,7 +252,6 @@ fun AppearanceSettings(navController: NavController) {
             customFontUri = customFontUri,
             customFontName = customFontName,
             dotMatrixAccents = dotMatrixAccents,
-            sliderStyle = sliderStyle,
             quickPicksDisplayMode = quickPicksDisplayMode,
             heroCarouselRichCards = heroCarouselRichCards,
             defaultOpenTab = defaultOpenTab,
@@ -285,7 +277,7 @@ fun AppearanceSettings(navController: NavController) {
             AppearanceUiActions(
                 onNavigateUp = navController::navigateUp,
                 onNavigateHome = navController::backToMain,
-                onNavigatePalettePicker = { navController.navigate(AppearanceContract.PALETTE_PICKER_ROUTE) },
+                onNavigateThemeCreator = { navController.navigate(AppearanceContract.THEME_CREATOR_ROUTE) },
                 onNavigateGraphics = { navController.navigate(AppearanceContract.GRAPHICS_ROUTE) },
                 onDynamicThemeChange = onDynamicThemeChange,
                 onRandomThemeOnStartupChange = onRandomThemeOnStartupChange,
@@ -297,7 +289,6 @@ fun AppearanceSettings(navController: NavController) {
                 onFontPreferenceChange = onFontPreferenceChange,
                 onPickCustomFont = pickCustomFont,
                 onDotMatrixAccentsChange = onDotMatrixAccentsChange,
-                onSliderStyleChange = onSliderStyleChange,
                 onQuickPicksDisplayModeChange = onQuickPicksDisplayModeChange,
                 onHeroCarouselRichCardsChange = onHeroCarouselRichCardsChange,
                 onDefaultOpenTabChange = onDefaultOpenTabChange,

@@ -24,14 +24,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
 fun YumaChip(
@@ -43,6 +49,7 @@ fun YumaChip(
     trailingIcon: (@Composable () -> Unit)? = null,
 ) {
     val animationsDisabled = LocalAnimationsDisabled.current
+    val tokens = LocalYumaDesignTokens.current
     val cornerRadius by animateDpAsState(
         targetValue = if (selected) {
             SettingsDimensions.YumaChipSelectedCornerRadius
@@ -59,7 +66,12 @@ fun YumaChip(
         },
         label = "yumaChipCornerRadius",
     )
-    val shape = RoundedCornerShape(cornerRadius)
+    val pixelChipShape = rememberYumaCardShape(tokens, radiusOverrideDp = 20f)
+    val chipShape = if (tokens.pixelCornersEnabled) {
+        pixelChipShape
+    } else {
+        RoundedCornerShape(cornerRadius)
+    }
 
     val yumaColors = LocalYumaColors.current
     val contentColor = if (selected) {
@@ -71,14 +83,39 @@ fun YumaChip(
     val containerModifier = modifier
         .height(SettingsDimensions.YumaChipHeight)
         .yumaClickable(onClick = onClick)
+        .yumaHardShadow(
+            shape = chipShape,
+            enabled = tokens.hardShadowEnabled,
+            offsetX = 2.dp,
+            offsetY = 2.dp,
+        )
         .let { clickableModifier ->
             if (selected) {
-                clickableModifier
-                    .clip(shape)
-                    .background(yumaColors.chipSelectedBackground, shape)
+                if (tokens.pixelCornersEnabled) {
+                    clickableModifier.yumaPixelSurface(
+                        backgroundColor = yumaColors.chipSelectedBackground.copy(alpha = 1f),
+                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                        ),
+                        borderWidth = tokens.borderWidthDp.dp,
+                        cornerRadiusDp = 20f,
+                        tokens = tokens,
+                    )
+                } else {
+                    clickableModifier
+                        .clip(chipShape)
+                        .background(yumaColors.chipSelectedBackground, chipShape)
+                        .let { mod ->
+                            if (tokens.hardShadowEnabled) {
+                                mod.yumaCoverBorder(shape = chipShape, tokens = tokens)
+                            } else {
+                                mod
+                            }
+                        }
+                }
             } else {
                 clickableModifier.yumaGlassCard(
-                    shape = shape,
+                    shape = chipShape,
                     backgroundColor = yumaColors.chipUnselectedBackground,
                     borderColor = yumaColors.chipUnselectedBorder,
                 )

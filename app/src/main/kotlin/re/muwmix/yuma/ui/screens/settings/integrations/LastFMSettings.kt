@@ -31,8 +31,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
+import re.muwmix.yuma.ui.component.YumaElasticSlider
 import re.muwmix.yuma.ui.component.YumaTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.WindowInsets
@@ -586,7 +586,7 @@ private fun LastFmTimingEditorDialog(
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.padding(bottom = 16.dp),
                         )
-                        Slider(
+                        YumaElasticSlider(
                             value = editor.minTrackDurationSeconds.toFloat(),
                             onValueChange = { onMinTrackDurationChange(it.toInt()) },
                             valueRange = 10f..60f,
@@ -605,7 +605,7 @@ private fun LastFmTimingEditorDialog(
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.padding(bottom = 16.dp),
                         )
-                        Slider(
+                        YumaElasticSlider(
                             value = editor.scrobbleDelayPercent,
                             onValueChange = onDelayPercentChange,
                             valueRange = 0.3f..0.95f,
@@ -620,7 +620,7 @@ private fun LastFmTimingEditorDialog(
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.padding(bottom = 16.dp),
                         )
-                        Slider(
+                        YumaElasticSlider(
                             value = editor.scrobbleDelaySeconds.toFloat(),
                             onValueChange = { onDelaySecondsChange(it.toInt()) },
                             valueRange = 30f..360f,

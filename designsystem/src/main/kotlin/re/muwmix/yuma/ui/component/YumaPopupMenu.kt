@@ -19,20 +19,21 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.paneTitle
@@ -51,6 +52,11 @@ import re.muwmix.yuma.ui.component.glass.GlassState
 import re.muwmix.yuma.ui.component.glass.drawChromeOutline
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalDisableAnimations
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
 fun YumaPopupMenu(
@@ -105,10 +111,32 @@ fun YumaPopupMenu(
         }
     }
 
-    val shape = RoundedCornerShape(20.dp)
+    val tokens = LocalYumaDesignTokens.current
+    val menuRadiusDp = (tokens.cornerRadiusDp * (20f / 16f)).coerceAtMost(32f)
+    val shape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = menuRadiusDp,
+    )
     val surfaceColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh
-    val isGlassActive = blurNavBar && glassState != null
-    val fallbackBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+    val isGlassActive = blurNavBar && glassState != null && !tokens.pixelCornersEnabled
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val pixelTopHighlight = Color.White.copy(alpha = if (isDark) 0.10f else 0.22f)
+    val pixelBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+        alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+    )
+    val effectiveTintAlpha = if (tokens.bgEffectAlpha != 0.12f) {
+        (ChromeGlassTintAlpha * (tokens.bgEffectAlpha / 0.12f)).coerceIn(0f, 0.95f)
+    } else {
+        ChromeGlassTintAlpha
+    }
+    val chromeOutlineAlpha = (tokens.surfaceBorderAlpha / 0.22f).coerceIn(0f, 1f)
+    val fallbackBorderAlpha = (0.35f * (tokens.surfaceBorderAlpha / 0.22f)).coerceIn(0f, 1f)
+    val fallbackBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = fallbackBorderAlpha)
+    val fallbackBorderWidth = if (tokens.borderWidthDp != 1f) {
+        (tokens.borderWidthDp * 0.7f).dp
+    } else {
+        SettingsDimensions.GlassBorderThickness
+    }
 
     val density = LocalDensity.current
     val positionProvider = remember(density) { TopEndDropdownPositionProvider(density) }
@@ -128,29 +156,62 @@ fun YumaPopupMenu(
                 }
                 .widthIn(min = 210.dp, max = 270.dp)
                 .width(IntrinsicSize.Max)
-                .shadow(SettingsDimensions.BottomSheetShadowElevation, shape)
-                .clip(shape)
                 .then(
-                    if (isGlassActive) {
-                        Modifier.drawWithContent {
-                            drawContent()
-                            val cornerRadiusPx = when (val outline = shape.createOutline(size, layoutDirection, this)) {
-                                is Outline.Rounded -> outline.roundRect.topLeftCornerRadius.x
-                                else -> 20.dp.toPx()
-                            }
-                            drawChromeOutline(
-                                topLeft = Offset.Zero,
-                                size = size,
-                                cornerRadius = cornerRadiusPx,
-                            )
-                        }
+                    if (tokens.hardShadowEnabled) {
+                        Modifier.yumaHardShadow(shape = shape, enabled = true)
+                    } else {
+                        Modifier.shadow(SettingsDimensions.BottomSheetShadowElevation, shape)
+                    },
+                )
+                .then(
+                    if (tokens.pixelCornersEnabled) {
+                        Modifier.yumaPixelSurface(
+                            backgroundColor = surfaceColor,
+                            borderColor = pixelBorderColor,
+                            borderWidth = tokens.borderWidthDp.dp,
+                            cornerRadiusDp = menuRadiusDp,
+                            topHighlightColor = pixelTopHighlight,
+                            tokens = tokens,
+                        )
                     } else {
                         Modifier
-                            .background(surfaceColor)
-                            .border(
-                                width = SettingsDimensions.GlassBorderThickness,
-                                color = fallbackBorderColor,
-                                shape = shape,
+                            .clip(shape)
+                            .then(
+                                if (isGlassActive) {
+                                    if (tokens.borderWidthDp > 0f && tokens.surfaceBorderAlpha > 0f) {
+                                        Modifier.drawWithCache {
+                                            val cornerRadiusPx = when (val outline = shape.createOutline(size, layoutDirection, this)) {
+                                                is Outline.Rounded -> outline.roundRect.topLeftCornerRadius.x
+                                                else -> 20.dp.toPx()
+                                            }
+                                            onDrawWithContent {
+                                                drawContent()
+                                                drawChromeOutline(
+                                                    topLeft = Offset.Zero,
+                                                    size = size,
+                                                    cornerRadius = cornerRadiusPx,
+                                                    alpha = chromeOutlineAlpha,
+                                                )
+                                            }
+                                        }
+                                    } else {
+                                        Modifier
+                                    }
+                                } else {
+                                    Modifier
+                                        .background(surfaceColor)
+                                        .then(
+                                            if (fallbackBorderWidth > 0.dp && fallbackBorderAlpha > 0f) {
+                                                Modifier.border(
+                                                    width = fallbackBorderWidth,
+                                                    color = fallbackBorderColor,
+                                                    shape = shape,
+                                                )
+                                            } else {
+                                                Modifier
+                                            },
+                                        )
+                                },
                             )
                     },
                 )
@@ -167,15 +228,17 @@ fun YumaPopupMenu(
                     state = glassState,
                     pureBlack = pureBlack,
                     tintColor = surfaceColor,
-                    tintAlpha = ChromeGlassTintAlpha,
+                    tintAlpha = effectiveTintAlpha,
                     foundationColor = surfaceColor,
                     modifier = Modifier.matchParentSize(),
                 )
             }
-            Column(
-                modifier = Modifier.padding(vertical = 8.dp),
-                content = content,
-            )
+            CompositionLocalProvider(LocalYumaSurfaceColor provides surfaceColor) {
+                Column(
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    content = content,
+                )
+            }
         }
     }
 }

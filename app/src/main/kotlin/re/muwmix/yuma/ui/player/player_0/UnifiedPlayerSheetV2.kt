@@ -47,6 +47,7 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.EnableHapticFeedbackKey
 import re.muwmix.yuma.constants.FullPlayerTutorialCompletedKey
 import re.muwmix.yuma.playback.audio.AudioSignalPathState
+import re.muwmix.yuma.playback.video.YouTubeVideoSessions
 import re.muwmix.yuma.ui.component.FullPlayerTutorialStep
 import re.muwmix.yuma.ui.component.LikeBurstOverlay
 import re.muwmix.yuma.ui.component.LikeBurstState
@@ -299,8 +300,16 @@ fun UnifiedPlayerSheetV2(
         }
 
         val canvasGlassState = rememberGlassState()
-        LaunchedEffect(state.trackUrl) {
+        LaunchedEffect(state.trackUrl, hasVideoCandidate, isCanvasHostActive) {
             canvasGlassState.discard()
+        }
+        val activeVideoFailed by remember {
+            derivedStateOf { YouTubeVideoSessions.showing?.let { it.failures > 0 } == true }
+        }
+        LaunchedEffect(activeVideoFailed) {
+            if (activeVideoFailed) {
+                canvasGlassState.discard()
+            }
         }
         val ambientColors = rememberAmbientColors()
 

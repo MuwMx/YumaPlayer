@@ -12,6 +12,7 @@ import android.util.Base64
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
@@ -76,6 +77,7 @@ fun ArchiveTuneTheme(
     fontPreference: AppFontPreference = AppFontPreference.DEFAULT,
     customFontUri: String = "",
     dotMatrixAccents: Boolean = false,
+    designTokens: YumaDesignTokens = YumaDesignTokens(),
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -190,13 +192,23 @@ fun ArchiveTuneTheme(
         }
 
     val expressiveShapes =
-        remember {
+        remember(
+            designTokens.cornerRadiusDp,
+            designTokens.pixelCornersEnabled,
+        ) {
+            val scale = (designTokens.cornerRadiusDp / 16f).coerceIn(0f, 2f)
+            fun shapeFor(baseDp: Float) =
+                if (designTokens.pixelCornersEnabled) {
+                    RoundedCornerShape(0.dp)
+                } else {
+                    RoundedCornerShape((baseDp * scale).dp)
+                }
             Shapes(
-                extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-                small = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                medium = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                large = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-                extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(32.dp),
+                extraSmall = shapeFor(8f),
+                small = shapeFor(12f),
+                medium = shapeFor(16f),
+                large = shapeFor(24f),
+                extraLarge = shapeFor(32f),
             )
         }
 
@@ -205,6 +217,7 @@ fun ArchiveTuneTheme(
         LocalArchiveTuneFontFamily provides resolvedFontFamily,
         LocalAccentFontFamily provides accentFontFamily,
         LocalDisableAnimations provides disableAnimations,
+        LocalYumaDesignTokens provides designTokens,
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
@@ -251,6 +264,11 @@ fun ColorScheme.pureBlack(apply: Boolean) =
         copy(
             surface = Color.Black,
             background = Color.Black,
+            surfaceContainerLowest = Color.Black,
+            surfaceContainerLow = Color(0xFF0A0A0C),
+            surfaceContainer = Color(0xFF121215),
+            surfaceContainerHigh = Color(0xFF19191D),
+            surfaceContainerHighest = Color(0xFF222227),
         )
     } else {
         this

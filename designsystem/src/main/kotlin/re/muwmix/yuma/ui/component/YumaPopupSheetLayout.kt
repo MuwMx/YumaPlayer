@@ -30,14 +30,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.LocalAnimationLevel
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 
 @Composable
 internal fun YumaPopupSheetScrim(
@@ -111,7 +115,15 @@ internal fun YumaPopupSheetCard(
                 cardBackgroundOpaque = baseYumaColors.sheetSurfaceElevated,
             )
         }
-        val sheetShape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius)
+        val tokens = LocalYumaDesignTokens.current
+        val scaledRadius = (tokens.cornerRadiusDp * (SettingsDimensions.BottomSheetCornerRadius.value / 16f)).coerceAtMost(32f).dp
+        val sheetShape = remember(scaledRadius, tokens.pixelCornersEnabled) {
+            if (tokens.pixelCornersEnabled) {
+                RectangleShape
+            } else {
+                RoundedCornerShape(scaledRadius)
+            }
+        }
         val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
         val topGlowAlpha = if (isDark) 0.14f else 0.09f
         val primaryGlowColor = MaterialTheme.colorScheme.primary
@@ -170,6 +182,7 @@ internal fun YumaPopupSheetCard(
                 CompositionLocalProvider(
                     LocalYumaColors provides sheetYumaColors,
                     LocalContentColor provides resolvedContentColor,
+                    LocalYumaSurfaceColor provides resolvedContainerColor,
                 ) {
                     Column(
                         modifier = Modifier

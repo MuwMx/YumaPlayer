@@ -5,7 +5,6 @@
 package re.muwmix.yuma.ui.screens.artist
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,9 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,11 +49,16 @@ import re.muwmix.yuma.innertube.pages.ArtistSectionLayout
 import re.muwmix.yuma.models.toMediaMetadata
 import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.playback.queues.YouTubeQueue
+import re.muwmix.yuma.ui.component.YumaPixelPlayButton
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.resize
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -146,7 +147,11 @@ private fun ArtistLatestReleaseCard(
     modifier: Modifier = Modifier,
 ) {
     val yumaColors = LocalYumaColors.current
-    val shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
+    val tokens = LocalYumaDesignTokens.current
+    val shape = rememberYumaCardShape(tokens, radiusOverrideDp = SettingsDimensions.SegmentedCornerLarge.value)
+    val coverShape = rememberYumaCardShape(tokens, radiusOverrideDp = SettingsDimensions.LibraryCardRadius.value)
+    val playRadiusDp = 20f
+    val playShape = rememberYumaCardShape(tokens, radiusOverrideDp = playRadiusDp)
     val subtitle =
         when (item) {
             is AlbumItem -> listOfNotNull(artistName, item.year?.toString()).joinToString(" • ")
@@ -158,6 +163,7 @@ private fun ArtistLatestReleaseCard(
         modifier =
             modifier
                 .yumaClickable(pressedScale = 0.98f, onClick = onPlay)
+                .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
                 .yumaGlassCard(
                     shape = shape,
                     backgroundColor = yumaColors.artworkGlassBackground,
@@ -176,7 +182,19 @@ private fun ArtistLatestReleaseCard(
             modifier =
                 Modifier
                     .size(74.dp)
-                    .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius)),
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaCoverBorder(
+                                shape = coverShape,
+                                tokens = tokens,
+                                useTrueClip = true,
+                            )
+                        } else {
+                            Modifier
+                                .clip(coverShape)
+                                .yumaCoverBorder(shape = coverShape, tokens = tokens)
+                        },
+                    ),
         ) {
             item.thumbnail?.takeIf { it.isNotBlank() }?.let { thumbnailUrl ->
                 AsyncImage(
@@ -215,21 +233,18 @@ private fun ArtistLatestReleaseCard(
             )
         }
 
-        Box(
-            modifier =
-                Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.play),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(24.dp),
-            )
-        }
+        YumaPixelPlayButton(
+            iconPainter = painterResource(R.drawable.play),
+            contentDescription = null,
+            size = 40.dp,
+            iconSize = 24.dp,
+            containerColor = MaterialTheme.colorScheme.primary,
+            standardContainerColor = MaterialTheme.colorScheme.primary,
+            standardContentColor = MaterialTheme.colorScheme.onPrimary,
+            standardShape = playShape,
+            cornerRadiusDpOverride = playRadiusDp,
+            hardShadowEnabled = tokens.hardShadowEnabled,
+        )
     }
 }
 
@@ -241,13 +256,15 @@ private fun ArtistAboutPreviewCard(
     modifier: Modifier = Modifier,
 ) {
     val yumaColors = LocalYumaColors.current
-    val shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
+    val tokens = LocalYumaDesignTokens.current
+    val shape = rememberYumaCardShape(tokens, radiusOverrideDp = SettingsDimensions.SegmentedCornerLarge.value)
     val aboutTitle = "${stringResource(R.string.about)} $artistName"
 
     Column(
         modifier =
             modifier
                 .yumaClickable(pressedScale = 0.98f, onClick = onClick)
+                .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
                 .yumaGlassCard(
                     shape = shape,
                     backgroundColor = yumaColors.artworkGlassBackground,
@@ -285,7 +302,8 @@ internal fun ArtistAboutSection(
     modifier: Modifier = Modifier,
 ) {
     val yumaColors = LocalYumaColors.current
-    val shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
+    val tokens = LocalYumaDesignTokens.current
+    val shape = rememberYumaCardShape(tokens, radiusOverrideDp = SettingsDimensions.SegmentedCornerLarge.value)
     val resolvedArtistName = artistName ?: stringResource(R.string.unknown_artist)
     val aboutTitle = "${stringResource(R.string.about)} $resolvedArtistName"
 
@@ -294,6 +312,7 @@ internal fun ArtistAboutSection(
             modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
+                .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
                 .yumaGlassCard(
                     shape = shape,
                     backgroundColor = yumaColors.glassBackground,

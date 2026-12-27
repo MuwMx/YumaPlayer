@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -49,10 +50,14 @@ import re.muwmix.yuma.ui.main.LocalSwipeToSong
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaPixelActiveSurfaceColor
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.LikeSourceResolver
 import re.muwmix.yuma.utils.joinByBullet
@@ -208,6 +213,7 @@ fun YumaTrackRow(
     val pureBlack = LocalPureBlack.current
     val animationsDisabled = LocalAnimationsDisabled.current
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
     val context = LocalContext.current
 
     val durationText =
@@ -231,8 +237,25 @@ fun YumaTrackRow(
             else -> Color.Transparent
         }
 
+    val activePixelBg = if ((isSelected || isActive) && tokens.pixelCornersEnabled) {
+        rememberYumaPixelActiveSurfaceColor()
+    } else {
+        null
+    }
+    val parentSurfaceColor = LocalYumaSurfaceColor.current
+    val effectiveRowSurfaceColor = if (tokens.pixelCornersEnabled) {
+        when {
+            activePixelBg != null -> activePixelBg
+            style == YumaTrackRowStyle.Segmented -> MaterialTheme.colorScheme.surfaceContainerLow
+            else -> parentSurfaceColor
+        }
+    } else {
+        parentSurfaceColor
+    }
+
     val segmentedBgColor =
         when {
+            activePixelBg != null -> activePixelBg
             isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (pureBlack) 0.30f else 0.45f)
             isActive -> yumaColors.glassBorder.copy(alpha = if (pureBlack) 0.26f else 0.22f)
             pureBlack -> Color.Black
@@ -252,6 +275,13 @@ fun YumaTrackRow(
                         immediatePress = true,
                         onLongClick = onLongClick,
                         onClick = onClick,
+                    )
+                    .yumaHardShadow(
+                        shape = segmentedShape,
+                        enabled = tokens.hardShadowEnabled,
+                        offsetX = 2.dp,
+                        offsetY = 2.dp,
+                        segmentPosition = segmentPosition,
                     )
                     .yumaGlassCard(
                         shape = segmentedShape,
@@ -286,6 +316,7 @@ fun YumaTrackRow(
     Box(
         modifier = modifier.fillMaxWidth().heightIn(min = TrackRowMinHeight).scrollCurveItem(),
     ) {
+        CompositionLocalProvider(LocalYumaSurfaceColor provides effectiveRowSurfaceColor) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier =
@@ -393,7 +424,7 @@ fun YumaTrackRow(
                                     .clip(CircleShape),
                         ) {
                             Icon(
-                                painter = painterResource(if (isLiked) R.drawable.favorite else R.drawable.favorite_border),
+                                painter = yumaFavoritePainter(isLiked = isLiked),
                                 contentDescription = null,
                                 tint = if (isLiked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp),
@@ -410,6 +441,7 @@ fun YumaTrackRow(
                     }
                 }
             }
+        }
         }
     }
 }

@@ -41,8 +41,10 @@ import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.state.UpdateState
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.isArtistInMarkedList
 import re.muwmix.yuma.ui.utils.showDislikeUndoSnackbar
 import re.muwmix.yuma.utils.SpeedDialPin
@@ -133,14 +135,24 @@ fun SettingsMenuContent(
         }
 
         if (updateState is UpdateState.SoftUpdate) {
+            val tokens = LocalYumaDesignTokens.current
+            val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+            val updateShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(end = shadowPad, bottom = shadowPad)
                     .yumaClickable(pressedScale = 0.96f) {
                         uriHandler.openUri(updateState.updateUrl)
                     }
+                    .yumaHardShadow(
+                        shape = updateShape,
+                        enabled = tokens.hardShadowEnabled,
+                        offsetX = 2.dp,
+                        offsetY = 2.dp,
+                    )
                     .yumaGlassCard(
-                        shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
+                        shape = updateShape,
                         backgroundColor = Color(0xFFB33A3A).copy(alpha = 0.8f),
                         borderColor = Color.White.copy(alpha = 0.2f),
                         strokeWidth = SettingsDimensions.GlassBorderThickness

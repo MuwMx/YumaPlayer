@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoritePainter
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 
 import re.muwmix.yuma.ui.component.LikeBurstState
@@ -176,7 +177,7 @@ fun PlayerMetadata(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    painter = painterResource(id = if (state.isLiked) R.drawable.ic_heart_filled else R.drawable.ic_heart_outline),
+                    painter = yumaFavoritePainter(isLiked = state.isLiked, usePlayerStyle = true),
                     contentDescription = null,
                     tint = heartColor,
                     modifier = Modifier.size(30.dp)

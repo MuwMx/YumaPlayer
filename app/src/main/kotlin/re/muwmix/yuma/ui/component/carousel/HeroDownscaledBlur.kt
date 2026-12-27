@@ -32,6 +32,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import re.muwmix.yuma.ui.component.glass.BlurEffectCache
 import re.muwmix.yuma.ui.component.glass.BlurQuality
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 
 internal fun heroGlassDownscale(
     effectiveRadius: Float,
@@ -82,9 +83,12 @@ internal fun HeroDownscaledBlur(
     quality: BlurQuality = BlurEffectCache.defaultQuality,
     draw: DrawScope.(fullSize: Size) -> Unit,
 ) {
+    val pixelMode = LocalYumaDesignTokens.current.pixelCornersEnabled
     val currentRadius by rememberUpdatedState(radius)
     val currentOffscreen by rememberUpdatedState(offscreen)
-    val downscale by remember(quality) { derivedStateOf { heroGlassDownscale(currentRadius(), quality) } }
+    val downscale by remember(quality, pixelMode) {
+        derivedStateOf { if (pixelMode) 1 else heroGlassDownscale(currentRadius(), quality) }
+    }
     val full = remember { FullSize() }
     val maskCache = remember { MaskedEffectCache() }
 
@@ -97,7 +101,7 @@ internal fun HeroDownscaledBlur(
                     scaleX = k
                     scaleY = k
                     transformOrigin = TransformOrigin(0f, 0f)
-                    val r = currentRadius() / k
+                    val r = if (pixelMode) 0f else currentRadius() / k
                     renderEffect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && r > 0.5f) {
                         val quantized = HeroBlurEffectCache.quantize(r)
                         val maskBrush = mask

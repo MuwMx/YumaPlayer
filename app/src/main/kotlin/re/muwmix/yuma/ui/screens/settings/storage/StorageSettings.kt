@@ -106,8 +106,10 @@ import re.muwmix.yuma.ui.component.SwitchPreference
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.player.CanvasArtworkPlaybackCache
 import re.muwmix.yuma.ui.utils.backToMain
 import re.muwmix.yuma.ui.utils.formatFileSize
@@ -1046,10 +1048,19 @@ private fun StorageBreakdownCard(
     )
     val activeSegments = segments.filter { it.bytes > 0L }
 
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = SettingsDimensions.SegmentedGroupHorizontalPadding)
+            .padding(end = shadowPad, bottom = shadowPad)
+            .yumaHardShadow(
+                shape = shape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
             .yumaGlassCard(
                 shape = shape,
                 backgroundColor = colors.glassBackground,

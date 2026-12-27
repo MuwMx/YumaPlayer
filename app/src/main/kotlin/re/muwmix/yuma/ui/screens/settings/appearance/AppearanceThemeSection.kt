@@ -7,6 +7,7 @@
 package re.muwmix.yuma.ui.screens.settings
 
 import android.os.Build
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -20,11 +21,9 @@ import re.muwmix.yuma.constants.AppFontPreference
 import re.muwmix.yuma.constants.HomeBackgroundStyle
 import re.muwmix.yuma.constants.PlayerBackgroundStyle
 import re.muwmix.yuma.constants.PlayerDesignStyle
-import re.muwmix.yuma.constants.SliderStyle
 import re.muwmix.yuma.constants.SplashShapePreference
 import re.muwmix.yuma.constants.ThumbnailCornerRadius
 import re.muwmix.yuma.ui.component.EnumListPreference
-import re.muwmix.yuma.ui.component.ListPreference
 import re.muwmix.yuma.ui.component.PreferenceEntry
 import re.muwmix.yuma.ui.component.PreferenceGroup
 import re.muwmix.yuma.ui.component.SwitchPreference
@@ -41,7 +40,7 @@ fun AppearanceThemeSection(
         onDynamicThemeChange = actions.onDynamicThemeChange,
         randomThemeOnStartup = state.randomThemeOnStartup,
         onRandomThemeOnStartupChange = actions.onRandomThemeOnStartupChange,
-        onNavigatePalettePicker = actions.onNavigatePalettePicker,
+        onNavigateThemeCreator = actions.onNavigateThemeCreator,
         onNavigateGraphics = actions.onNavigateGraphics,
         darkMode = state.darkMode,
         onDarkModeChange = actions.onDarkModeChange,
@@ -60,8 +59,6 @@ fun AppearanceThemeSection(
         onPickCustomFont = actions.onPickCustomFont,
         dotMatrixAccents = state.dotMatrixAccents,
         onDotMatrixAccentsChange = actions.onDotMatrixAccentsChange,
-        sliderStyle = state.sliderStyle,
-        onSliderStyleChange = actions.onSliderStyleChange,
         thumbnailCornerRadius = state.thumbnailCornerRadius,
         playerBackgroundStyle = state.playerBackgroundStyle,
         playerDesignStyle = state.playerDesignStyle,
@@ -78,7 +75,7 @@ fun AppearanceThemeSection(
     onDynamicThemeChange: (Boolean) -> Unit,
     randomThemeOnStartup: Boolean,
     onRandomThemeOnStartupChange: (Boolean) -> Unit,
-    onNavigatePalettePicker: () -> Unit,
+    onNavigateThemeCreator: () -> Unit = {},
     onNavigateGraphics: () -> Unit,
     darkMode: DarkMode,
     onDarkModeChange: (DarkMode) -> Unit,
@@ -97,8 +94,6 @@ fun AppearanceThemeSection(
     onPickCustomFont: () -> Unit,
     dotMatrixAccents: Boolean,
     onDotMatrixAccentsChange: (Boolean) -> Unit,
-    sliderStyle: SliderStyle,
-    onSliderStyleChange: (SliderStyle) -> Unit,
     modifier: Modifier = Modifier,
     thumbnailCornerRadius: Float = ThumbnailCornerRadius.value,
     playerBackgroundStyle: PlayerBackgroundStyle = PlayerBackgroundStyle.DEFAULT,
@@ -107,12 +102,12 @@ fun AppearanceThemeSection(
     disableBlur: Boolean = false,
     homeBackgroundStyle: HomeBackgroundStyle = HomeBackgroundStyle.PARTICLES,
 ) {
-    PreferenceGroup(
-        title = stringResource(R.string.theme),
-        modifier = modifier,
-    ) {
-        item {
-            SwitchPreference(
+    Column(modifier = modifier) {
+        PreferenceGroup(
+            title = stringResource(R.string.theme),
+        ) {
+            item {
+                SwitchPreference(
                 title = { Text(stringResource(R.string.enable_dynamic_theme)) },
                 icon = { Icon(painterResource(R.drawable.ic_palette), null, modifier = Modifier.size(24.dp)) },
                 checked = dynamicTheme,
@@ -129,12 +124,12 @@ fun AppearanceThemeSection(
             )
         }
 
-        item(visible = !dynamicTheme || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+        item {
             PreferenceEntry(
-                title = { Text(stringResource(R.string.color_palette)) },
-                description = stringResource(R.string.customize_theme_colors),
-                icon = { Icon(painterResource(R.drawable.format_paint), null, modifier = Modifier.size(24.dp)) },
-                onClick = onNavigatePalettePicker,
+                title = { Text(stringResource(R.string.ui_customizer)) },
+                description = stringResource(R.string.ui_customizer_desc),
+                icon = { Icon(painterResource(R.drawable.tune), null, modifier = Modifier.size(24.dp)) },
+                onClick = onNavigateThemeCreator,
                 showChevron = true,
             )
         }
@@ -244,21 +239,6 @@ fun AppearanceThemeSection(
                 onCheckedChange = onDotMatrixAccentsChange,
             )
         }
-
-        item {
-            ListPreference(
-                title = { Text(stringResource(R.string.player_slider_style)) },
-                icon = { Icon(painterResource(R.drawable.tune), null, modifier = Modifier.size(24.dp)) },
-                selectedValue = sliderStyle,
-                values = listOf(SliderStyle.Standard, SliderStyle.Stardust),
-                valueText = {
-                    when (it) {
-                        SliderStyle.Stardust -> stringResource(R.string.slider_style_stardust)
-                        else -> stringResource(R.string.slider_style_standard)
-                    }
-                },
-                onValueSelected = onSliderStyleChange,
-            )
         }
     }
 }

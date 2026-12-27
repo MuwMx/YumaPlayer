@@ -103,9 +103,11 @@ import re.muwmix.yuma.ui.screens.settings.components.SettingsScreenBackground
 import re.muwmix.yuma.ui.screens.settings.components.playerAwareBottomInset
 import re.muwmix.yuma.ui.screens.settings.components.playerAwareBottomPadding
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import re.muwmix.yuma.ui.utils.backToMain
 import re.muwmix.yuma.together.MusicTogetherActivityLogItemUiModel
@@ -495,11 +497,20 @@ private fun StatusCard(
             else -> MaterialTheme.colorScheme.onSurfaceVariant
         }
     val animationsDisabled = LocalAnimationsDisabled.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val cardShape = segmentedSettingsItemShape(0, 1)
     Box(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .padding(end = shadowPad, bottom = shadowPad)
+                .yumaHardShadow(
+                    shape = cardShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                )
                 .yumaGlassCard(shape = cardShape)
                 .clip(cardShape)
                 .animateContentSize(
@@ -633,11 +644,20 @@ private fun SessionShareCard(
 
 @Composable
 private fun PlaybackCard(playback: MusicTogetherPlaybackUiModel) {
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val cardShape = segmentedSettingsItemShape(0, 1)
     Box(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .padding(end = shadowPad, bottom = shadowPad)
+                .yumaHardShadow(
+                    shape = cardShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                )
                 .yumaGlassCard(shape = cardShape)
                 .clip(cardShape),
     ) {
@@ -971,10 +991,20 @@ private fun ParticipantRow(
     shape: Shape,
     position: YumaSegmentPosition,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     ListItem(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .padding(end = shadowPad, bottom = shadowPad)
+                .yumaHardShadow(
+                    shape = shape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                    segmentPosition = position,
+                )
                 .yumaGlassCard(shape = shape, position = position)
                 .clip(shape),
         headlineContent = {
@@ -1154,11 +1184,20 @@ private fun SectionCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val animationsDisabled = LocalAnimationsDisabled.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val cardShape = segmentedSettingsItemShape(0, 1)
     Box(
         modifier =
             modifier
                 .fillMaxWidth()
+                .padding(end = shadowPad, bottom = shadowPad)
+                .yumaHardShadow(
+                    shape = cardShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                )
                 .yumaGlassCard(shape = cardShape)
                 .clip(cardShape)
                 .animateContentSize(
@@ -1212,6 +1251,8 @@ private fun SettingsRow(
     subtitleMaxLines: Int = 1,
     onClick: (() -> Unit)? = null,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     ListItem(
         headlineContent = {
             Text(
@@ -1241,7 +1282,15 @@ private fun SettingsRow(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .padding(end = shadowPad, bottom = shadowPad)
                 .then(if (onClick != null) Modifier.yumaClickable(onClick = onClick) else Modifier)
+                .yumaHardShadow(
+                    shape = shape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                    segmentPosition = position,
+                )
                 .yumaGlassCard(shape = shape, position = position)
                 .clip(shape),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),

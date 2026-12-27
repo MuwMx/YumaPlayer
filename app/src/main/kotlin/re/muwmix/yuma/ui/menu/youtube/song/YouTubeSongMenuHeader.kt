@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -30,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.LocalMarqueeEnabled
 import coil3.compose.AsyncImage
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoritePainter
 import re.muwmix.yuma.constants.LikeSource
 import re.muwmix.yuma.constants.ListThumbnailSize
 import re.muwmix.yuma.constants.ThumbnailCornerRadius
@@ -40,6 +40,9 @@ import re.muwmix.yuma.innertube.models.SongItem
 import re.muwmix.yuma.models.toMediaMetadata
 import re.muwmix.yuma.ui.component.YumaIconButton
 import re.muwmix.yuma.ui.component.rememberEffectiveLiked
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.utils.SyncUtils
 import re.muwmix.yuma.utils.joinByBullet
@@ -53,11 +56,20 @@ internal fun YouTubeSongMenuHeader(
     syncUtils: SyncUtils,
 ) {
     val context = LocalContext.current
+    val tokens = LocalYumaDesignTokens.current
+    val headerShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (28f / 16f)).coerceAtMost(32f),
+    )
+    val thumbShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (ThumbnailCornerRadius.value / 16f)).coerceAtMost(32f),
+    )
     val isLiked = librarySong?.let { rememberEffectiveLiked(it.song) } == true
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .yumaGlassCard(shape = RoundedCornerShape(28.dp)),
+            .yumaGlassCard(shape = headerShape),
     ) {
         ListItem(
             headlineContent = {
@@ -83,7 +95,8 @@ internal fun YouTubeSongMenuHeader(
                     modifier =
                         Modifier
                             .size(ListThumbnailSize)
-                            .clip(RoundedCornerShape(ThumbnailCornerRadius)),
+                            .clip(thumbShape)
+                            .yumaCoverBorder(shape = thumbShape, tokens = tokens),
                 ) {
                     AsyncImage(
                         model = song.thumbnail,
@@ -91,7 +104,7 @@ internal fun YouTubeSongMenuHeader(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(ThumbnailCornerRadius)),
+                                .clip(thumbShape),
                     )
                 }
             },
@@ -112,14 +125,7 @@ internal fun YouTubeSongMenuHeader(
                     },
                 ) {
                     Icon(
-                        painter =
-                            painterResource(
-                                if (isLiked) {
-                                    R.drawable.favorite
-                                } else {
-                                    R.drawable.favorite_border
-                                },
-                            ),
+                        painter = yumaFavoritePainter(isLiked = isLiked),
                         tint = if (isLiked) MaterialTheme.colorScheme.error else LocalContentColor.current,
                         contentDescription = null,
                     )

@@ -6,11 +6,13 @@ package re.muwmix.yuma.ui.player.player_0
 
 import android.graphics.Shader
 import android.os.Build
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,13 +37,14 @@ import re.muwmix.yuma.ui.component.glass.drawGlassNode
 import re.muwmix.yuma.ui.component.glass.glassNodeHasContent
 import re.muwmix.yuma.ui.component.glass.glassNodeHeight
 import re.muwmix.yuma.ui.component.glass.glassNodeWidth
+import kotlin.math.floor
 
 internal val LocalCanvasGlassState = staticCompositionLocalOf<GlassState?> { null }
 
 private const val CanvasBlurRadiusPx = 120f
 
 internal fun canvasSheetFade(expansionFraction: Float): Float =
-    ((expansionFraction - 0.6f) / 0.35f).coerceIn(0f, 1f)
+    FastOutSlowInEasing.transform(((expansionFraction - 0.25f) / 0.55f).coerceIn(0f, 1f))
 
 @Composable
 internal fun CanvasLiveBlurLayer(
@@ -98,6 +101,10 @@ internal fun CanvasLiveBlurLayer(
 
     var backdropPosOnScreen by remember { mutableStateOf(Offset.Zero) }
 
+    val fixedConfig = remember(glassConfig) {
+        glassConfig.copy(allowBlurInPixelMode = true)
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -108,78 +115,83 @@ internal fun CanvasLiveBlurLayer(
                 alpha = currentVideoAlphaProvider() * sheetFade * overlayFade
             },
     ) {
-        DownscaledBlur(
-            radius = { CanvasBlurRadiusPx },
-            tileMode = Shader.TileMode.CLAMP,
-            mask = null,
-            modifier = Modifier.fillMaxSize(),
-        ) { fullSize ->
-            val node = canvasGlassState.renderNode
-            if (node == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@DownscaledBlur
-            if (!glassNodeHasContent(node)) return@DownscaledBlur
-            val nodeWidth = glassNodeWidth(node).toFloat()
-            val nodeHeight = glassNodeHeight(node).toFloat()
-            if (nodeWidth <= 0f || nodeHeight <= 0f) return@DownscaledBlur
+        CompositionLocalProvider(LocalGlassConfig provides fixedConfig) {
+            DownscaledBlur(
+                radius = { CanvasBlurRadiusPx },
+                tileMode = Shader.TileMode.CLAMP,
+                mask = null,
+                modifier = Modifier.fillMaxSize(),
+            ) { fullSize ->
+                val node = canvasGlassState.renderNode
+                if (node == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@DownscaledBlur
+                if (!glassNodeHasContent(node)) return@DownscaledBlur
+                val nodeWidth = glassNodeWidth(node).toFloat()
+                val nodeHeight = glassNodeHeight(node).toFloat()
+                if (nodeWidth <= 0f || nodeHeight <= 0f) return@DownscaledBlur
 
-            val targetRect = if (upright) coverRectProvider() else null
-            if (upright && targetRect != null && targetRect.width > 0f && targetRect.height > 0f) {
-                val m = magnifyProvider()
-                val centre = Offset(
-                    x = targetRect.left + targetRect.width / 2f,
-                    y = targetRect.top + targetRect.height / 2f,
-                )
-                val bottom = centre.y + targetRect.height * m / 2f
-                val placeCopy: DrawTransform.() -> Unit = {
-                    scale(m, m, centre)
-                    translate(left = targetRect.left, top = targetRect.top)
-                    scale(targetRect.width / nodeWidth, targetRect.height / nodeHeight, Offset.Zero)
+                val targetRect = if (upright) coverRectProvider() else null
+                if (upright && targetRect != null && targetRect.width > 0f && targetRect.height > 0f) {
+                    val m = magnifyProvider()
+                    val centre = Offset(
+                        x = targetRect.left + targetRect.width / 2f,
+                        y = targetRect.top + targetRect.height / 2f,
+                    )
+                    val bottom = centre.y + targetRect.height * m / 2f
+                    val placeCopy: DrawTransform.() -> Unit = {
+                        scale(m, m, centre)
+                        translate(left = targetRect.left, top = targetRect.top)
+                        scale(targetRect.width / nodeWidth, targetRect.height / nodeHeight, Offset.Zero)
+                    }
+                    withTransform(placeCopy) {
+                        drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
+                    }
+                    withTransform({
+                        scale(1f, -1f, Offset(0f, bottom))
+                        placeCopy()
+                    }) {
+                        drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
+                    }
+                    return@DownscaledBlur
                 }
-                withTransform(placeCopy) {
-                    drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
+
+                val rootPos = canvasGlassState.rootPosition
+                val rawLeft = rootPos.x - backdropPosOnScreen.x
+                val rawTop = rootPos.y - backdropPosOnScreen.y
+                val hasValidRootPos = (rootPos.x > 0f || rootPos.y > 0f) &&
+                    rawLeft < fullSize.width &&
+                    rawLeft + nodeWidth > 0f &&
+                    rawTop < fullSize.height &&
+                    rawTop + nodeHeight > 0f
+
+                val s = maxOf(1.04f, fullSize.width / nodeWidth)
+                val placedWidth = nodeWidth * s
+                val placedHeight = nodeHeight * s
+                val videoLeft = if (hasValidRootPos) {
+                    (rawLeft - (placedWidth - nodeWidth) / 2f).coerceIn(fullSize.width - placedWidth, 0f)
+                } else {
+                    (fullSize.width - placedWidth) / 2f
                 }
-                withTransform({
-                    scale(1f, -1f, Offset(0f, bottom))
-                    placeCopy()
-                }) {
-                    drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
+                val videoTop = if (hasValidRootPos) {
+                    rawTop - (placedHeight - nodeHeight) / 2f
+                } else {
+                    (fullSize.height * 0.35f) - (placedHeight / 2f)
                 }
-                return@DownscaledBlur
-            }
 
-            val rootPos = canvasGlassState.rootPosition
-            val hasValidRootPos = rootPos.x > 0f || rootPos.y > 0f
-            val videoLeft = if (hasValidRootPos) {
-                rootPos.x - backdropPosOnScreen.x
-            } else {
-                (fullSize.width - nodeWidth) / 2f
-            }
-            val videoTop = if (hasValidRootPos) {
-                rootPos.y - backdropPosOnScreen.y
-            } else {
-                (fullSize.height * 0.35f) - (nodeHeight / 2f)
-            }
-            val reflectionTop = videoTop + nodeHeight - 2f
-
-            withTransform({
-                translate(left = videoLeft, top = videoTop)
-                scale(
-                    scaleX = 1.04f,
-                    scaleY = 1.04f,
-                    pivot = Offset(nodeWidth / 2f, nodeHeight / 2f),
-                )
-            }) {
-                drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
-            }
-
-            withTransform({
-                translate(left = videoLeft, top = reflectionTop)
-                scale(
-                    scaleX = 1.04f,
-                    scaleY = -1.04f,
-                    pivot = Offset(nodeWidth / 2f, nodeHeight / 2f),
-                )
-            }) {
-                drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
+                val minTile = maxOf(-20, floor((0f - videoTop) / placedHeight).toInt())
+                val maxTile = minOf(20, floor((fullSize.height - videoTop) / placedHeight).toInt())
+                for (tile in minTile..maxTile) {
+                    val tileTop = videoTop + tile * placedHeight
+                    val mirrored = (tile and 1) != 0
+                    withTransform({
+                        if (mirrored) {
+                            scale(1f, -1f, Offset(0f, tileTop + placedHeight / 2f))
+                        }
+                        translate(left = videoLeft, top = tileTop)
+                        scale(scaleX = s, scaleY = s, pivot = Offset.Zero)
+                    }) {
+                        drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
+                    }
+                }
             }
         }
     }

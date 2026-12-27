@@ -72,7 +72,9 @@ import re.muwmix.yuma.ui.component.glass.GlassState
 import re.muwmix.yuma.ui.component.glass.LocalGlassConfig
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.utils.rememberPreference
 
 private val PillNeckMaxHeight = 24.dp
@@ -281,7 +283,10 @@ private fun YumaSnackbarPill(
         DetachPillShape(neckPath, neckFactor, maxNeckPx)
     }
 
-    val isBlurActive = glassState != null &&
+    val tokens = LocalYumaDesignTokens.current
+    val isPixel = tokens.pixelCornersEnabled
+    val isBlurActive = !isPixel &&
+        glassState != null &&
         !glassConfig.disableBlur &&
         !disableBlurPref &&
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -308,27 +313,45 @@ private fun YumaSnackbarPill(
                     true
                 }
             }
-            .shadow(
-                elevation = 8.dp,
-                shape = pillShape,
-                clip = false,
-            )
-            .yumaClickable(
-                pressedScale = 0.97f,
-                onClick = { data.dismiss() },
-            )
-            .clip(pillShape)
             .then(
-                if (isBlurActive) {
+                if (isPixel) {
                     Modifier
+                        .yumaClickable(
+                            pressedScale = 0.97f,
+                            onClick = { data.dismiss() },
+                        )
+                        .yumaPixelSurface(
+                            backgroundColor = baseSurface,
+                            borderColor = colorScheme.outlineVariant.copy(alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f)),
+                            borderWidth = tokens.borderWidthDp.dp,
+                            cornerRadiusDp = tokens.cornerRadiusDp,
+                            tokens = tokens,
+                        )
                 } else {
-                    Modifier.background(baseSurface, pillShape)
+                    Modifier
+                        .shadow(
+                            elevation = 8.dp,
+                            shape = pillShape,
+                            clip = false,
+                        )
+                        .yumaClickable(
+                            pressedScale = 0.97f,
+                            onClick = { data.dismiss() },
+                        )
+                        .clip(pillShape)
+                        .then(
+                            if (isBlurActive) {
+                                Modifier
+                            } else {
+                                Modifier.background(baseSurface, pillShape)
+                            },
+                        )
+                        .border(
+                            width = borderWidth,
+                            color = borderColor,
+                            shape = pillShape,
+                        )
                 },
-            )
-            .border(
-                width = borderWidth,
-                color = borderColor,
-                shape = pillShape,
             ),
         contentAlignment = Alignment.Center,
     ) {
@@ -347,7 +370,7 @@ private fun YumaSnackbarPill(
 
         Row(
             modifier = Modifier
-                .padding(top = PillNeckMaxHeight)
+                .then(if (isPixel) Modifier else Modifier.padding(top = PillNeckMaxHeight))
                 .graphicsLayer {
                     alpha = contentAlpha
                     translationY = -8f * (1f - contentAlpha)
@@ -361,9 +384,21 @@ private fun YumaSnackbarPill(
                 Box(
                     modifier = Modifier
                         .size(24.dp)
-                        .background(
-                            color = colorScheme.primary.copy(alpha = if (isDark) 0.22f else 0.14f),
-                            shape = CircleShape,
+                        .then(
+                            if (isPixel) {
+                                Modifier.yumaPixelSurface(
+                                    backgroundColor = colorScheme.primaryContainer,
+                                    borderColor = colorScheme.primary.copy(alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f)),
+                                    borderWidth = tokens.borderWidthDp.dp,
+                                    cornerRadiusDp = (tokens.cornerRadiusDp / 2f).coerceAtMost(6f),
+                                    tokens = tokens,
+                                )
+                            } else {
+                                Modifier.background(
+                                    color = colorScheme.primary.copy(alpha = if (isDark) 0.22f else 0.14f),
+                                    shape = CircleShape,
+                                )
+                            },
                         ),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -402,8 +437,21 @@ private fun YumaSnackbarPill(
                             pressedScale = 0.94f,
                             onClick = { data.performAction() },
                         )
-                        .clip(RoundedCornerShape(50))
-                        .background(colorScheme.primary.copy(alpha = if (isDark) 0.18f else 0.12f))
+                        .then(
+                            if (isPixel) {
+                                Modifier.yumaPixelSurface(
+                                    backgroundColor = colorScheme.primaryContainer,
+                                    borderColor = colorScheme.primary.copy(alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f)),
+                                    borderWidth = tokens.borderWidthDp.dp,
+                                    cornerRadiusDp = (tokens.cornerRadiusDp / 2f).coerceAtMost(6f),
+                                    tokens = tokens,
+                                )
+                            } else {
+                                Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(colorScheme.primary.copy(alpha = if (isDark) 0.18f else 0.12f))
+                            },
+                        )
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                     contentAlignment = Alignment.Center,
                 ) {

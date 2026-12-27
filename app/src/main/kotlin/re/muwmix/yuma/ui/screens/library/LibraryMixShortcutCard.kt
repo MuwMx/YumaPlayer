@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -50,9 +49,12 @@ import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 fun ShortcutCard(
@@ -70,15 +72,17 @@ fun ShortcutCard(
             ColorUtils.calculateLuminance(it.toArgb()) < 0.5
         }
 
+    val tokens = LocalYumaDesignTokens.current
+    val tileRadius = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+    val tileShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = tileRadius)
+    val iconRadius = (tokens.cornerRadiusDp * (SettingsDimensions.LibrarySmallRadius.value / 16f)).coerceAtMost(32f)
+    val iconShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = iconRadius)
+    val effectScale = if (tokens.bgEffectAlpha != 0.12f) (tokens.bgEffectAlpha / 0.12f).coerceIn(0f, 1.5f) else 1f
     val iconBgColor =
-        remember(containerColor, iconColor, isDark) {
-            if (isDark) {
-                iconColor.copy(alpha = 0.16f)
-            } else {
-                iconColor.copy(alpha = 0.10f)
-            }
+        remember(containerColor, iconColor, isDark, effectScale) {
+            val base = if (isDark) 0.16f else 0.10f
+            iconColor.copy(alpha = (base * effectScale).coerceIn(0f, 0.95f))
         }
-    val tileShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
 
     Box(
         modifier =
@@ -86,12 +90,13 @@ fun ShortcutCard(
                 .heightIn(min = 108.dp)
                 .containerTransformSource(
                     key = transformKey,
-                    cornerRadius = SettingsDimensions.SegmentedCornerLarge,
+                    cornerRadius = tileRadius.dp,
                 )
                 .yumaClickable(
                     pressedScale = SettingsAnimations.PressScale,
                     onClick = onClick,
                 )
+                .yumaHardShadow(shape = tileShape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
                     shape = tileShape,
                     position = YumaSegmentPosition.Single,
@@ -125,7 +130,7 @@ fun ShortcutCard(
                     modifier =
                         Modifier
                             .size(34.dp)
-                            .clip(RoundedCornerShape(SettingsDimensions.LibrarySmallRadius))
+                            .clip(iconShape)
                             .background(iconBgColor),
                     contentAlignment = Alignment.Center,
                 ) {

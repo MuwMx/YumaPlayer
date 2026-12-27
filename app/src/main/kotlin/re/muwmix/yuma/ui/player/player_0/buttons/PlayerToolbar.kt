@@ -4,6 +4,8 @@
 
 package re.muwmix.yuma.ui.player.player_0.buttons
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,7 +26,10 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -38,7 +43,9 @@ import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalArchiveTuneFontFamily
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
 fun PlayerToolbar(
@@ -55,6 +62,9 @@ fun PlayerToolbar(
     onMoreButtonBoundsChanged: (Rect) -> Unit = {},
 ) {
     val haptics = rememberYumaHaptics()
+    val tokens = LocalYumaDesignTokens.current
+    val pixelBorderColor = colorScheme.outlineVariant.copy(alpha = tokens.surfaceBorderAlpha)
+    val buttonPixelRadius = tokens.cornerRadiusDp.coerceAtMost(8f)
 
     val isImmersiveOrBlur = (state.isImmersiveEnabled || state.isBlurBackgroundEnabled) && !state.isLyricsVisible
     val buttonBackground = if (isImmersiveOrBlur) Color.Black.copy(alpha = 0.2f) else Color.Transparent
@@ -137,15 +147,29 @@ fun PlayerToolbar(
                         .yumaClickable(enabled = enabled, pressedScale = 0.92f) {
                             onMoreClick()
                         }
-                        .clip(RoundedCornerShape(50))
-                        .background(buttonBackground)
-                        .border(1.dp, buttonBorderColor, RoundedCornerShape(50)),
+                        .then(
+                            if (tokens.pixelCornersEnabled) {
+                                Modifier.yumaPixelSurface(
+                                    backgroundColor = colorScheme.surfaceContainerHigh,
+                                    borderColor = pixelBorderColor,
+                                    borderWidth = tokens.borderWidthDp.dp,
+                                    cornerRadiusDp = buttonPixelRadius,
+                                    tokens = tokens,
+                                )
+                            } else {
+                                Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(buttonBackground)
+                                    .border(1.dp, buttonBorderColor, RoundedCornerShape(50))
+                            }
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     Box(modifier = Modifier.size(24.dp)) {
                         Image(
                             painter = painterResource(id = R.drawable.ic_more),
                             contentDescription = stringResource(R.string.more_options),
+                            colorFilter = if (tokens.pixelCornersEnabled) ColorFilter.tint(colorScheme.onSurface) else null,
                             modifier = Modifier
                                 .size(20.dp)
                                 .align(Alignment.Center)
@@ -155,7 +179,10 @@ fun PlayerToolbar(
                                 modifier = Modifier
                                     .size(7.dp)
                                     .align(Alignment.TopEnd)
-                                    .background(colorScheme.error, RoundedCornerShape(50))
+                                    .background(
+                                        colorScheme.error,
+                                        if (tokens.pixelCornersEnabled) RoundedCornerShape(0.dp) else RoundedCornerShape(50),
+                                    )
                             )
                         }
                     }
@@ -170,14 +197,28 @@ fun PlayerToolbar(
                     .yumaClickable(enabled = enabled, pressedScale = 0.92f) {
                         onCollapseClick()
                     }
-                    .clip(RoundedCornerShape(50))
-                    .background(buttonBackground)
-                    .border(1.dp, buttonBorderColor, RoundedCornerShape(50)),
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaPixelSurface(
+                                backgroundColor = colorScheme.surfaceContainerHigh,
+                                borderColor = pixelBorderColor,
+                                borderWidth = tokens.borderWidthDp.dp,
+                                cornerRadiusDp = buttonPixelRadius,
+                                tokens = tokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(buttonBackground)
+                                .border(1.dp, buttonBorderColor, RoundedCornerShape(50))
+                        }
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.ic_collapse),
                     contentDescription = stringResource(R.string.collapse_player),
+                    colorFilter = if (tokens.pixelCornersEnabled) ColorFilter.tint(colorScheme.onSurface) else null,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -202,7 +243,16 @@ fun SleepTimerTopBadge(
         "%02d:%02d".format(m, s)
     }
 
-    val badgeColor = Color(state.vibrantColor)
+    val tokens = LocalYumaDesignTokens.current
+    val badgeColor by animateColorAsState(
+        targetValue = Color(state.vibrantColor),
+        animationSpec = tween(500),
+        label = "SleepTimerAccent",
+    )
+    val solidAccent = badgeColor.copy(alpha = 1f)
+    val pixelOnAccent = if (solidAccent.luminance() > 0.5f) Color.Black else Color.White
+    val pixelBorderColor = lerp(solidAccent, pixelOnAccent, 0.2f)
+        .copy(alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f))
 
     Box(
         modifier = modifier
@@ -212,22 +262,35 @@ fun SleepTimerTopBadge(
     ) {
         Row(
             modifier = Modifier
-                .clip(CircleShape)
-                .background(badgeColor.copy(alpha = 0.15f))
-                .border(1.dp, badgeColor.copy(alpha = 0.3f), CircleShape)
+                .then(
+                    if (tokens.pixelCornersEnabled) {
+                        Modifier.yumaPixelSurface(
+                            backgroundColor = solidAccent,
+                            borderColor = pixelBorderColor,
+                            borderWidth = tokens.borderWidthDp.dp,
+                            cornerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(6f),
+                            tokens = tokens,
+                        )
+                    } else {
+                        Modifier
+                            .clip(CircleShape)
+                            .background(badgeColor.copy(alpha = 0.15f))
+                            .border(1.dp, badgeColor.copy(alpha = 0.3f), CircleShape)
+                    }
+                )
                 .padding(horizontal = 8.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 painter = painterResource(id = R.drawable.ic_sleep_timer),
                 contentDescription = null,
-                tint = badgeColor,
+                tint = if (tokens.pixelCornersEnabled) pixelOnAccent else badgeColor,
                 modifier = Modifier.size(14.dp)
             )
             Spacer(modifier = Modifier.width(4.dp))
             YumaRollingText(
                 text = text,
-                color = colorScheme.onSurface.copy(alpha = 0.9f),
+                color = if (tokens.pixelCornersEnabled) pixelOnAccent else colorScheme.onSurface.copy(alpha = 0.9f),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = LocalAccentFontFamily.current,

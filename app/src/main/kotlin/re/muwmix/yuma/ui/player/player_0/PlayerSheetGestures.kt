@@ -35,6 +35,7 @@ internal fun rememberPlayerSheetGestures(
     view: View,
     hapticFeedbackEnabled: Boolean,
 ): PlayerSheetGestures {
+    val currentMotionScope by rememberUpdatedState(motionScope)
     val currentOnAction by rememberUpdatedState(onAction)
     val currentOnCloseLyricsClick by rememberUpdatedState(onCloseLyricsClick)
 
@@ -49,40 +50,45 @@ internal fun rememberPlayerSheetGestures(
     )
 
     val dragHandler = remember(
+        motionScope.scope,
+        motionScope.velocityTracker,
         motionScope.motionController,
-        motionScope.sheetVisualState,
-        motionScope.screenHeightPx,
-        motionScope.screenWidthPx
+        motionScope.expansionFraction,
+        motionScope.translationY,
+        motionScope.lyricsFraction,
+        motionScope.queueFraction,
+        motionScope.visualOvershootScaleY
     ) {
         SheetVerticalDragGestureHandler(
             scope = motionScope.scope,
             velocityTracker = motionScope.velocityTracker,
-            densityProvider = { motionScope.density },
+            densityProvider = { currentMotionScope.density },
             sheetMotionController = motionScope.motionController,
             playerContentExpansionFraction = motionScope.expansionFraction,
             currentSheetTranslationY = motionScope.translationY,
             lyricsFraction = motionScope.lyricsFraction,
             queueFraction = motionScope.queueFraction,
-            expandedYProvider = { motionScope.expandedY },
-            collapsedYProvider = { motionScope.collapsedY },
-            miniHeightPxProvider = { motionScope.miniHeightPx },
-            screenHeightPxProvider = { motionScope.screenHeightPx },
-            screenWidthPxProvider = { motionScope.screenWidthPx },
-            currentSheetStateProvider = { motionScope.currentSheetState },
+            expandedYProvider = { currentMotionScope.expandedY },
+            collapsedYProvider = { currentMotionScope.collapsedY },
+            miniHeightPxProvider = { currentMotionScope.miniHeightPx },
+            screenHeightPxProvider = { currentMotionScope.screenHeightPx },
+            screenWidthPxProvider = { currentMotionScope.screenWidthPx },
+            currentSheetStateProvider = { currentMotionScope.currentSheetState },
             visualOvershootScaleY = motionScope.visualOvershootScaleY,
             onDraggingChange = {},
             onDraggingPlayerAreaChange = {},
             onAnimateSheet = { targetExpanded, spec, velocity ->
-                motionScope.motionController.animateTo(
+                val latestMotionScope = currentMotionScope
+                latestMotionScope.motionController.animateTo(
                     targetExpanded = targetExpanded,
                     canExpand = true,
-                    collapsedY = motionScope.collapsedY,
+                    collapsedY = latestMotionScope.collapsedY,
                     animationSpec = spec ?: spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
                     initialVelocity = velocity
                 )
             },
-            onExpandSheetState = { motionScope.currentSheetState = PlayerSheetState.EXPANDED },
-            onCollapseSheetState = { motionScope.currentSheetState = PlayerSheetState.COLLAPSED },
+            onExpandSheetState = { currentMotionScope.currentSheetState = PlayerSheetState.EXPANDED },
+            onCollapseSheetState = { currentMotionScope.currentSheetState = PlayerSheetState.COLLAPSED },
             onExpandLyrics = {
                 currentOnAction(PlayerAction.Lyrics)
             },
@@ -90,10 +96,10 @@ internal fun rememberPlayerSheetGestures(
                 currentOnCloseLyricsClick()
             },
             onExpandQueue = {
-                motionScope.onOpenQueue()
+                currentMotionScope.onOpenQueue()
             },
             onCollapseQueue = {
-                motionScope.onCloseQueueClick()
+                currentMotionScope.onCloseQueueClick()
             }
         )
     }

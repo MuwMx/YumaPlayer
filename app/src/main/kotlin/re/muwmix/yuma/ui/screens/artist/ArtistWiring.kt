@@ -12,26 +12,19 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +38,8 @@ import re.muwmix.yuma.db.entities.Artist
 import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.innertube.pages.ArtistPage
 import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.MenuSurfaceSection
+import re.muwmix.yuma.ui.component.NewMenuItem
 import re.muwmix.yuma.ui.component.shimmer.ButtonPlaceholder
 import re.muwmix.yuma.ui.component.shimmer.ListItemPlaceHolder
 import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
@@ -259,12 +254,8 @@ fun ArtistOverflowMenu(
     onAction: (ArtistAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+    MenuSurfaceSection(
+        modifier = modifier.padding(bottom = 24.dp),
     ) {
         ArtistOverflowMenuItem(
             text = stringResource(R.string.share),
@@ -301,28 +292,22 @@ private fun ArtistOverflowMenuItem(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    SegmentedListItem(
-        onClick = onClick,
-        enabled = enabled,
-        shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp),
-        colors =
-            ListItemDefaults.segmentedColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            ),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+    NewMenuItem(
+        headlineContent = {
+            Text(text = text)
+        },
         leadingContent = {
             Icon(
                 painter = painterResource(iconRes),
                 contentDescription = null,
             )
         },
-    ) {
-        Text(text = text)
-    }
+        onClick = onClick,
+        enabled = enabled,
+        index = index,
+        count = count,
+        modifier = modifier,
+    )
 }
 
 private const val ArtistOverflowMenuItemCount = 3

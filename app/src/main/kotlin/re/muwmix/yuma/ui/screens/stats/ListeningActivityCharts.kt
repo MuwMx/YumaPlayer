@@ -36,7 +36,9 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.db.entities.ListeningBySlot
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 internal fun ListeningByDayChart(
@@ -58,10 +60,20 @@ internal fun ListeningByDayChart(
     val maxTime = remember(slots) { slots.maxOfOrNull { it.timeListened } ?: 1L }
     val primaryColor = MaterialTheme.colorScheme.primary
     val containerColor = MaterialTheme.colorScheme.secondaryContainer
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val cardShape = segmentedSettingsItemShape(0, 1)
 
     Box(
         modifier = modifier
-            .yumaGlassCard(shape = segmentedSettingsItemShape(0, 1)),
+            .padding(end = shadowPad, bottom = shadowPad)
+            .yumaHardShadow(
+                shape = cardShape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
+            .yumaGlassCard(shape = cardShape),
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Text(
@@ -145,9 +157,20 @@ internal fun ListeningByHourChart(
             }
         }
 
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val cardShape = segmentedSettingsItemShape(0, 1)
+
     Box(
         modifier = modifier
-            .yumaGlassCard(shape = segmentedSettingsItemShape(0, 1)),
+            .padding(end = shadowPad, bottom = shadowPad)
+            .yumaHardShadow(
+                shape = cardShape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
+            .yumaGlassCard(shape = cardShape),
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(

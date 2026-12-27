@@ -22,9 +22,11 @@ import androidx.compose.foundation.lazy.LazyListPrefetchStrategy
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YdsInsets
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -187,6 +189,8 @@ fun AccountPlaylistsTitle(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val avatarShape = rememberYumaArtistShape(tokens)
     HomeSectionHeader(
         label = stringResource(R.string.your_youtube_playlists),
         title = accountName.ifBlank { stringResource(R.string.account) },
@@ -218,7 +222,16 @@ fun AccountPlaylistsTitle(
                     modifier =
                         Modifier
                             .size(ListThumbnailSize)
-                            .clip(CircleShape),
+                            .then(
+                                if (tokens.pixelCornersEnabled) {
+                                    Modifier.yumaPixelClippedCover(
+                                        cornerRadiusDp = tokens.artistCornerRadiusDp,
+                                        tokens = tokens,
+                                    )
+                                } else {
+                                    Modifier.clip(avatarShape)
+                                },
+                            ),
                 )
             } else {
                 Icon(
@@ -239,6 +252,12 @@ fun SimilarRecommendationsTitle(
     navController: NavController,
     modifier: Modifier = Modifier,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val artistShape = rememberYumaArtistShape(tokens)
+    val thumbnailShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * 0.75f).coerceAtMost(32f),
+    )
     HomeSectionHeader(
         label = stringResource(R.string.similar_to),
         title = recommendation.title.title,
@@ -247,9 +266,9 @@ fun SimilarRecommendationsTitle(
                 {
                     val shape =
                         if (recommendation.title is Artist) {
-                            CircleShape
+                            artistShape
                         } else {
-                            RoundedCornerShape(YumaThumbnailCornerRadius)
+                            thumbnailShape
                         }
                     val context = LocalContext.current
                     val thumbSizePx = with(LocalDensity.current) { ListThumbnailSize.roundToPx().coerceAtLeast(1) }
@@ -261,6 +280,7 @@ fun SimilarRecommendationsTitle(
                             .crossfade(true)
                             .build()
                     }
+                    val isArtistTitle = recommendation.title is Artist
                     AsyncImage(
                         model = imageRequest,
                         contentDescription = null,
@@ -268,7 +288,20 @@ fun SimilarRecommendationsTitle(
                         modifier =
                             Modifier
                                 .size(ListThumbnailSize)
-                                .clip(shape),
+                                .then(
+                                    if (tokens.pixelCornersEnabled) {
+                                        Modifier.yumaPixelClippedCover(
+                                            cornerRadiusDp = if (isArtistTitle) {
+                                                tokens.artistCornerRadiusDp
+                                            } else {
+                                                (tokens.cornerRadiusDp * 0.75f).coerceAtMost(32f)
+                                            },
+                                            tokens = tokens,
+                                        )
+                                    } else {
+                                        Modifier.clip(shape)
+                                    },
+                                ),
                     )
                 }
             },

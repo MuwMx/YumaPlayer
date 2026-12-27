@@ -49,9 +49,14 @@ import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaSegmentShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import re.muwmix.yuma.ui.utils.SnapLayoutInfoProvider as buildSnapLayoutInfoProvider
 
@@ -94,10 +99,11 @@ internal fun SearchChartsSection(
             contentType = { _, _ -> "search_chart_item" },
         ) { index, item ->
             val rowIndex = index % rows
+            val position = yumaSegmentPosition(rowIndex, rows)
             SearchChartCard(
                 item = item,
-                shape = segmentedShapeForRow(index = rowIndex, count = rows),
-                position = yumaSegmentPosition(rowIndex, rows),
+                shape = rememberYumaSegmentShape(position = position),
+                position = position,
                 onClick = {
                     when (item) {
                         is SongItem -> {
@@ -153,6 +159,9 @@ private fun SearchChartCard(
     onClick: () -> Unit,
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val thumbShape = rememberYumaCardShape(tokens, radiusOverrideDp = YumaThumbnailCornerRadius.value)
     val cardBackground =
         remember(colors.glassBackground) {
             colors.glassBackground.copy(alpha = (colors.glassBackground.alpha + 0.16f).coerceAtMost(1f))
@@ -182,9 +191,17 @@ private fun SearchChartCard(
             Modifier
                 .width(SearchChartCardWidth)
                 .height(SearchChartCardHeight)
+                .padding(end = shadowPad, bottom = shadowPad)
                 .yumaClickable(
                     pressedScale = 0.985f,
                     onClick = onClick,
+                )
+                .yumaHardShadow(
+                    shape = shape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                    segmentPosition = position,
                 )
                 .yumaGlassCard(
                     shape = shape,
@@ -205,7 +222,8 @@ private fun SearchChartCard(
             modifier =
                 Modifier
                     .size(SearchChartThumbnailSize)
-                    .clip(RoundedCornerShape(YumaThumbnailCornerRadius))
+                    .clip(thumbShape)
+                    .yumaCoverBorder(shape = thumbShape, tokens = tokens)
                     .background(colors.glassBackground),
         )
         Column(
@@ -228,36 +246,5 @@ private fun SearchChartCard(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-    }
-}
-
-private fun segmentedShapeForRow(
-    index: Int,
-    count: Int,
-): Shape {
-    val large = SettingsDimensions.SegmentedCornerLarge
-    val small = SettingsDimensions.SegmentedCornerSmall
-    return when {
-        count <= 1 -> RoundedCornerShape(large)
-
-        index == 0 -> {
-            RoundedCornerShape(
-                topStart = large,
-                topEnd = large,
-                bottomEnd = small,
-                bottomStart = small,
-            )
-        }
-
-        index == count - 1 -> {
-            RoundedCornerShape(
-                topStart = small,
-                topEnd = small,
-                bottomEnd = large,
-                bottomStart = large,
-            )
-        }
-
-        else -> RoundedCornerShape(small)
     }
 }

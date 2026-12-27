@@ -40,7 +40,6 @@ import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import re.muwmix.yuma.ui.component.YumaPopupSheet
@@ -87,8 +87,12 @@ import re.muwmix.yuma.ui.screens.audiolab.ListenToAudioTap
 import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.utils.rememberEnumPreference
 import re.muwmix.yuma.utils.rememberPreference
 import kotlin.math.roundToInt
@@ -245,13 +249,22 @@ private fun TransitionMasterToggle(
     enabled: Boolean,
     onToggle: (Boolean) -> Unit,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .padding(end = shadowPad, bottom = shadowPad)
             .heightIn(min = SettingsDimensions.SegmentedItemMinHeight)
             .yumaClickable { onToggle(!enabled) }
+            .yumaHardShadow(
+                shape = cardShape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
             .yumaGlassCard(shape = cardShape)
             .clip(cardShape)
             .padding(
@@ -618,6 +631,8 @@ private fun StyleGridTile(
     onClick: () -> Unit,
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val tileShape = RoundedCornerShape(SettingsDimensions.RadiusM)
     val backgroundColor = if (selected) {
         MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
@@ -634,8 +649,15 @@ private fun StyleGridTile(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxWidth()
+            .padding(end = shadowPad, bottom = shadowPad)
             .height(44.dp)
             .yumaClickable(onClick = onClick)
+            .yumaHardShadow(
+                shape = tileShape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
             .yumaGlassCard(
                 shape = tileShape,
                 backgroundColor = backgroundColor,
@@ -683,6 +705,7 @@ private fun SegmentedOptionRow(
     if (options.isEmpty()) return
 
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
     val clampedIndex = selectedIndex.coerceIn(0, options.lastIndex)
     val indicatorOffset by animateFloatAsState(
         targetValue = clampedIndex.toFloat(),
@@ -696,13 +719,32 @@ private fun SegmentedOptionRow(
     val barShape = RoundedCornerShape(SettingsDimensions.RadiusL)
     val pillShape = RoundedCornerShape(SettingsDimensions.RadiusM)
     val itemHeight = 40.dp
+    val pixelBarBg = MaterialTheme.colorScheme.surfaceContainerLow
+    val pixelBarBorder = lerp(pixelBarBg, MaterialTheme.colorScheme.outline, 0.45f).copy(alpha = 1f)
+    val pixelPillBg = MaterialTheme.colorScheme.primary
+    val pixelPillBorder = lerp(pixelPillBg, MaterialTheme.colorScheme.outline, 0.35f).copy(alpha = 1f)
+    val pixelSelectedFg = rememberYumaPixelOnColor(pixelPillBg)
 
-    Box(
-        modifier = Modifier
+    val barModifier = if (tokens.pixelCornersEnabled) {
+        Modifier
+            .fillMaxWidth()
+            .yumaPixelSurface(
+                backgroundColor = pixelBarBg,
+                borderColor = pixelBarBorder,
+                borderWidth = tokens.borderWidthDp.dp,
+                cornerRadiusDp = SettingsDimensions.RadiusL.value,
+                tokens = tokens,
+            )
+    } else {
+        Modifier
             .fillMaxWidth()
             .clip(barShape)
             .background(colors.glassBackground)
-            .border(SettingsDimensions.GlassBorderThickness, colors.glassBorder, barShape),
+            .border(SettingsDimensions.GlassBorderThickness, colors.glassBorder, barShape)
+    }
+
+    Box(
+        modifier = barModifier,
         contentAlignment = Alignment.CenterStart,
     ) {
         BoxWithConstraints(
@@ -712,22 +754,34 @@ private fun SegmentedOptionRow(
         ) {
             val tabWidth = maxWidth / options.size
 
-            Surface(
-                shape = pillShape,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
+            val indicatorModifier = if (tokens.pixelCornersEnabled) {
+                Modifier
                     .size(width = tabWidth, height = itemHeight)
-                    .offset { IntOffset((tabWidth.toPx() * indicatorOffset).roundToInt(), 0) },
-            ) {}
+                    .offset { IntOffset((tabWidth.toPx() * indicatorOffset).roundToInt(), 0) }
+                    .yumaPixelSurface(
+                        backgroundColor = pixelPillBg,
+                        borderColor = pixelPillBorder,
+                        borderWidth = tokens.borderWidthDp.dp,
+                        cornerRadiusDp = SettingsDimensions.RadiusM.value,
+                        tokens = tokens,
+                    )
+            } else {
+                Modifier
+                    .size(width = tabWidth, height = itemHeight)
+                    .offset { IntOffset((tabWidth.toPx() * indicatorOffset).roundToInt(), 0) }
+                    .clip(pillShape)
+                    .background(MaterialTheme.colorScheme.primary, pillShape)
+            }
+            Box(modifier = indicatorModifier)
 
             Row(modifier = Modifier.fillMaxWidth()) {
                 options.forEachIndexed { index, label ->
                     val selected = index == clampedIndex
                     val labelColor by animateColorAsState(
-                        targetValue = if (selected) {
-                            MaterialTheme.colorScheme.onPrimary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
+                        targetValue = when {
+                            selected && tokens.pixelCornersEnabled -> pixelSelectedFg
+                            selected -> MaterialTheme.colorScheme.onPrimary
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
                         },
                         animationSpec = tween(150),
                         label = "CrossmixSegmentedLabelColor",

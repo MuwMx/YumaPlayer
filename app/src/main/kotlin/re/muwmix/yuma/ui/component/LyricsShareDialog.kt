@@ -48,7 +48,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -85,6 +84,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.R
 import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.ui.component.YumaElasticSlider
 import re.muwmix.yuma.utils.ComposeToImage
 
 @Immutable
@@ -925,7 +925,7 @@ private fun LyricsShareSlider(
                 color = MaterialTheme.colorScheme.primary,
             )
         }
-        Slider(
+        YumaElasticSlider(
             value = value,
             onValueChange = onValueChange,
             valueRange = valueRange,

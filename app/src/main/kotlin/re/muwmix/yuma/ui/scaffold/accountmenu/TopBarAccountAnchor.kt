@@ -26,7 +26,9 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 
 @Composable
 internal fun TopBarAccountAnchor(
@@ -35,6 +37,9 @@ internal fun TopBarAccountAnchor(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val pixelAvatarRadiusDp = (tokens.cornerRadiusDp * 0.7f).coerceAtMost(10f)
+
     Box(
         modifier = modifier
             .size(48.dp)
@@ -62,12 +67,24 @@ internal fun TopBarAccountAnchor(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(34.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .border(
-                        width = SettingsDimensions.GlassBorderThickness,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.40f),
-                        shape = CircleShape,
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier
+                                .yumaPixelClippedCover(
+                                    cornerRadiusDp = pixelAvatarRadiusDp,
+                                    tokens = tokens,
+                                )
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        } else {
+                            Modifier
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                .border(
+                                    width = SettingsDimensions.GlassBorderThickness,
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.40f),
+                                    shape = CircleShape,
+                                )
+                        },
                     ),
             )
         }

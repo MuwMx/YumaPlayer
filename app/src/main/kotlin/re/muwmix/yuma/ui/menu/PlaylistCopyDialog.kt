@@ -64,8 +64,12 @@ import re.muwmix.yuma.ui.main.LocalDatabase
 import re.muwmix.yuma.ui.menu.addtoplaylist.playlistsForAddToPlaylist
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import re.muwmix.yuma.utils.rememberPreference
 
@@ -231,8 +235,11 @@ fun PlaylistCopyDialog(
                         modifier = Modifier.fillMaxWidth(),
                     )
 
+                    val listTokens = LocalYumaDesignTokens.current
                     LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
+                        verticalArrangement = Arrangement.spacedBy(
+                            if (listTokens.pixelCornersEnabled) 3.dp else SettingsDimensions.SegmentedItemGap,
+                        ),
                         modifier =
                             Modifier
                                 .fillMaxWidth()
@@ -242,15 +249,16 @@ fun PlaylistCopyDialog(
                             items = rows,
                             key = { _, item -> item.key },
                         ) { index, item ->
-                            val rowShape =
-                                remember(index, rows.size) {
-                                    segmentedRowShape(index, rows.size)
-                                }
+                            val tokens = LocalYumaDesignTokens.current
+                            val rowShape = rememberSegmentedCopyRowShape(index, rows.size)
                             val position =
                                 remember(index, rows.size) {
                                     yumaSegmentPosition(index, rows.size)
                                 }
-                            val coverShape = RoundedCornerShape(ThumbnailCornerRadius)
+                            val coverShape = rememberYumaCardShape(
+                                tokens = tokens,
+                                radiusOverrideDp = (tokens.cornerRadiusDp * (ThumbnailCornerRadius.value / 16f)).coerceAtMost(32f),
+                            )
 
                             when (item) {
                                 is CopyRowItem.Action -> {
@@ -343,7 +351,8 @@ fun PlaylistCopyDialog(
                                             modifier =
                                                 Modifier
                                                     .size(48.dp)
-                                                    .clip(coverShape),
+                                                    .clip(coverShape)
+                                                    .yumaCoverBorder(shape = coverShape, tokens = tokens),
                                         )
                                         Column(
                                             modifier = Modifier.weight(1f),

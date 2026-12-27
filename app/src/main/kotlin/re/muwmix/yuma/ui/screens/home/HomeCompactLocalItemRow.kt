@@ -12,12 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,11 +47,18 @@ import re.muwmix.yuma.ui.menu.PlaylistMenu
 import re.muwmix.yuma.ui.menu.SongMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
-import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaPixelActiveSurfaceColor
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 
 @Composable
 internal fun HomeCompactLocalItemRow(
@@ -68,7 +74,13 @@ internal fun HomeCompactLocalItemRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalYumaColors.current
-    val shape = remember(index, count) { segmentedSettingsItemShape(index, count) }
+    val tokens = LocalYumaDesignTokens.current
+    val shape = segmentedSettingsItemShape(index, count)
+    val artistShape = rememberYumaArtistShape(tokens)
+    val cardThumbnailShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * 0.75f).coerceAtMost(32f),
+    )
     val haptics = rememberYumaHaptics()
     val currentMetadata = mediaMetadata()
     val isActive =
@@ -94,9 +106,9 @@ internal fun HomeCompactLocalItemRow(
         }
     val thumbnailShape =
         if (item is Artist) {
-            CircleShape
+            artistShape
         } else {
-            RoundedCornerShape(YumaThumbnailCornerRadius)
+            cardThumbnailShape
         }
     val anchorModifier =
         when (item) {
@@ -160,6 +172,13 @@ internal fun HomeCompactLocalItemRow(
         }
     }
 
+    val activePixelBg = if (isActive && tokens.pixelCornersEnabled) rememberYumaPixelActiveSurfaceColor() else null
+    val resolvedRowSurfaceColor = if (tokens.pixelCornersEnabled) {
+        activePixelBg ?: MaterialTheme.colorScheme.surfaceContainerLow
+    } else {
+        LocalYumaSurfaceColor.current
+    }
+
     Box(
         modifier =
             modifier
@@ -168,24 +187,36 @@ internal fun HomeCompactLocalItemRow(
                     onLongClick = onLongClick,
                     onClick = onClick,
                 )
+                .yumaHardShadow(
+                    shape = shape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                    segmentPosition = position,
+                )
                 .yumaGlassCard(
                     shape = shape,
                     backgroundColor =
-                        if (isActive) {
-                            colors.glassBorder.copy(alpha = 0.22f)
-                        } else {
-                            colors.glassBackground
+                        when {
+                            activePixelBg != null -> activePixelBg
+                            isActive -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                            else -> colors.glassBackground
                         },
-                    borderColor = colors.glassBorder,
+                    borderColor =
+                        if (isActive) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            colors.glassBorder
+                        },
                     position = position,
-                    strokeWidth = SettingsDimensions.GlassBorderThickness,
                 )
                 .clip(shape)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = tokens.cardPaddingDp.dp, vertical = 8.dp),
     ) {
+        CompositionLocalProvider(LocalYumaSurfaceColor provides resolvedRowSurfaceColor) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(tokens.cardSpacingDp.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Box(
@@ -194,7 +225,22 @@ internal fun HomeCompactLocalItemRow(
                     Modifier
                         .size(52.dp)
                         .then(anchorModifier)
-                        .clip(thumbnailShape),
+                        .then(
+                            if (tokens.pixelCornersEnabled) {
+                                Modifier.yumaPixelClippedCover(
+                                    cornerRadiusDp = if (item is Artist) {
+                                        tokens.artistCornerRadiusDp
+                                    } else {
+                                        (tokens.cornerRadiusDp * 0.75f).coerceAtMost(32f)
+                                    },
+                                    tokens = tokens,
+                                )
+                            } else {
+                                Modifier
+                                    .clip(thumbnailShape)
+                                    .yumaCoverBorder(thumbnailShape, tokens)
+                            },
+                        ),
             ) {
                 if (thumbnailUrl != null) {
                     AsyncImage(
@@ -238,6 +284,7 @@ internal fun HomeCompactLocalItemRow(
                     modifier = Modifier.height(16.dp),
                 )
             }
+        }
         }
     }
 }

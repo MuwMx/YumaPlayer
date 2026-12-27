@@ -69,9 +69,11 @@ import re.muwmix.yuma.ui.component.rememberPreferenceIconShape
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.viewmodels.QobuzLoginError
 
 @Composable
@@ -336,6 +338,8 @@ private fun QobuzGlassInputRow(
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val shape = remember(position) { segmentedShapeForPosition(position) }
     val segmentPosition = remember(position) { toSegmentPosition(position) }
     val iconShape = rememberPreferenceIconShape(iconKey)
@@ -345,6 +349,14 @@ private fun QobuzGlassInputRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .padding(end = shadowPad, bottom = shadowPad)
+            .yumaHardShadow(
+                shape = shape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+                segmentPosition = segmentPosition,
+            )
             .yumaGlassCard(
                 shape = shape,
                 backgroundColor = colors.glassBackground,
@@ -438,12 +450,22 @@ private fun QobuzErrorRow(error: QobuzLoginError) {
         QobuzLoginError.FREE_ACCOUNT -> R.string.qobuz_login_free
         QobuzLoginError.GENERIC_ERROR -> R.string.qobuz_login_error
     }
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val shape = remember { segmentedShapeForPosition(PreferenceGroupPosition.Middle) }
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .padding(end = shadowPad, bottom = shadowPad)
+            .yumaHardShadow(
+                shape = shape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+                segmentPosition = YumaSegmentPosition.Middle,
+            )
             .yumaGlassCard(
                 shape = shape,
                 backgroundColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.72f),
@@ -480,6 +502,8 @@ private fun QobuzConnectButtonRow(
     onClick: () -> Unit,
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val shape = remember(position) { segmentedShapeForPosition(position) }
     val segmentPosition = remember(position) { toSegmentPosition(position) }
     val containerColor = if (enabled) {
@@ -496,10 +520,18 @@ private fun QobuzConnectButtonRow(
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(end = shadowPad, bottom = shadowPad)
             .yumaClickable(
                 enabled = enabled,
                 pressedScale = SettingsAnimations.PressScale,
                 onClick = onClick,
+            )
+            .yumaHardShadow(
+                shape = shape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+                segmentPosition = segmentPosition,
             )
             .yumaGlassCard(
                 shape = shape,

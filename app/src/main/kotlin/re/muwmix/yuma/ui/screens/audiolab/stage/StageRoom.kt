@@ -52,8 +52,10 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.audiodsp.StageSettings
 import re.muwmix.yuma.audiodsp.StageSource
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import kotlin.math.hypot
 import kotlin.math.sqrt
 
@@ -118,12 +120,21 @@ internal fun StageRoom(
         }
     }
 
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
 
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .padding(end = shadowPad, bottom = shadowPad)
             .aspectRatio(1.05f)
+            .yumaHardShadow(
+                shape = shape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
             .yumaGlassCard(shape = shape)
             .clip(shape),
     ) {

@@ -15,8 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.YumaChip
+import re.muwmix.yuma.ui.component.YumaElasticSlider
 import kotlin.math.abs
 
 @Composable
@@ -79,7 +78,7 @@ internal fun TempoControls(
             )
         }
 
-        Slider(
+        YumaElasticSlider(
             value = multiplierToSlider(tempo),
             onValueChange = { slider ->
                 val updated = sliderToMultiplier(slider).quantize(0.01f)
@@ -90,7 +89,6 @@ internal fun TempoControls(
             },
             valueRange = 0f..1f,
             modifier = Modifier.weight(1f),
-            colors = SliderDefaults.colors(),
         )
 
         IconButton(

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -50,8 +49,11 @@ import re.muwmix.yuma.ui.screens.settings.account.header.ProfileHeroAvatar
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.LocalAppContentObscured
 
 private val SettingsCardBackdropConfig =
@@ -96,7 +98,11 @@ fun SettingsProfileCard(
             blurredAvatar = null
         }
     }
-    val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
+    val tokens = LocalYumaDesignTokens.current
+    val cardShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f),
+    )
     val sharedTransitionScope = LocalSharedTransitionScope.current
     val navAnimatedContentScope = LocalNavAnimatedContentScope.current
     val avatarKey = rememberContainerSourceScopedKey("account-avatar")
@@ -171,12 +177,14 @@ fun SettingsProfileCard(
                     cornerRadius = SettingsDimensions.SegmentedCornerLarge,
                 )
                 .yumaClickable(pressedScale = 0.98f, onClick = onClick)
+                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
                     shape = cardShape,
                     backgroundColor = yumaColors.glassBackground,
                     borderColor = yumaColors.glassBorder,
+                    drawBorderOnTop = tokens.pixelCornersEnabled,
                 )
-                .clip(cardShape),
+                .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(cardShape)),
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Box(

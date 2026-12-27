@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,6 +47,11 @@ import re.muwmix.yuma.db.entities.Album
 import re.muwmix.yuma.db.entities.Artist
 import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.playback.queues.LocalAlbumRadio
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.joinByBullet
 
@@ -67,6 +70,8 @@ fun ArtistListItem(
     subtitle = pluralStringResource(R.plurals.n_song, artist.songCount, artist.songCount),
     badges = badges,
     thumbnailContent = {
+        val tokens = LocalYumaDesignTokens.current
+        val artistShape = rememberYumaArtistShape(tokens)
         AsyncImage(
             model = artist.artist.thumbnailUrl?.resize(200, 200),
             contentDescription = null,
@@ -74,7 +79,18 @@ fun ArtistListItem(
             modifier =
                 Modifier
                     .size(ListThumbnailSize)
-                    .clip(CircleShape),
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaPixelClippedCover(
+                                cornerRadiusDp = tokens.artistCornerRadiusDp,
+                                tokens = tokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(artistShape)
+                                .yumaCoverBorder(shape = artistShape, tokens = tokens)
+                        },
+                    ),
         )
     },
     trailingContent = trailingContent,
@@ -110,6 +126,8 @@ fun ArtistGridItem(
                     .allowHardware(true)
                     .build()
             }
+        val tokens = LocalYumaDesignTokens.current
+        val artistShape = rememberYumaArtistShape(tokens)
         AsyncImage(
             model = request,
             contentDescription = null,
@@ -117,7 +135,18 @@ fun ArtistGridItem(
             modifier =
                 thumbnailModifier
                     .fillMaxSize()
-                    .clip(CircleShape),
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaPixelClippedCover(
+                                cornerRadiusDp = tokens.artistCornerRadiusDp,
+                                tokens = tokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(artistShape)
+                                .yumaCoverBorder(shape = artistShape, tokens = tokens)
+                        },
+                    ),
         )
     },
     fillMaxWidth = fillMaxWidth,
@@ -189,11 +218,13 @@ fun AlbumListItem(
         ),
     badges = badges,
     thumbnailContent = {
+        val tokens = LocalYumaDesignTokens.current
+        val coverShape = rememberYumaCardShape(tokens, radiusOverrideDp = YumaThumbnailCornerRadius.value * (tokens.cornerRadiusDp / 16f))
         ItemThumbnail(
             thumbnailUrl = album.album.thumbnailUrl,
             isActive = isActive,
             isPlaying = isPlaying,
-            shape = RoundedCornerShape(YumaThumbnailCornerRadius),
+            shape = coverShape,
             thumbnailSize = ListThumbnailSize,
             modifier = Modifier.size(ListThumbnailSize),
         )
@@ -274,12 +305,14 @@ fun AlbumGridItem(
     thumbnailContent = {
         val database = LocalDatabase.current
         val playerConnection = LocalPlayerConnection.current ?: return@GridItem
+        val tokens = LocalYumaDesignTokens.current
+        val coverShape = rememberYumaCardShape(tokens, radiusOverrideDp = thumbnailCornerRadius.value * (tokens.cornerRadiusDp / 16f))
 
         ItemThumbnail(
             thumbnailUrl = album.album.thumbnailUrl,
             isActive = isActive,
             isPlaying = isPlaying,
-            shape = RoundedCornerShape(thumbnailCornerRadius),
+            shape = coverShape,
             modifier = thumbnailModifier,
         )
 
@@ -315,11 +348,13 @@ fun LocalAlbumsGrid(
     subtitle = subtitle,
     badges = badges,
     thumbnailContent = {
+        val tokens = LocalYumaDesignTokens.current
+        val coverShape = rememberYumaCardShape(tokens, radiusOverrideDp = HomeShelfThumbnailCornerRadius.value * (tokens.cornerRadiusDp / 16f))
         LocalThumbnail(
             thumbnailUrl = thumbnailUrl,
             isActive = isActive,
             isPlaying = isPlaying,
-            shape = RoundedCornerShape(HomeShelfThumbnailCornerRadius),
+            shape = coverShape,
             modifier = if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier,
             showCenterPlay = false,
             playButtonVisible = true,
@@ -346,11 +381,13 @@ fun LocalArtistsGrid(
     subtitle = subtitle,
     badges = badges,
     thumbnailContent = {
+        val tokens = LocalYumaDesignTokens.current
+        val artistShape = rememberYumaArtistShape(tokens)
         LocalThumbnail(
             thumbnailUrl = thumbnailUrl,
             isActive = false,
             isPlaying = false,
-            shape = CircleShape,
+            shape = artistShape,
             modifier = if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier,
             showCenterPlay = false,
             playButtonVisible = false,

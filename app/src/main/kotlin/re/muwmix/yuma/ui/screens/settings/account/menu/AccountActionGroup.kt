@@ -30,9 +30,11 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 @Composable
@@ -151,10 +153,20 @@ private fun AccountActionItem(
     textColor: Color = MaterialTheme.colorScheme.onSurface,
     borderColor: Color = Color.White,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .padding(end = shadowPad, bottom = shadowPad)
             .yumaClickable(pressedScale = SettingsAnimations.PressScale, onClick = onClick)
+            .yumaHardShadow(
+                shape = shape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+                segmentPosition = position,
+            )
             .yumaGlassCard(
                 shape = shape,
                 position = position,

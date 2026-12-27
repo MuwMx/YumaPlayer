@@ -33,9 +33,14 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsDimensions
-import re.muwmix.yuma.ui.theme.glassBorder
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import coil3.request.ImageRequest
@@ -93,7 +98,10 @@ internal fun SpotifyQuickGridCell(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val cardShape = RoundedCornerShape(SettingsDimensions.BadgeCornerRadius)
+    val tokens = LocalYumaDesignTokens.current
+    val yumaColors = LocalYumaColors.current
+    val cardRadius = (tokens.cornerRadiusDp * (SettingsDimensions.BadgeCornerRadius.value / 16f)).coerceAtMost(32f)
+    val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = cardRadius)
 
     val imageRequest = remember(imageUrl) {
         val sizePx = with(density) { 56.dp.roundToPx() }
@@ -123,9 +131,18 @@ internal fun SpotifyQuickGridCell(
                 onLongClick = onLongClick,
                 onClick = onClick,
             )
-            .clip(cardShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.7f))
-            .glassBorder(shape = cardShape, strokeWidth = SettingsDimensions.GlassBorderThickness)
+            .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
+            .yumaGlassCard(
+                shape = cardShape,
+                backgroundColor = if (tokens.pixelCornersEnabled) {
+                    MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 1f)
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.7f)
+                },
+                borderColor = yumaColors.glassBorder,
+                strokeWidth = SettingsDimensions.GlassBorderThickness,
+            )
+            .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(cardShape)),
     ) {
         AsyncImage(
             model = imageRequest,
@@ -135,11 +152,20 @@ internal fun SpotifyQuickGridCell(
                 .size(56.dp)
                 .containerTransformSource(
                     key = transformKey,
-                    cornerRadius = SettingsDimensions.BadgeCornerRadius,
+                    cornerRadius = cardRadius.dp,
                     coverUrl = imageUrl,
                     isCircle = isArtist,
                 )
-                .clip(artworkShape)
+                .then(
+                    if (tokens.pixelCornersEnabled && !isArtist) {
+                        Modifier.yumaPixelClippedCover(
+                            cornerRadiusDp = cardRadius,
+                            tokens = tokens,
+                        )
+                    } else {
+                        Modifier.clip(artworkShape)
+                    },
+                ),
         )
         Text(
             text = title,

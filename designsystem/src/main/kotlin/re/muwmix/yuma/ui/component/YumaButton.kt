@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +24,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -34,9 +34,15 @@ import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 enum class YumaButtonVariant {
     Primary,
@@ -51,7 +57,10 @@ fun YumaButton(
     modifier: Modifier = Modifier,
     variant: YumaButtonVariant = YumaButtonVariant.Primary,
     enabled: Boolean = true,
-    shape: Shape = RoundedCornerShape(SettingsDimensions.ButtonCornerRadius),
+    shape: Shape = rememberYumaCardShape(
+        tokens = LocalYumaDesignTokens.current,
+        radiusOverrideDp = SettingsDimensions.ButtonCornerRadius.value,
+    ),
     containerColor: Color = Color.Unspecified,
     contentColor: Color = Color.Unspecified,
     contentPadding: PaddingValues = PaddingValues(
@@ -62,6 +71,7 @@ fun YumaButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
     val baseContainer = when {
         containerColor.isSpecified -> containerColor
         else -> when (variant) {
@@ -91,6 +101,26 @@ fun YumaButton(
     } else {
         baseContent.copy(alpha = baseContent.alpha * SettingsDimensions.AlphaDisabled)
     }
+    val hasFilledContainer = variant != YumaButtonVariant.Ghost && resolvedContainer.alpha > 0f
+    val surfaceColor = LocalYumaSurfaceColor.current
+        .takeOrElse { MaterialTheme.colorScheme.surface }
+        .copy(alpha = 1f)
+    val isStandardOpaqueVariant = variant == YumaButtonVariant.Primary ||
+        variant == YumaButtonVariant.Secondary ||
+        variant == YumaButtonVariant.Destructive
+    val useOpaquePixelBg = tokens.pixelCornersEnabled && hasFilledContainer &&
+        (isStandardOpaqueVariant || resolvedContainer.alpha >= 0.99f)
+    val pixelBg = if (useOpaquePixelBg) {
+        if (resolvedContainer.alpha < 1f) {
+            lerp(surfaceColor, resolvedContainer.copy(alpha = 1f), resolvedContainer.alpha).copy(alpha = 1f)
+        } else {
+            resolvedContainer.copy(alpha = 1f)
+        }
+    } else {
+        resolvedContainer
+    }
+    val allowHardShadow = enabled && tokens.hardShadowEnabled && hasFilledContainer &&
+        (if (tokens.pixelCornersEnabled) useOpaquePixelBg else resolvedContainer.alpha >= 0.99f)
 
     Row(
         modifier = modifier
@@ -102,8 +132,36 @@ fun YumaButton(
                 onLongClick = onLongClick,
                 onClick = onClick,
             )
-            .clip(shape)
-            .background(resolvedContainer, shape)
+            .yumaHardShadow(
+                shape = shape,
+                enabled = allowHardShadow,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
+            .then(
+                if (useOpaquePixelBg) {
+                    Modifier.yumaPixelSurface(
+                        backgroundColor = pixelBg,
+                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                        ),
+                        borderWidth = tokens.borderWidthDp.dp,
+                        cornerRadiusDp = SettingsDimensions.ButtonCornerRadius.value,
+                        tokens = tokens,
+                    )
+                } else {
+                    Modifier
+                        .clip(shape)
+                        .background(resolvedContainer, shape)
+                        .then(
+                            if (hasFilledContainer && tokens.hardShadowEnabled) {
+                                Modifier.yumaCoverBorder(shape = shape, tokens = tokens)
+                            } else {
+                                Modifier
+                            },
+                        )
+                },
+            )
             .padding(contentPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(
@@ -127,11 +185,19 @@ fun YumaIconButton(
     enabled: Boolean = true,
     containerColor: Color = Color.Transparent,
     contentColor: Color = LocalContentColor.current,
-    shape: Shape = CircleShape,
+    shape: Shape = rememberYumaCardShape(
+        tokens = LocalYumaDesignTokens.current,
+        radiusOverrideDp = SettingsDimensions.ButtonHeight.value / 2f,
+    ),
+    cornerRadiusDp: Float? = null,
     size: Dp = SettingsDimensions.ButtonHeight,
     onLongClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val resolvedCornerRadiusDp = cornerRadiusDp
+        ?: (shape as? re.muwmix.yuma.ui.theme.YumaPixelRectShape)?.topStartDp
+        ?: (size.value / 2f)
     val resolvedContainer = if (enabled) {
         containerColor
     } else {
@@ -142,6 +208,21 @@ fun YumaIconButton(
     } else {
         contentColor.copy(alpha = contentColor.alpha * SettingsDimensions.AlphaDisabled)
     }
+    val hasFilledContainer = resolvedContainer.alpha > 0f
+    val surfaceColor = LocalYumaSurfaceColor.current
+        .takeOrElse { MaterialTheme.colorScheme.surface }
+        .copy(alpha = 1f)
+    val useOpaquePixelBg = tokens.pixelCornersEnabled && hasFilledContainer
+    val pixelBg = if (useOpaquePixelBg) {
+        if (resolvedContainer.alpha < 1f) {
+            lerp(surfaceColor, resolvedContainer.copy(alpha = 1f), resolvedContainer.alpha).copy(alpha = 1f)
+        } else {
+            resolvedContainer.copy(alpha = 1f)
+        }
+    } else {
+        resolvedContainer
+    }
+    val allowHardShadow = enabled && tokens.hardShadowEnabled && hasFilledContainer && resolvedContainer.alpha >= 0.99f
 
     Box(
         modifier = modifier
@@ -153,8 +234,36 @@ fun YumaIconButton(
                 onLongClick = onLongClick,
                 onClick = onClick,
             )
-            .clip(shape)
-            .background(resolvedContainer, shape),
+            .yumaHardShadow(
+                shape = shape,
+                enabled = allowHardShadow,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
+            .then(
+                if (useOpaquePixelBg) {
+                    Modifier.yumaPixelSurface(
+                        backgroundColor = pixelBg,
+                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                        ),
+                        borderWidth = tokens.borderWidthDp.dp,
+                        cornerRadiusDp = resolvedCornerRadiusDp,
+                        tokens = tokens,
+                    )
+                } else {
+                    Modifier
+                        .clip(shape)
+                        .background(resolvedContainer, shape)
+                        .then(
+                            if (hasFilledContainer && tokens.hardShadowEnabled) {
+                                Modifier.yumaCoverBorder(shape = shape, tokens = tokens)
+                            } else {
+                                Modifier
+                            },
+                        )
+                },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(

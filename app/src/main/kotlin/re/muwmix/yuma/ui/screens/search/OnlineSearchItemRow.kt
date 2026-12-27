@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
 import re.muwmix.yuma.R
@@ -36,9 +37,11 @@ import re.muwmix.yuma.ui.menu.YouTubePlaylistMenu
 import re.muwmix.yuma.ui.menu.YouTubeSongMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaCombinedClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 fun LazyItemScope.OnlineSearchItemRow(
@@ -52,6 +55,8 @@ fun LazyItemScope.OnlineSearchItemRow(
     modifier: Modifier = Modifier,
     menuState: MenuState = LocalMenuState.current,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val shape = segmentedSearchItemShape(position)
     val longClick = {
         menuState.show {
@@ -112,6 +117,7 @@ fun LazyItemScope.OnlineSearchItemRow(
         modifier =
             modifier
                 .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
+                .padding(end = shadowPad, bottom = shadowPad)
                 .containerTransformSource(
                     key =
                         when (item) {
@@ -147,6 +153,13 @@ fun LazyItemScope.OnlineSearchItemRow(
                         }
                     },
                     onLongClick = longClick,
+                )
+                .yumaHardShadow(
+                    shape = shape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                    segmentPosition = position,
                 )
                 .yumaGlassCard(
                     shape = shape,

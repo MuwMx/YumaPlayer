@@ -14,7 +14,6 @@ import re.muwmix.yuma.constants.PlayerBackgroundStyle
 import re.muwmix.yuma.constants.PlayerDesignStyle
 import re.muwmix.yuma.constants.QuickPicksDisplayMode
 import re.muwmix.yuma.constants.ScreenOrientation
-import re.muwmix.yuma.constants.SliderStyle
 import re.muwmix.yuma.constants.SplashShapePreference
 import re.muwmix.yuma.constants.ThumbnailCornerRadius
 import re.muwmix.yuma.ui.component.SongSwipeAction
@@ -28,7 +27,7 @@ internal object AppearanceContract {
     val HOME_BACKGROUND_PARALLAX_RANGE = 0.1f..1.5f
     val HOME_BACKGROUND_BRIGHTNESS_RANGE = 0.1f..1.5f
 
-    const val PALETTE_PICKER_ROUTE = "settings/appearance/palette_picker"
+    const val THEME_CREATOR_ROUTE = "settings/appearance/theme_creator"
     const val CANVAS_ROUTE = "settings/appearance/canvas"
     const val GRAPHICS_ROUTE = "settings/graphics"
 }
@@ -59,7 +58,6 @@ data class AppearanceSettingsUiState(
     val customFontUri: String = "",
     val customFontName: String = "",
     val dotMatrixAccents: Boolean = true,
-    val sliderStyle: SliderStyle = SliderStyle.Stardust,
     val quickPicksDisplayMode: QuickPicksDisplayMode = QuickPicksDisplayMode.HERO,
     val heroCarouselRichCards: Boolean = true,
     val defaultOpenTab: NavigationTab = NavigationTab.HOME,
@@ -86,7 +84,7 @@ typealias AppearanceUiState = AppearanceSettingsUiState
 data class AppearanceSettingsUiActions(
     val onNavigateUp: () -> Unit = {},
     val onNavigateHome: () -> Unit = {},
-    val onNavigatePalettePicker: () -> Unit = {},
+    val onNavigateThemeCreator: () -> Unit = {},
     val onNavigateGraphics: () -> Unit = {},
     val onNavigateCanvas: () -> Unit = {},
     val onDynamicThemeChange: (Boolean) -> Unit = {},
@@ -98,7 +96,6 @@ data class AppearanceSettingsUiActions(
     val onFontPreferenceChange: (AppFontPreference) -> Unit = {},
     val onPickCustomFont: () -> Unit = {},
     val onDotMatrixAccentsChange: (Boolean) -> Unit = {},
-    val onSliderStyleChange: (SliderStyle) -> Unit = {},
     val onQuickPicksDisplayModeChange: (QuickPicksDisplayMode) -> Unit = {},
     val onHeroCarouselRichCardsChange: (Boolean) -> Unit = {},
     val onDefaultOpenTabChange: (NavigationTab) -> Unit = {},

@@ -33,8 +33,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.about.AboutLinkCollection
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -86,12 +88,21 @@ internal fun InteractiveLinkChip(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val shape = RoundedCornerShape(12.dp)
 
     Box(
         modifier =
             modifier
+                .padding(end = shadowPad, bottom = shadowPad)
                 .yumaClickable(pressedScale = 0.93f, onClick = onClick)
+                .yumaHardShadow(
+                    shape = shape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                )
                 .yumaGlassCard(
                     shape = shape,
                     backgroundColor = colors.glassBackground,

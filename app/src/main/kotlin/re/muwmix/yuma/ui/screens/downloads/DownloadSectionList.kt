@@ -50,8 +50,10 @@ import re.muwmix.yuma.ui.component.YumaMood
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.formatFileSize
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
@@ -195,13 +197,13 @@ internal fun DownloadSections(
                     val hasChildren = isExpanded && entry.children.isNotEmpty()
                     val groupCount = if (hasChildren) 1 + entry.children.size else entries.size
                     val parentIndex = if (hasChildren) 0 else entryIndex
-                    val entryShape = segmentedSettingsItemShape(parentIndex, groupCount)
                     val entryPosition = yumaSegmentPosition(parentIndex, groupCount)
 
                     item(
                         key = entry.id,
                         contentType = CONTENT_TYPE_DOWNLOAD_ENTRY,
                     ) {
+                        val entryShape = segmentedSettingsItemShape(parentIndex, groupCount)
                         val entrySong = entry.song
                         DownloadEntry(
                             entry = entry,
@@ -276,10 +278,19 @@ private fun DownloadInProgressStatusBar(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
 
     Box(
         modifier = modifier
+            .padding(end = shadowPad, bottom = shadowPad)
+            .yumaHardShadow(
+                shape = shape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
             .yumaGlassCard(
                 shape = shape,
                 backgroundColor = colors.glassBackground,

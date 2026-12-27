@@ -76,9 +76,7 @@ internal fun SponsorBlockCategoryBottomSheet(
                     key = { _, item -> item.category.name },
                 ) { index, option ->
                     val isChecked = option in checkedValues
-                    val shape = remember(index, values.size) {
-                        segmentedSettingsItemShape(index, values.size)
-                    }
+                    val shape = segmentedSettingsItemShape(index, values.size)
                     val position = remember(index, values.size) {
                         yumaSegmentPosition(index, values.size)
                     }

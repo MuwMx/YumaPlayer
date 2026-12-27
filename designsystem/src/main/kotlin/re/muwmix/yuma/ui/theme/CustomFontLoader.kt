@@ -83,12 +83,19 @@ object CustomFontLoader {
             if (uriString.isBlank()) return@withContext null
 
             try {
-                val directFile = File(uriString)
-                val fontFile =
-                    if (directFile.exists() && directFile.isFile) {
-                        directFile
+                val parsedUri = runCatching { Uri.parse(uriString) }.getOrNull()
+                val isFileUri = parsedUri?.scheme.equals("file", ignoreCase = true)
+                val directFile =
+                    if (isFileUri && !parsedUri?.path.isNullOrBlank()) {
+                        File(parsedUri.path!!)
                     } else {
-                        copyToPrivateFontFile(context, Uri.parse(uriString), uriString)
+                        File(uriString)
+                    }
+                val fontFile =
+                    when {
+                        directFile.exists() && directFile.isFile -> directFile
+                        isFileUri -> return@withContext null
+                        else -> copyToPrivateFontFile(context, Uri.parse(uriString), uriString)
                     }
                 val androidTypeface = AndroidTypeface.createFromFile(fontFile)
                 FontFamily(Typeface(androidTypeface))

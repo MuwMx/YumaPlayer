@@ -6,6 +6,7 @@
 
 package re.muwmix.yuma.ui.player.player_0
 
+import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -39,7 +40,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
@@ -56,7 +59,16 @@ import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
 import kotlin.math.min
 import kotlin.math.roundToInt
+import re.muwmix.yuma.playback.video.YouTubeVideoSessions
+import re.muwmix.yuma.ui.component.glass.drawGlassNode
+import re.muwmix.yuma.ui.component.glass.glassNodeHasContent
+import re.muwmix.yuma.ui.component.glass.glassNodeHeight
+import re.muwmix.yuma.ui.component.glass.glassNodeWidth
 import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+
+internal fun liveMediaMorphFade(expansionFraction: Float): Float =
+    ((expansionFraction - 0.65f) / 0.35f).coerceIn(0f, 1f)
 
 internal val LocalCoverMorphState = staticCompositionLocalOf<CoverMorphState?> { null }
 
@@ -106,6 +118,8 @@ internal class CoverMorphState(
     var endpoints by mutableStateOf(endpoints)
     var cardTopPx by mutableFloatStateOf(0f)
         private set
+    var cardRectOverride by mutableStateOf<Rect?>(null)
+        private set
     var fullCardScale by mutableFloatStateOf(1f)
         private set
 
@@ -121,6 +135,19 @@ internal class CoverMorphState(
         }
     }
 
+    fun updateCardRect(rect: Rect) {
+        if (rect.width.isFinite() &&
+            rect.height.isFinite() &&
+            rect.left.isFinite() &&
+            rect.top.isFinite() &&
+            rect.width > 0f &&
+            rect.height > 0f &&
+            cardRectOverride != rect
+        ) {
+            cardRectOverride = rect
+        }
+    }
+
     fun miniRect(): Rect = endpoints.miniRect(collapsedYProvider())
 
     fun immersiveRect(): Rect = endpoints.immersiveRect
@@ -129,7 +156,22 @@ internal class CoverMorphState(
         return if (isImmersive()) {
             endpoints.immersiveRect
         } else {
-            endpoints.cardRect(cardTopPxOverride = cardTopPx, scale = fullCardScale)
+            val override = cardRectOverride
+            if (override != null) {
+                val scale = fullCardScale
+                val scaledW = override.width * scale
+                val scaledH = override.height * scale
+                val left = override.left + override.width * (1f - scale) / 2f
+                val top = override.top
+                Rect(
+                    left = left,
+                    top = top,
+                    right = left + scaledW,
+                    bottom = top + scaledH,
+                )
+            } else {
+                endpoints.cardRect(cardTopPxOverride = cardTopPx, scale = fullCardScale)
+            }
         }
     }
 
@@ -154,6 +196,7 @@ internal fun rememberCoverMorphState(
     statusBarTopPx: Float,
 ): CoverMorphState {
     val density = LocalDensity.current
+    val tokens = LocalYumaDesignTokens.current
     val endpoints = remember(
         screenWidthPx,
         screenHeightPx,
@@ -195,9 +238,9 @@ internal fun rememberCoverMorphState(
     }
     morphState.endpoints = endpoints
 
-    val isMiniSpinning by remember(isPlaying, isReady) {
+    val isMiniSpinning by remember(isPlaying, isReady, tokens.pixelCornersEnabled) {
         derivedStateOf {
-            isPlaying && isReady && expansionFraction() <= 0.01f
+            !tokens.pixelCornersEnabled && isPlaying && isReady && expansionFraction() <= 0.01f
         }
     }
 
@@ -255,6 +298,8 @@ internal fun CoverMorphLayer(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
+    val tokens = LocalYumaDesignTokens.current
+    val isPixelMode = tokens.pixelCornersEnabled
     val cardCornerRadiusPx = remember(density) { with(density) { 24.dp.toPx() } }
     val midImmersiveRadiusPx = remember(density) { with(density) { 28.dp.toPx() } }
     val morphShape = remember { MorphRoundedRectShape() }
@@ -339,6 +384,10 @@ internal fun CoverMorphLayer(
             }
     ) {
         val hasMountedCanvas = LocalCanvasPlaybackController.current != null
+        val canvasGlassState = LocalCanvasGlassState.current
+        val activeVideo = YouTubeVideoSessions.showing
+        val hasActiveVideo = activeVideo != null && activeVideo.hasFrame && activeVideo.failures == 0
+        val hasLiveMedia = hasMountedCanvas || hasActiveVideo
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -350,16 +399,15 @@ internal fun CoverMorphLayer(
                     }
                     val p = morphState.expansionFraction().coerceIn(0f, 1f)
                     val immersive = morphState.isImmersive()
-                    alpha = if (hasMountedCanvas && immersive) {
-                        val canvasFade = ((p - 0.65f) / 0.35f).coerceIn(0f, 1f)
-                        1f - canvasFade
-                    } else {
-                        1f
-                    }
+                    alpha = 1f
                     val t = p
 
                     val start = morphState.miniRect()
-                    val startRadius = min(start.width, start.height) / 2f
+                    val startRadius = if (isPixelMode) {
+                        tokens.cornerRadiusDp.coerceAtMost(8f).dp.toPx()
+                    } else {
+                        min(start.width, start.height) / 2f
+                    }
                     val midTargetRadius = if (immersive) midImmersiveRadiusPx else cardCornerRadiusPx
                     val targetRadius = if (immersive) 0f else cardCornerRadiusPx
                     val midRadius = lerp(startRadius, midTargetRadius, t)
@@ -369,11 +417,15 @@ internal fun CoverMorphLayer(
                     shape = morphShape
                     clip = true
 
-                    val angle = morphState.vinylRotationDeg()
-                    val norm = ((angle % 360f) + 540f) % 360f - 180f
-                    val alignT = (p / 0.30f).coerceIn(0f, 1f)
-                    val easedAlign = FastOutSlowInEasing.transform(alignT)
-                    rotationZ = norm * (1f - easedAlign)
+                    rotationZ = if (isPixelMode) {
+                        0f
+                    } else {
+                        val angle = morphState.vinylRotationDeg()
+                        val norm = ((angle % 360f) + 540f) % 360f - 180f
+                        val alignT = (p / 0.30f).coerceIn(0f, 1f)
+                        val easedAlign = FastOutSlowInEasing.transform(alignT)
+                        norm * (1f - easedAlign)
+                    }
 
                     val sideFade = sideEdgeFade(p)
                     val bottomFade = if (immersive) ((p - 0.5f) / 0.45f).coerceIn(0f, 1f) else 0f
@@ -421,10 +473,72 @@ internal fun CoverMorphLayer(
                     }
                 }
         ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .drawWithContent {
+                        if (!morphState.isMorphActive()) return@drawWithContent
+                        val node = canvasGlassState?.renderNode
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                            !hasLiveMedia ||
+                            node == null ||
+                            !glassNodeHasContent(node)
+                        ) {
+                            return@drawWithContent
+                        }
+                        val p = morphState.expansionFraction().coerceIn(0f, 1f)
+                        val coverAlpha = (1f - (p / 0.25f)).coerceIn(0f, 1f)
+                        val liveAlpha = 1f - coverAlpha
+                        if (liveAlpha <= 0.01f) return@drawWithContent
+
+                        val nodeWidth = glassNodeWidth(node).toFloat()
+                        val nodeHeight = glassNodeHeight(node).toFloat()
+                        if (nodeWidth <= 0f || nodeHeight <= 0f) return@drawWithContent
+
+                        val scale = maxOf(size.width / nodeWidth, size.height / nodeHeight)
+                        val dx = (size.width - nodeWidth * scale) * 0.5f
+                        val dy = (size.height - nodeHeight * scale) * 0.5f
+                        if (liveAlpha < 0.999f) {
+                            val alphaInt = (liveAlpha * 255f).roundToInt().coerceIn(0, 255)
+                            drawIntoCanvas { canvas ->
+                                val native = canvas.nativeCanvas
+                                val saveCount = native.saveLayerAlpha(0f, 0f, size.width, size.height, alphaInt)
+                                native.translate(dx, dy)
+                                native.scale(scale, scale)
+                                native.drawGlassNode(node)
+                                native.restoreToCount(saveCount)
+                            }
+                        } else {
+                            drawIntoCanvas { canvas ->
+                                val native = canvas.nativeCanvas
+                                val saveCount = native.save()
+                                native.translate(dx, dy)
+                                native.scale(scale, scale)
+                                native.drawGlassNode(node)
+                                native.restoreToCount(saveCount)
+                            }
+                        }
+                    }
+            )
             Image(
                 painter = displayPainter,
                 contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        if (!morphState.isMorphActive()) {
+                            alpha = 0f
+                            return@graphicsLayer
+                        }
+                        val node = canvasGlassState?.renderNode
+                        val canDrawLiveNode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                            hasLiveMedia &&
+                            node != null &&
+                            glassNodeHasContent(node)
+                        val p = morphState.expansionFraction().coerceIn(0f, 1f)
+                        val coverAlpha = if (canDrawLiveNode) (1f - (p / 0.25f)).coerceIn(0f, 1f) else 1f
+                        alpha = if (coverAlpha > 0.01f) coverAlpha else 0f
+                    },
                 contentScale = ContentScale.Crop,
                 alignment = if (state.isImmersiveEnabled) Alignment.TopCenter else Alignment.Center,
             )

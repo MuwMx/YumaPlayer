@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -24,10 +23,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoriteIconRes
 import re.muwmix.yuma.constants.HomeShelfThumbnailCornerRadius
 import re.muwmix.yuma.constants.ListThumbnailSize
 import re.muwmix.yuma.constants.YumaThumbnailCornerRadius
 import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 fun PlaylistListItem(
@@ -59,13 +62,15 @@ fun PlaylistListItem(
         },
     badges = badges,
     thumbnailContent = {
+        val tokens = LocalYumaDesignTokens.current
+        val coverShape = rememberYumaCardShape(tokens, radiusOverrideDp = YumaThumbnailCornerRadius.value * (tokens.cornerRadiusDp / 16f))
         PlaylistThumbnail(
             thumbnails = playlist.thumbnails,
             size = ListThumbnailSize,
             placeHolder = {
                 val painter =
                     when (playlist.playlist.name) {
-                        stringResource(R.string.liked) -> R.drawable.favorite_border
+                        stringResource(R.string.liked) -> yumaFavoriteIconRes(isLiked = false)
                         stringResource(R.string.offline) -> R.drawable.offline
                         stringResource(R.string.cached_playlist) -> R.drawable.cached
                         else -> if (autoPlaylist) R.drawable.trending_up else R.drawable.queue_music
@@ -77,7 +82,7 @@ fun PlaylistListItem(
                     modifier = Modifier.size(ListThumbnailSize / 2),
                 )
             },
-            shape = RoundedCornerShape(YumaThumbnailCornerRadius),
+            shape = coverShape,
         )
     },
     trailingContent = trailingContent,
@@ -131,13 +136,15 @@ fun PlaylistGridItem(
     badges = badges,
     thumbnailContent = {
         val width = maxWidth
+        val tokens = LocalYumaDesignTokens.current
+        val coverShape = rememberYumaCardShape(tokens, radiusOverrideDp = HomeShelfThumbnailCornerRadius.value * (tokens.cornerRadiusDp / 16f))
         PlaylistThumbnail(
             thumbnails = playlist.thumbnails,
             size = width,
             placeHolder = {
                 val painter =
                     when (playlist.playlist.name) {
-                        stringResource(R.string.liked) -> R.drawable.favorite_border
+                        stringResource(R.string.liked) -> yumaFavoriteIconRes(isLiked = false)
                         stringResource(R.string.offline) -> R.drawable.offline
                         stringResource(R.string.cached_playlist) -> R.drawable.cached
                         else -> if (autoPlaylist) R.drawable.trending_up else R.drawable.queue_music
@@ -154,7 +161,8 @@ fun PlaylistGridItem(
                     )
                 }
             },
-            shape = RoundedCornerShape(HomeShelfThumbnailCornerRadius),
+            shape = coverShape,
+            modifier = Modifier.yumaHardShadow(shape = coverShape, enabled = tokens.hardShadowEnabled),
         )
     },
     fillMaxWidth = fillMaxWidth,
@@ -176,12 +184,16 @@ fun LocalSongsGrid(
     subtitle = subtitle,
     badges = badges,
     thumbnailContent = {
+        val tokens = LocalYumaDesignTokens.current
+        val coverShape = rememberYumaCardShape(tokens, radiusOverrideDp = HomeShelfThumbnailCornerRadius.value * (tokens.cornerRadiusDp / 16f))
         LocalThumbnail(
             thumbnailUrl = thumbnailUrl,
             isActive = isActive,
             isPlaying = isPlaying,
-            shape = RoundedCornerShape(HomeShelfThumbnailCornerRadius),
-            modifier = if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier,
+            shape = coverShape,
+            modifier =
+                (if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier)
+                    .yumaHardShadow(shape = coverShape, enabled = tokens.hardShadowEnabled),
             showCenterPlay = true,
             playButtonVisible = false,
         )
@@ -219,7 +231,7 @@ internal fun playlistPlaceholderIcon(
     autoPlaylist: Boolean,
 ): Int =
     when (playlist.playlist.name) {
-        stringResource(R.string.liked) -> R.drawable.favorite_border
+        stringResource(R.string.liked) -> yumaFavoriteIconRes(isLiked = false)
         stringResource(R.string.offline) -> R.drawable.offline
         stringResource(R.string.cached_playlist) -> R.drawable.cached
         else -> if (autoPlaylist) R.drawable.trending_up else R.drawable.queue_music

@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -33,6 +31,10 @@ import re.muwmix.yuma.spotify.SpotifyLibraryRepository
 import re.muwmix.yuma.spotify.auth.SpotifyAuthManager
 import re.muwmix.yuma.ui.component.ItemThumbnail
 import re.muwmix.yuma.ui.component.ListItem
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.utils.resize
 
@@ -64,10 +66,23 @@ internal fun SpotifyMenuHeader(
     isCircular: Boolean = false,
     trailingContent: @Composable () -> Unit = {},
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val headerShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (28f / 16f)).coerceAtMost(32f),
+    )
+    val thumbShape = if (isCircular) {
+        rememberYumaArtistShape(tokens)
+    } else {
+        rememberYumaCardShape(
+            tokens = tokens,
+            radiusOverrideDp = (tokens.cornerRadiusDp * (ThumbnailCornerRadius.value / 16f)).coerceAtMost(32f),
+        )
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .yumaGlassCard(shape = RoundedCornerShape(28.dp)),
+            .yumaGlassCard(shape = headerShape),
     ) {
         ListItem(
             title = title,
@@ -77,8 +92,9 @@ internal fun SpotifyMenuHeader(
                     thumbnailUrl = thumbnailUrl?.resize(200, 200),
                     isActive = false,
                     isPlaying = false,
-                    shape = if (isCircular) CircleShape else RoundedCornerShape(ThumbnailCornerRadius),
+                    shape = thumbShape,
                     placeholderIconRes = placeholderIconRes,
+                    useTrueClip = isCircular && tokens.pixelCornersEnabled,
                     modifier = Modifier.size(ListThumbnailSize),
                 )
             },

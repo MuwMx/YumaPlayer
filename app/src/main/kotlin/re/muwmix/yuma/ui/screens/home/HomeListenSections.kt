@@ -10,20 +10,29 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.itemsIndexed as lazyRowItemsIndexed
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import kotlin.math.min
 import kotlinx.coroutines.CoroutineScope
@@ -40,10 +49,14 @@ import re.muwmix.yuma.playback.queues.YouTubeQueue
 import re.muwmix.yuma.ui.component.MenuState
 import re.muwmix.yuma.ui.component.RevealSeenState
 import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.component.YumaTrackRowStyle
 import re.muwmix.yuma.ui.component.rememberRevealSeenState
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.SongMenu
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YdsInsets
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 @Composable
 fun KeepListeningSection(
@@ -88,6 +101,84 @@ fun ForgottenFavoritesSection(
     val rows = min(4, forgottenFavorites.size)
     val distinctForgottenFavorites = remember(forgottenFavorites) { forgottenFavorites.distinctBy { it.id } }
     val haptics = rememberYumaHaptics()
+    val tokens = LocalYumaDesignTokens.current
+
+    if (tokens.pixelCornersEnabled && rows > 0) {
+        val pages = remember(distinctForgottenFavorites, rows) { distinctForgottenFavorites.chunked(rows) }
+        val listState = rememberLazyListState()
+        LazyRow(
+            state = listState,
+            flingBehavior = rememberSnapFlingBehavior(lazyListState = listState),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = modifier.fillMaxWidth(),
+        ) {
+            lazyRowItemsIndexed(
+                items = pages,
+                key = { pageIndex, page -> "forgotten_page_${page.firstOrNull()?.id ?: pageIndex}" },
+                contentType = { _, _ -> "forgotten_favorite_page" },
+            ) { _, pageSongs ->
+                val count = pageSongs.size
+                Column(
+                    modifier = Modifier.width(horizontalLazyGridItemWidth),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    pageSongs.forEachIndexed { index, song ->
+                        val currentMetadata = mediaMetadata()
+                        YumaTrackRow(
+                            song = song,
+                            onClick = {
+                                if (song.id == mediaMetadata()?.id) {
+                                    playerConnection.player.togglePlayPause()
+                                } else {
+                                    playerConnection.playQueue(
+                                        if (song.song.isLocal) {
+                                            ListQueue(items = listOf(song.toMediaItem()))
+                                        } else {
+                                            YouTubeQueue.radio(song.toMediaMetadata())
+                                        },
+                                    )
+                                }
+                            },
+                            onLongClick = {
+                                haptics.longPress()
+                                menuState.show {
+                                    SongMenu(
+                                        originalSong = song,
+                                        navController = navController,
+                                        onDismiss = menuState::dismiss,
+                                    )
+                                }
+                            },
+                            onMenuClick = {
+                                haptics.longPress()
+                                menuState.show {
+                                    SongMenu(
+                                        originalSong = song,
+                                        navController = navController,
+                                        onDismiss = menuState::dismiss,
+                                    )
+                                }
+                            },
+                            style = YumaTrackRowStyle.Segmented,
+                            segmentPosition = yumaSegmentPosition(index, count),
+                            segmentIndex = index,
+                            segmentCount = count,
+                            showInLibraryIcon = true,
+                            isActive = song.id == currentMetadata?.id,
+                            isPlaying = isPlaying(),
+                            isSwipeable = false,
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .focusable(),
+                        )
+                    }
+                }
+            }
+        }
+        return
+    }
 
     LazyHorizontalGrid(
         state = lazyGridState,

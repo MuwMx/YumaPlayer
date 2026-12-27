@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoritePainter
 import re.muwmix.yuma.constants.AppBarHeight
 import re.muwmix.yuma.db.entities.Playlist
 import re.muwmix.yuma.ui.component.ImmersiveArtworkTokens
@@ -61,8 +62,12 @@ import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.HeaderDownloadProgressIndicator
 import re.muwmix.yuma.ui.utils.HeaderDownloadState
 import re.muwmix.yuma.utils.makeTimeString
@@ -75,15 +80,25 @@ internal fun MetadataChip(
     useRollingAccent: Boolean = false,
 ) {
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val chipShape = rememberYumaCardShape(tokens, radiusOverrideDp = SettingsDimensions.LibraryCardRadius.value)
     Row(
         modifier =
             modifier
+                .padding(end = shadowPad, bottom = shadowPad)
+                .yumaHardShadow(
+                    shape = chipShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                )
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
+                    shape = chipShape,
                     backgroundColor = yumaColors.artworkGlassBackground,
                     borderColor = yumaColors.artworkGlassBorder,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius))
+                .clip(chipShape)
                 .padding(horizontal = 8.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -133,6 +148,10 @@ fun LocalPlaylistHeroSection(
     val editable = playlist.playlist.isEditable
     val hasArtwork = playlist.thumbnails.isNotEmpty()
     val changeCoverLabel = stringResource(R.string.change_playlist_cover)
+    val tokens = LocalYumaDesignTokens.current
+    val coverShape = rememberYumaCardShape(tokens, radiusOverrideDp = 16f)
+    val editButtonShape = rememberYumaCardShape(tokens, radiusOverrideDp = 20f)
+    val actionButtonShape = rememberYumaCardShape(tokens, radiusOverrideDp = 24f)
 
     Box(
         modifier = modifier
@@ -208,12 +227,18 @@ fun LocalPlaylistHeroSection(
                         pressedScale = SettingsAnimations.PressScale,
                         onClick = actions.onPickCover,
                     )
+                    .yumaHardShadow(
+                        shape = editButtonShape,
+                        enabled = tokens.hardShadowEnabled,
+                        offsetX = 2.dp,
+                        offsetY = 2.dp,
+                    )
                     .yumaGlassCard(
-                        shape = CircleShape,
+                        shape = editButtonShape,
                         backgroundColor = LocalYumaColors.current.artworkGlassBackground,
                         borderColor = LocalYumaColors.current.artworkGlassBorder,
                     )
-                    .clip(CircleShape)
+                    .clip(editButtonShape)
                     .semantics(mergeDescendants = true) {
                         contentDescription = changeCoverLabel
                         role = Role.Button
@@ -243,8 +268,9 @@ fun LocalPlaylistHeroSection(
                 Surface(
                     modifier = Modifier
                         .size(120.dp)
-                        .padding(bottom = 16.dp),
-                    shape = RoundedCornerShape(16.dp),
+                        .padding(bottom = 16.dp)
+                        .yumaCoverBorder(shape = coverShape, tokens = tokens),
+                    shape = coverShape,
                     color = MaterialTheme.colorScheme.surfaceVariant,
                 ) {
                     Box(
@@ -334,12 +360,18 @@ fun LocalPlaylistHeroSection(
                                 pressedScale = SettingsAnimations.PressScale,
                                 onClick = actions.onDelete,
                             )
+                            .yumaHardShadow(
+                                shape = actionButtonShape,
+                                enabled = tokens.hardShadowEnabled,
+                                offsetX = 2.dp,
+                                offsetY = 2.dp,
+                            )
                             .yumaGlassCard(
-                                shape = CircleShape,
+                                shape = actionButtonShape,
                                 backgroundColor = yumaColors.artworkGlassBackground,
                                 borderColor = yumaColors.artworkGlassBorder,
                             )
-                            .clip(CircleShape)
+                            .clip(actionButtonShape)
                             .semantics(mergeDescendants = true) {
                                 contentDescription = deleteLabel
                                 role = Role.Button
@@ -363,12 +395,18 @@ fun LocalPlaylistHeroSection(
                                 pressedScale = SettingsAnimations.PressScale,
                                 onClick = actions.onToggleLike,
                             )
+                            .yumaHardShadow(
+                                shape = actionButtonShape,
+                                enabled = tokens.hardShadowEnabled,
+                                offsetX = 2.dp,
+                                offsetY = 2.dp,
+                            )
                             .yumaGlassCard(
-                                shape = CircleShape,
+                                shape = actionButtonShape,
                                 backgroundColor = yumaColors.artworkGlassBackground,
                                 borderColor = yumaColors.artworkGlassBorder,
                             )
-                            .clip(CircleShape)
+                            .clip(actionButtonShape)
                             .semantics(mergeDescendants = true) {
                                 contentDescription = likeLabel
                                 role = Role.Button
@@ -376,10 +414,7 @@ fun LocalPlaylistHeroSection(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        painter =
-                            painterResource(
-                                if (liked) R.drawable.favorite else R.drawable.favorite_border,
-                            ),
+                        painter = yumaFavoritePainter(isLiked = liked),
                         contentDescription = null,
                         tint =
                             if (liked) {
@@ -408,12 +443,18 @@ fun LocalPlaylistHeroSection(
                             pressedScale = SettingsAnimations.PressScale,
                             onClick = actions.onShuffle,
                         )
+                        .yumaHardShadow(
+                            shape = actionButtonShape,
+                            enabled = tokens.hardShadowEnabled,
+                            offsetX = 2.dp,
+                            offsetY = 2.dp,
+                        )
                         .yumaGlassCard(
-                            shape = CircleShape,
+                            shape = actionButtonShape,
                             backgroundColor = yumaColors.artworkGlassBackground,
                             borderColor = yumaColors.artworkGlassBorder,
                         )
-                        .clip(CircleShape)
+                        .clip(actionButtonShape)
                         .semantics(mergeDescendants = true) {
                             contentDescription = shuffleLabel
                             role = Role.Button
@@ -436,12 +477,18 @@ fun LocalPlaylistHeroSection(
                             pressedScale = SettingsAnimations.PressScale,
                             onClick = actions.onDownload,
                         )
+                        .yumaHardShadow(
+                            shape = actionButtonShape,
+                            enabled = tokens.hardShadowEnabled,
+                            offsetX = 2.dp,
+                            offsetY = 2.dp,
+                        )
                         .yumaGlassCard(
-                            shape = CircleShape,
+                            shape = actionButtonShape,
                             backgroundColor = yumaColors.artworkGlassBackground,
                             borderColor = yumaColors.artworkGlassBorder,
                         )
-                        .clip(CircleShape)
+                        .clip(actionButtonShape)
                         .semantics(mergeDescendants = true) {
                             contentDescription = downloadLabel
                             role = Role.Button

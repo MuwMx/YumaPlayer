@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -30,37 +31,30 @@ import re.muwmix.yuma.playlistcopy.CopyFailure
 import re.muwmix.yuma.playlistcopy.CopyFailureReason
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaGroupedShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 
 private const val MAX_LISTED_FAILURES = 5
 
 
-internal fun segmentedRowShape(
+@Composable
+internal fun rememberSegmentedCopyRowShape(
     index: Int,
     total: Int,
-): RoundedCornerShape {
-    val large = SettingsDimensions.SegmentedCornerLarge
-    val small = SettingsDimensions.SegmentedCornerSmall
-    return when {
-        total <= 1 -> RoundedCornerShape(large)
-        index == 0 ->
-            RoundedCornerShape(
-                topStart = large,
-                topEnd = large,
-                bottomEnd = small,
-                bottomStart = small,
-            )
-        index == total - 1 ->
-            RoundedCornerShape(
-                topStart = small,
-                topEnd = small,
-                bottomEnd = large,
-                bottomStart = large,
-            )
-        else -> RoundedCornerShape(small)
-    }
+): Shape {
+    val tokens = LocalYumaDesignTokens.current
+    return rememberYumaGroupedShape(
+        position = yumaSegmentPosition(index, total),
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f),
+        alwaysSegmented = true,
+    )
 }
 
 @Composable
@@ -71,14 +65,17 @@ internal fun CopySheetFooterButton(
     modifier: Modifier = Modifier,
 ) {
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val buttonShape = if (tokens.pixelCornersEnabled) rememberYumaCardShape(tokens = tokens) else CircleShape
     Box(
         contentAlignment = Alignment.Center,
         modifier =
             modifier
                 .height(46.dp)
                 .yumaClickable(onClick = onClick)
+                .yumaHardShadow(shape = buttonShape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
-                    shape = CircleShape,
+                    shape = buttonShape,
                     backgroundColor =
                         if (isPrimary) {
                             MaterialTheme.colorScheme.primary
@@ -93,7 +90,7 @@ internal fun CopySheetFooterButton(
                         },
                     strokeWidth = SettingsDimensions.GlassBorderThickness,
                 )
-                .clip(CircleShape),
+                .clip(buttonShape),
     ) {
         Text(
             text = text,

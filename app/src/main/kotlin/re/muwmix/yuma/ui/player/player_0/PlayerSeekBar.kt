@@ -10,6 +10,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -17,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,7 +33,10 @@ import re.muwmix.yuma.ui.player.player_0.buttons.SleepTimerTopBadge
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalArchiveTuneFontFamily
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.utils.TimeUtils
 import kotlinx.coroutines.flow.StateFlow
 
@@ -218,49 +223,13 @@ fun PlayerSeekBar(
                             enter = fadeIn(tween(300)),
                             exit = fadeOut(tween(300))
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .yumaClickable(enabled = enabled, onClick = onBadgeClick)
-                                    .clip(CircleShape)
-                                    .background(Color(0x1AFFFFFF), CircleShape)
-                                    .padding(horizontal = 8.dp, vertical = 2.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                AnimatedContent(
-                                    targetState = state.isMixing || !showCodecInfo || codecInfo.isEmpty(),
-                                    transitionSpec = {
-                                        fadeIn(tween(240)) togetherWith fadeOut(tween(240))
-                                    },
-                                    label = "QualityBadgeContent"
-                                ) { mixing ->
-                                    if (mixing) {
-                                        val pulseTransition = rememberInfiniteTransition(label = "MixingPulse")
-                                        val pulseAlpha by pulseTransition.animateFloat(
-                                            initialValue = 0.45f,
-                                            targetValue = 1.0f,
-                                            animationSpec = infiniteRepeatable(
-                                                animation = tween(durationMillis = 700, easing = FastOutSlowInEasing),
-                                                repeatMode = RepeatMode.Reverse
-                                            ),
-                                            label = "MixingAlpha"
-                                        )
-                                        Text(
-                                            text = stringResource(R.string.mixing),
-                                            color = Color(0xCCFFFFFF),
-                                            fontFamily = LocalAccentFontFamily.current,
-                                            fontSize = 10.sp,
-                                            modifier = Modifier.graphicsLayer { alpha = pulseAlpha }
-                                        )
-                                    } else {
-                                        Text(
-                                            text = codecInfo,
-                                            color = Color(0x80FFFFFF),
-                                            fontFamily = LocalAccentFontFamily.current,
-                                            fontSize = 10.sp
-                                        )
-                                    }
-                                }
-                            }
+                            PlayerCodecBadge(
+                                isMixing = state.isMixing || !showCodecInfo || codecInfo.isEmpty(),
+                                codecInfo = codecInfo,
+                                accentColor = animatedAccentColor,
+                                enabled = enabled,
+                                onClick = onBadgeClick,
+                            )
                         }
 
                         AnimatedVisibility(
@@ -284,6 +253,79 @@ fun PlayerSeekBar(
                 fontSize = 12.sp,
                 modifier = Modifier.align(Alignment.CenterEnd)
             )
+        }
+    }
+}
+
+@Composable
+private fun PlayerCodecBadge(
+    isMixing: Boolean,
+    codecInfo: String,
+    accentColor: Color,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val tokens = LocalYumaDesignTokens.current
+    val colorScheme = MaterialTheme.colorScheme
+    val solidAccent = accentColor.copy(alpha = 1f)
+    val pixelBg = lerp(colorScheme.surfaceContainerHigh, solidAccent, 0.22f).copy(alpha = 1f)
+    val pixelMixingFg = rememberYumaPixelOnColor(pixelBg)
+    val pixelBorderColor = lerp(colorScheme.outlineVariant, solidAccent, 0.35f)
+        .copy(alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f))
+    Box(
+        modifier = Modifier
+            .yumaClickable(enabled = enabled, onClick = onClick)
+            .then(
+                if (tokens.pixelCornersEnabled) {
+                    Modifier.yumaPixelSurface(
+                        backgroundColor = pixelBg,
+                        borderColor = pixelBorderColor,
+                        borderWidth = tokens.borderWidthDp.dp,
+                        cornerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(6f),
+                        tokens = tokens,
+                    )
+                } else {
+                    Modifier
+                        .clip(CircleShape)
+                        .background(Color(0x1AFFFFFF), CircleShape)
+                }
+            )
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        AnimatedContent(
+            targetState = isMixing,
+            transitionSpec = {
+                fadeIn(tween(240)) togetherWith fadeOut(tween(240))
+            },
+            label = "QualityBadgeContent"
+        ) { mixing ->
+            if (mixing) {
+                val pulseTransition = rememberInfiniteTransition(label = "MixingPulse")
+                val pulseAlpha by pulseTransition.animateFloat(
+                    initialValue = 0.45f,
+                    targetValue = 1.0f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(durationMillis = 700, easing = FastOutSlowInEasing),
+                        repeatMode = RepeatMode.Reverse
+                    ),
+                    label = "MixingAlpha"
+                )
+                Text(
+                    text = stringResource(R.string.mixing),
+                    color = if (tokens.pixelCornersEnabled) pixelMixingFg else Color(0xCCFFFFFF),
+                    fontFamily = LocalAccentFontFamily.current,
+                    fontSize = 10.sp,
+                    modifier = Modifier.graphicsLayer { alpha = pulseAlpha }
+                )
+            } else {
+                Text(
+                    text = codecInfo,
+                    color = if (tokens.pixelCornersEnabled) colorScheme.onSurface else Color(0x80FFFFFF),
+                    fontFamily = LocalAccentFontFamily.current,
+                    fontSize = 10.sp
+                )
+            }
         }
     }
 }

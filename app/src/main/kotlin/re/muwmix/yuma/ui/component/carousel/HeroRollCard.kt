@@ -7,7 +7,6 @@
 package re.muwmix.yuma.ui.component.carousel
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -20,8 +19,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +48,13 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.size.Scale
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.utils.resize
 import kotlin.math.PI
 import kotlin.math.abs
@@ -91,7 +95,9 @@ internal fun HeroRollCard(
         ) {
             val unit = maxHeight.value / HeroCarouselTokens.GachaDesignHeight
             val focus = (unit * HeroCarouselTokens.GachaFocusSize).dp
-            val coverShape = RoundedCornerShape((unit * HeroCarouselTokens.GachaCornerRadius).dp)
+            val tokens = LocalYumaDesignTokens.current
+            val coverCornerRadiusDp = unit * HeroCarouselTokens.GachaCornerRadius
+            val coverShape = rememberYumaCardShape(tokens, radiusOverrideDp = coverCornerRadiusDp)
             val context = LocalContext.current
             val focusPx = with(LocalDensity.current) { focus.toPx() }
             val coverSizePx = focusPx.roundToInt().coerceAtLeast(1)
@@ -144,9 +150,21 @@ internal fun HeroRollCard(
                                 cameraDistance = 14f * density
                                 alpha = (2.7f - abs(d)).coerceIn(0f, 1f)
                                 compositingStrategy = CompositingStrategy.ModulateAlpha
-                                shape = coverShape
-                                clip = true
+                                if (!tokens.pixelCornersEnabled) {
+                                    shape = coverShape
+                                    clip = true
+                                }
                             }
+                            .then(
+                                if (tokens.pixelCornersEnabled) {
+                                    Modifier.yumaPixelClippedCover(
+                                        cornerRadiusDp = coverCornerRadiusDp,
+                                        tokens = tokens,
+                                    )
+                                } else {
+                                    Modifier
+                                },
+                            )
                     )
                 }
             }
@@ -200,9 +218,7 @@ internal fun HeroRollCard(
                         y = (unit * HeroCarouselTokens.GachaCenterY).dp - focus / 2
                     )
                     .size(focus)
-                    .clickable(
-                        interactionSource = null,
-                        indication = null,
+                    .yumaClickable(
                         enabled = !rolling,
                         onClick = onRoll,
                     )
@@ -258,6 +274,18 @@ internal fun HeroRollCard(
                     Spacer(modifier = Modifier.height(8.dp))
                 }
 
+                val tokens = LocalYumaDesignTokens.current
+                val actionPillShape = rememberYumaCardShape(tokens, radiusOverrideDp = 18f)
+                val primaryButtonContentColor = if (tokens.pixelCornersEnabled) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    HeroCarouselTokens.ArtOverlayButtonContent
+                }
+                val secondaryButtonContentColor = if (tokens.pixelCornersEnabled) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    HeroCarouselTokens.ArtOverlayTextPrimary
+                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -265,9 +293,7 @@ internal fun HeroRollCard(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .height(36.dp)
-                            .clip(CircleShape)
-                            .background(HeroCarouselTokens.ArtOverlayButtonSurface)
-                            .clickable(
+                            .yumaClickable(
                                 enabled = !rolling,
                                 onClick = {
                                     if (result != null && !isResultPlaying) {
@@ -276,6 +302,25 @@ internal fun HeroRollCard(
                                         onRoll()
                                     }
                                 }
+                            )
+                            .yumaHardShadow(shape = actionPillShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
+                            .then(
+                                if (tokens.pixelCornersEnabled) {
+                                    Modifier.yumaPixelSurface(
+                                        backgroundColor = MaterialTheme.colorScheme.primaryContainer,
+                                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                        ),
+                                        borderWidth = tokens.borderWidthDp.dp,
+                                        cornerRadiusDp = 18f,
+                                        tokens = tokens,
+                                    )
+                                } else {
+                                    Modifier
+                                        .clip(actionPillShape)
+                                        .yumaCoverBorder(shape = actionPillShape, tokens = tokens)
+                                        .background(HeroCarouselTokens.ArtOverlayButtonSurface)
+                                },
                             )
                             .padding(horizontal = 16.dp)
                     ) {
@@ -286,7 +331,7 @@ internal fun HeroRollCard(
                             Icon(
                                 painter = painterResource(R.drawable.play),
                                 contentDescription = null,
-                                tint = HeroCarouselTokens.ArtOverlayButtonContent,
+                                tint = primaryButtonContentColor,
                                 modifier = Modifier.size(20.dp),
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -301,7 +346,7 @@ internal fun HeroRollCard(
                             },
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
-                            color = HeroCarouselTokens.ArtOverlayButtonContent,
+                            color = primaryButtonContentColor,
                         )
                     }
 
@@ -311,9 +356,26 @@ internal fun HeroRollCard(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .height(36.dp)
-                                .clip(CircleShape)
-                                .background(HeroCarouselTokens.ArtOverlayButtonSecondarySurface)
-                                .clickable(onClick = onRoll)
+                                .yumaClickable(onClick = onRoll)
+                                .yumaHardShadow(shape = actionPillShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
+                                .then(
+                                    if (tokens.pixelCornersEnabled) {
+                                        Modifier.yumaPixelSurface(
+                                            backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                                alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                            ),
+                                            borderWidth = tokens.borderWidthDp.dp,
+                                            cornerRadiusDp = 18f,
+                                            tokens = tokens,
+                                        )
+                                    } else {
+                                        Modifier
+                                            .clip(actionPillShape)
+                                            .yumaCoverBorder(shape = actionPillShape, tokens = tokens)
+                                            .background(HeroCarouselTokens.ArtOverlayButtonSecondarySurface)
+                                    },
+                                )
                                 .padding(horizontal = 16.dp)
                         ) {
                             HeroRollDie(spinning = false, animationsDisabled = animationsDisabled)
@@ -322,7 +384,7 @@ internal fun HeroRollCard(
                                 text = stringResource(R.string.quick_picks_hero_roll_again),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Medium,
-                                color = HeroCarouselTokens.ArtOverlayTextPrimary,
+                                color = secondaryButtonContentColor,
                             )
                         }
                     }

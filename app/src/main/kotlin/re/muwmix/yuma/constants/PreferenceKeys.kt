@@ -59,6 +59,11 @@ val FontPreferenceKey = stringPreferencesKey("fontPreference")
 val CustomFontUriKey = stringPreferencesKey("customFontUri")
 val CustomFontNameKey = stringPreferencesKey("customFontName")
 val DotMatrixAccentsKey = booleanPreferencesKey("dotMatrixAccents")
+val UiDesignTokensKey = stringPreferencesKey("uiDesignTokens")
+val PixelMascotOverlayEnabledKey = booleanPreferencesKey("pixelMascotOverlayEnabled")
+val PixelMascotPosXFractionKey = floatPreferencesKey("pixelMascotPosXFraction")
+val PixelMascotPosYFractionKey = floatPreferencesKey("pixelMascotPosYFraction")
+val PixelMascotRestingOnFloorKey = booleanPreferencesKey("pixelMascotRestingOnFloor")
 val DefaultOpenTabKey = stringPreferencesKey("defaultOpenTab")
 val GridItemsSizeKey = stringPreferencesKey("gridItemSize")
 val SliderStyleKey = stringPreferencesKey("sliderStyle")
@@ -172,6 +177,7 @@ enum class SliderStyle {
     Circular,
     Simple,
     Stardust,
+    Pixel,
 }
 
 const val SYSTEM_DEFAULT = "SYSTEM_DEFAULT"

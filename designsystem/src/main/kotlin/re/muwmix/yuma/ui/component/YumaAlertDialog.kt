@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -20,14 +19,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
 fun YumaAlertDialog(
@@ -43,22 +49,56 @@ fun YumaAlertDialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
+        val tokens = LocalYumaDesignTokens.current
+        val dialogRadiusDp = (tokens.cornerRadiusDp * (SettingsDimensions.DialogCornerRadius.value / 16f)).coerceAtMost(32f)
+        val dialogShape = rememberYumaCardShape(
+            tokens = tokens,
+            radiusOverrideDp = dialogRadiusDp,
+        )
+        val sheetBg = LocalYumaColors.current.sheetBackground
+        val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+        val pixelTopHighlight = Color.White.copy(alpha = if (isDark) 0.10f else 0.22f)
+        val borderColor = LocalYumaColors.current.glassBorder.let {
+            it.copy(alpha = (it.alpha * (tokens.surfaceBorderAlpha / 0.22f)).coerceIn(0f, 1f))
+        }
+        val borderWidth = if (tokens.borderWidthDp != 1f) {
+            (tokens.borderWidthDp * 0.7f).dp
+        } else {
+            SettingsDimensions.GlassBorderThickness
+        }
         Surface(
             modifier = modifier
                 .padding(horizontal = SettingsDimensions.DialogHorizontalMargin)
                 .widthIn(max = SettingsDimensions.DialogMaxWidth)
-                .fillMaxWidth(),
-            shape = RoundedCornerShape(SettingsDimensions.DialogCornerRadius),
-            color = LocalYumaColors.current.sheetBackground,
-            border = BorderStroke(
-                width = SettingsDimensions.GlassBorderThickness,
-                color = LocalYumaColors.current.glassBorder,
-            ),
+                .fillMaxWidth()
+                .yumaHardShadow(shape = dialogShape, enabled = tokens.hardShadowEnabled)
+                .then(
+                    if (tokens.pixelCornersEnabled) {
+                        Modifier.yumaPixelSurface(
+                            backgroundColor = sheetBg,
+                            borderColor = borderColor,
+                            borderWidth = borderWidth,
+                            cornerRadiusDp = dialogRadiusDp,
+                            topHighlightColor = pixelTopHighlight,
+                            tokens = tokens,
+                        )
+                    } else {
+                        Modifier
+                    },
+                ),
+            shape = dialogShape,
+            color = if (tokens.pixelCornersEnabled) Color.Transparent else sheetBg,
+            border = if (!tokens.pixelCornersEnabled && borderWidth > 0.dp && borderColor.alpha > 0f) {
+                BorderStroke(width = borderWidth, color = borderColor)
+            } else {
+                null
+            },
             tonalElevation = 0.dp,
         ) {
-            Column(
-                modifier = Modifier.padding(SettingsDimensions.DialogContentPadding),
-            ) {
+            CompositionLocalProvider(LocalYumaSurfaceColor provides sheetBg) {
+                Column(
+                    modifier = Modifier.padding(SettingsDimensions.DialogContentPadding),
+                ) {
                 if (icon != null) {
                     Box(
                         modifier = Modifier
@@ -116,6 +156,7 @@ fun YumaAlertDialog(
                     dismissButton?.invoke()
                     confirmButton()
                 }
+            }
             }
         }
     }

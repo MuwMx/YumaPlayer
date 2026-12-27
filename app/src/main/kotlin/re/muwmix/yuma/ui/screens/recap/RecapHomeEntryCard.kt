@@ -55,8 +55,11 @@ import coil3.compose.AsyncImage
 import kotlin.math.hypot
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.utils.LocalAppContentObscured
 
 @Composable
@@ -173,6 +176,9 @@ internal fun RecapHomeEntryCard(
                     .fillMaxWidth()
                     .padding(start = 14.dp, top = 12.dp, bottom = 12.dp, end = 6.dp),
             ) {
+                val tokens = LocalYumaDesignTokens.current
+                val pixelAvatarRadiusDp = (tokens.cornerRadiusDp * 0.7f).coerceAtMost(10f)
+                val pixelAvatarShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = pixelAvatarRadiusDp)
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
@@ -182,8 +188,22 @@ internal fun RecapHomeEntryCard(
                             avatarBounds = bounds
                             RecapTransitionState.updateBounds(cardBounds, bounds)
                         }
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                        .then(
+                            if (tokens.pixelCornersEnabled) {
+                                Modifier
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                                    .yumaCoverBorder(
+                                        shape = pixelAvatarShape,
+                                        tokens = tokens,
+                                        maskColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        cornerRadiusDp = pixelAvatarRadiusDp,
+                                    )
+                            } else {
+                                Modifier
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                            },
+                        ),
                 ) {
                     if (imageModel != null) {
                         AsyncImage(

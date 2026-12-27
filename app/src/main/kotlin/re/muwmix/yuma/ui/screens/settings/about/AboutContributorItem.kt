@@ -38,8 +38,11 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import re.muwmix.yuma.about.AboutContributorUiCollection
 
 @Composable
@@ -90,9 +93,12 @@ private fun ContributorBaseCard(
     title: @Composable () -> Unit,
 ) {
     val colors = LocalYumaColors.current
-    val shape = remember(index, count) { segmentedSettingsItemShape(index, count) }
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val shape = segmentedSettingsItemShape(index, count)
+    val position = remember(index, count) { yumaSegmentPosition(index, count) }
     val cardMod = if (index == 0) {
-        Modifier.yumaGlassCard(shape, colors.glassBackground, colors.glassBorder, SettingsDimensions.GlassBorderThickness)
+        Modifier.yumaGlassCard(shape, colors.glassBackground, colors.glassBorder, SettingsDimensions.GlassBorderThickness, position = position)
     } else {
         Modifier.clip(shape).background(colors.glassBackground)
     }
@@ -105,7 +111,15 @@ private fun ContributorBaseCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .padding(end = shadowPad, bottom = shadowPad)
             .then(clickMod)
+            .yumaHardShadow(
+                shape = shape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+                segmentPosition = position,
+            )
             .then(cardMod)
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {

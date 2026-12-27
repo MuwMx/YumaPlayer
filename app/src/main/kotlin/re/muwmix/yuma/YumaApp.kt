@@ -52,6 +52,7 @@ import re.muwmix.yuma.constants.PureBlackKey
 import re.muwmix.yuma.constants.RandomHomeBackgroundOnStartupKey
 import re.muwmix.yuma.constants.ScrollCurveEnabledKey
 import re.muwmix.yuma.constants.SettingsLayoutKey
+import re.muwmix.yuma.constants.UiDesignTokensKey
 import re.muwmix.yuma.constants.UpdateChannelKey
 import re.muwmix.yuma.constants.UseSystemFontKey
 import re.muwmix.yuma.db.MusicDatabase
@@ -69,6 +70,7 @@ import re.muwmix.yuma.ui.screens.onboarding.OnboardingRoute
 import re.muwmix.yuma.ui.screens.settings.DarkMode
 import re.muwmix.yuma.ui.system.SystemBarController
 import re.muwmix.yuma.ui.theme.ArchiveTuneTheme
+import re.muwmix.yuma.ui.theme.YumaDesignTokensCodec
 import re.muwmix.yuma.utils.SyncUtils
 import re.muwmix.yuma.utils.dataStore
 import re.muwmix.yuma.utils.isLowRamDevice
@@ -180,6 +182,8 @@ fun YumaApp(
     val fontPreference by rememberEnumPreference(FontPreferenceKey, defaultValue = AppFontPreference.DEFAULT)
     val customFontUri by rememberPreference(CustomFontUriKey, defaultValue = "")
     val dotMatrixAccents by rememberPreference(DotMatrixAccentsKey, defaultValue = true)
+    val rawDesignTokens by rememberPreference(UiDesignTokensKey, defaultValue = "")
+    val designTokens = remember(rawDesignTokens) { YumaDesignTokensCodec.decodeOrDefault(rawDesignTokens) }
     val legacyUseSystemFont by rememberPreference(UseSystemFontKey, defaultValue = false)
     val isSystemInDarkTheme = isSystemInDarkTheme()
     val useDarkTheme =
@@ -237,6 +241,7 @@ fun YumaApp(
         fontPreference = fontPreference,
         customFontUri = customFontUri,
         dotMatrixAccents = dotMatrixAccents,
+        designTokens = designTokens,
     ) {
         LaunchedEffect(useDarkTheme) {
             systemBarController.setSystemBarAppearance(useDarkTheme)

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +45,9 @@ import re.muwmix.yuma.playback.ExoDownloadService
 import re.muwmix.yuma.ui.component.DefaultDialog
 import re.muwmix.yuma.ui.component.ListDialog
 import re.muwmix.yuma.ui.menu.AddToPlaylistDialog
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.makeTimeString
 
@@ -179,6 +181,11 @@ internal fun YouTubePlaylistErrorDialog(
         }
 
         items(notAddedList) { song ->
+            val tokens = LocalYumaDesignTokens.current
+            val coverShape = rememberYumaCardShape(
+                tokens = tokens,
+                radiusOverrideDp = (tokens.cornerRadiusDp * (ThumbnailCornerRadius.value / 16f)).coerceAtMost(32f),
+            )
             ListItem(
                 headlineContent = { Text(text = song.title) },
                 leadingContent = {
@@ -192,7 +199,8 @@ internal fun YouTubePlaylistErrorDialog(
                             modifier =
                                 Modifier
                                     .fillMaxSize()
-                                    .clip(RoundedCornerShape(ThumbnailCornerRadius)),
+                                    .clip(coverShape)
+                                    .yumaCoverBorder(shape = coverShape, tokens = tokens),
                         )
                     }
                 },

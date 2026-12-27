@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.innertube.models.AlbumItem
 import re.muwmix.yuma.innertube.models.ArtistItem
@@ -23,9 +24,11 @@ import re.muwmix.yuma.innertube.models.YTItem
 import re.muwmix.yuma.ui.component.YouTubeListItem
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaCombinedClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 internal fun LazyItemScope.OnlineSearchResultRow(
@@ -37,7 +40,9 @@ internal fun LazyItemScope.OnlineSearchResultRow(
     onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = remember(position) { segmentedSearchItemShape(position) }
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val shape = segmentedSearchItemShape(position)
     YouTubeListItem(
         item = item,
         isActive = isActive,
@@ -53,6 +58,7 @@ internal fun LazyItemScope.OnlineSearchResultRow(
         modifier =
             modifier
                 .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
+                .padding(end = shadowPad, bottom = shadowPad)
                 .containerTransformSource(
                     key =
                         when (item) {
@@ -66,6 +72,13 @@ internal fun LazyItemScope.OnlineSearchResultRow(
                 .yumaCombinedClickable(
                     onClick = onClick,
                     onLongClick = onMenuClick,
+                )
+                .yumaHardShadow(
+                    shape = shape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                    segmentPosition = position,
                 )
                 .yumaGlassCard(
                     shape = shape,

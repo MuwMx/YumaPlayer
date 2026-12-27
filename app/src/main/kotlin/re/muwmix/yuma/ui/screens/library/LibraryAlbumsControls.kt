@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,8 +39,11 @@ import re.muwmix.yuma.ui.component.YumaDropdownMenu
 import re.muwmix.yuma.ui.component.YumaDropdownMenuItem
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 fun AlbumsControlsRow(
@@ -56,12 +58,15 @@ fun AlbumsControlsRow(
     modifier: Modifier = Modifier,
 ) {
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val pillShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 24f)
+    val toggleShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 16f)
 
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding, vertical = 8.dp),
+                .padding(horizontal = tokens.sectionSpacingDp.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -123,13 +128,13 @@ fun AlbumsControlsRow(
                         Modifier
                             .height(SettingsDimensions.LibraryChipHeight)
                             .yumaClickable { showSortMenu = true }
+                            .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                             .yumaGlassCard(
-                                shape = CircleShape,
+                                shape = pillShape,
                                 backgroundColor = yumaColors.glassBackground,
                                 borderColor = yumaColors.glassBorder,
-                                strokeWidth = SettingsDimensions.GlassBorderThickness,
                             )
-                            .clip(CircleShape)
+                            .clip(pillShape)
                             .padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -190,13 +195,13 @@ fun AlbumsControlsRow(
                     Modifier
                         .size(SettingsDimensions.LibraryChipHeight)
                         .yumaClickable { onSortDescendingChange(!sortDescending) }
+                        .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                         .yumaGlassCard(
-                            shape = CircleShape,
+                            shape = pillShape,
                             backgroundColor = yumaColors.glassBackground,
                             borderColor = yumaColors.glassBorder,
-                            strokeWidth = SettingsDimensions.GlassBorderThickness,
                         )
-                        .clip(CircleShape),
+                        .clip(pillShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -220,13 +225,13 @@ fun AlbumsControlsRow(
             modifier =
                 Modifier
                     .height(SettingsDimensions.LibraryChipHeight)
+                    .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                     .yumaGlassCard(
-                        shape = CircleShape,
+                        shape = pillShape,
                         backgroundColor = yumaColors.glassBackground,
                         borderColor = yumaColors.glassBorder,
-                        strokeWidth = SettingsDimensions.GlassBorderThickness,
                     )
-                    .clip(CircleShape)
+                    .clip(pillShape)
                     .padding(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -235,7 +240,7 @@ fun AlbumsControlsRow(
                     Modifier
                         .size(32.dp)
                         .yumaClickable { onViewModeChange(false) }
-                        .clip(CircleShape)
+                        .clip(toggleShape)
                         .background(if (!isGridView) MaterialTheme.colorScheme.primary else Color.Transparent),
                 contentAlignment = Alignment.Center,
             ) {
@@ -251,7 +256,7 @@ fun AlbumsControlsRow(
                     Modifier
                         .size(32.dp)
                         .yumaClickable { onViewModeChange(true) }
-                        .clip(CircleShape)
+                        .clip(toggleShape)
                         .background(if (isGridView) MaterialTheme.colorScheme.primary else Color.Transparent),
                 contentAlignment = Alignment.Center,
             ) {

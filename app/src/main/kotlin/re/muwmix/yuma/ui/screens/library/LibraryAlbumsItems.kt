@@ -6,7 +6,6 @@
 
 package re.muwmix.yuma.ui.screens.library
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,8 +17,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -48,16 +45,20 @@ import re.muwmix.yuma.db.entities.Album
 import re.muwmix.yuma.playback.queues.LocalAlbumRadio
 import re.muwmix.yuma.ui.component.LibraryEmptyState
 import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.YumaPixelPlayButton
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.AlbumMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
-import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaCombinedClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 fun AlbumGridItem(
@@ -67,13 +68,17 @@ fun AlbumGridItem(
     onPlayClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val cardRadius = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+    val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = cardRadius)
+    val playShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 12f)
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
                 .containerTransformSource(
                     key = "album-${album.id}",
-                    cornerRadius = SettingsDimensions.SegmentedCornerLarge,
+                    cornerRadius = cardRadius.dp,
                     coverUrl = album.album.thumbnailUrl,
                 )
                 .yumaCombinedClickable(
@@ -81,11 +86,12 @@ fun AlbumGridItem(
                     onClick = onClick,
                     onLongClick = onLongClick,
                 )
+                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
+                    shape = cardShape,
                     position = YumaSegmentPosition.Single,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                .clip(cardShape)
                 .padding(SettingsDimensions.SpaceS),
     ) {
         Box(
@@ -93,7 +99,8 @@ fun AlbumGridItem(
                 Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f)
-                    .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)),
+                    .clip(cardShape)
+                    .yumaCoverBorder(cardShape, tokens),
         ) {
             AsyncImage(
                 model = album.album.thumbnailUrl,
@@ -101,24 +108,20 @@ fun AlbumGridItem(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
-            Box(
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(6.dp)
-                        .size(24.dp)
-                        .yumaClickable(onClick = onPlayClick)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.play),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(12.dp),
-                )
-            }
+            YumaPixelPlayButton(
+                iconPainter = painterResource(id = R.drawable.play),
+                contentDescription = null,
+                size = 28.dp,
+                iconSize = if (tokens.pixelCornersEnabled) 14.dp else 12.dp,
+                containerColor = MaterialTheme.colorScheme.primary,
+                standardShape = playShape,
+                cornerRadiusFactor = 0.6f,
+                maxCornerRadiusDp = 8f,
+                onClick = onPlayClick,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(6.dp),
+            )
         }
         Spacer(modifier = Modifier.height(6.dp))
         Text(
@@ -183,6 +186,11 @@ fun AlbumListRow(
     modifier: Modifier = Modifier,
 ) {
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val cardRadius = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+    val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = cardRadius)
+    val coverRadius = (tokens.cornerRadiusDp * (SettingsDimensions.LibrarySmallRadius.value / 16f)).coerceAtMost(32f)
+    val coverShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = coverRadius)
 
     Row(
         modifier =
@@ -190,7 +198,7 @@ fun AlbumListRow(
                 .fillMaxWidth()
                 .containerTransformSource(
                     key = "album-${album.id}",
-                    cornerRadius = SettingsDimensions.SegmentedCornerLarge,
+                    cornerRadius = cardRadius.dp,
                     coverUrl = album.album.thumbnailUrl,
                 )
                 .yumaCombinedClickable(
@@ -198,13 +206,14 @@ fun AlbumListRow(
                     onClick = onClick,
                     onLongClick = onLongClick,
                 )
+                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
+                    shape = cardShape,
                     backgroundColor = yumaColors.glassBackground,
                     borderColor = yumaColors.glassBorder,
                     position = YumaSegmentPosition.Single,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                .clip(cardShape)
                 .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -215,7 +224,8 @@ fun AlbumListRow(
             modifier =
                 Modifier
                     .size(56.dp)
-                    .clip(RoundedCornerShape(SettingsDimensions.LibrarySmallRadius)),
+                    .clip(coverShape)
+                    .yumaCoverBorder(coverShape, tokens),
         )
         Spacer(modifier = Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -235,20 +245,31 @@ fun AlbumListRow(
             )
         }
 
-        IconButton(
-            onClick = onPlayClick,
-            colors =
-                IconButtonDefaults.iconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                    contentColor = MaterialTheme.colorScheme.primary,
-                ),
-            modifier = Modifier.size(SettingsDimensions.LibraryChipHeight),
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.play),
+        if (tokens.pixelCornersEnabled) {
+            YumaPixelPlayButton(
+                iconPainter = painterResource(id = R.drawable.play),
                 contentDescription = stringResource(R.string.play),
-                modifier = Modifier.size(16.dp),
+                size = SettingsDimensions.LibraryChipHeight,
+                iconSize = 18.dp,
+                containerColor = MaterialTheme.colorScheme.primary,
+                onClick = onPlayClick,
             )
+        } else {
+            IconButton(
+                onClick = onPlayClick,
+                colors =
+                    IconButtonDefaults.iconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                        contentColor = MaterialTheme.colorScheme.primary,
+                    ),
+                modifier = Modifier.size(SettingsDimensions.LibraryChipHeight),
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.play),
+                    contentDescription = stringResource(R.string.play),
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
     }
 }

@@ -47,7 +47,7 @@ import re.muwmix.yuma.ui.screens.settings.player.PlayerSettings
 import re.muwmix.yuma.ui.screens.settings.PoTokenScreen
 import re.muwmix.yuma.ui.screens.settings.PrivacySettings
 import re.muwmix.yuma.ui.screens.settings.StorageSettings
-import re.muwmix.yuma.ui.screens.settings.ThemeCreatorScreen
+import re.muwmix.yuma.ui.screens.settings.UiTokensCustomizerScreen
 import re.muwmix.yuma.ui.screens.settings.spotify.transfer.SpotifyTransferScreen
 import re.muwmix.yuma.ui.state.UpdateState
 
@@ -76,8 +76,8 @@ internal fun NavGraphBuilder.settingsNavigationRoutes(
     yumaComposable("settings/appearance/palette_picker") {
         PalettePickerScreen(navController)
     }
-    yumaComposable("settings/appearance/theme_creator") {
-        ThemeCreatorScreen(navController)
+    yumaComposable(AppearanceContract.THEME_CREATOR_ROUTE) {
+        UiTokensCustomizerScreen(navController)
     }
     yumaComposable("settings/content") {
         ContentSettings(navController)

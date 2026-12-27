@@ -44,6 +44,7 @@ import re.muwmix.yuma.ui.component.YumaTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -89,8 +90,15 @@ import re.muwmix.yuma.ui.menu.addtoplaylist.playlistsForAddToPlaylist
 import re.muwmix.yuma.ui.menu.addtoplaylist.visiblePlaylistsForAddToPlaylist
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaGroupedShape
+import re.muwmix.yuma.ui.theme.rememberYumaPixelActiveSurfaceColor
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.LikeSourceResolver
@@ -455,8 +463,11 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                         )
                                     }
                                     else -> {
+                                        val listTokens = LocalYumaDesignTokens.current
                                         LazyColumn(
-                                            verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
+                                            verticalArrangement = Arrangement.spacedBy(
+                                                if (listTokens.pixelCornersEnabled) 3.dp else SettingsDimensions.SegmentedItemGap,
+                                            ),
                                             modifier =
                                                 Modifier
                                                     .fillMaxWidth()
@@ -466,35 +477,34 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                 items = displayedTargets,
                                                 key = { _, target -> target.selectionKey },
                                             ) { index, target ->
+                                                val tokens = LocalYumaDesignTokens.current
                                                 val isSelected = target.selectionKey in selectedKeys
-                                                val rowShape =
-                                                    remember(index, displayedTargets.size) {
-                                                        val large = SettingsDimensions.SegmentedCornerLarge
-                                                        val small = SettingsDimensions.SegmentedCornerSmall
-                                                        when {
-                                                            displayedTargets.size <= 1 -> RoundedCornerShape(large)
-                                                            index == 0 ->
-                                                                RoundedCornerShape(
-                                                                    topStart = large,
-                                                                    topEnd = large,
-                                                                    bottomEnd = small,
-                                                                    bottomStart = small,
-                                                                )
-                                                            index == displayedTargets.size - 1 ->
-                                                                RoundedCornerShape(
-                                                                    topStart = small,
-                                                                    topEnd = small,
-                                                                    bottomEnd = large,
-                                                                    bottomStart = large,
-                                                                )
-                                                            else -> RoundedCornerShape(small)
-                                                        }
-                                                    }
                                                 val position =
                                                     remember(index, displayedTargets.size) {
                                                         yumaSegmentPosition(index, displayedTargets.size)
                                                     }
-                                                val coverShape = RoundedCornerShape(ThumbnailCornerRadius)
+                                                val rowShape = rememberYumaGroupedShape(
+                                                    position = position,
+                                                    tokens = tokens,
+                                                    radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f),
+                                                    alwaysSegmented = true,
+                                                )
+                                                val coverShape = rememberYumaCardShape(
+                                                    tokens = tokens,
+                                                    radiusOverrideDp = (tokens.cornerRadiusDp * (ThumbnailCornerRadius.value / 16f)).coerceAtMost(32f),
+                                                )
+
+                                                val activePixelBg = if (isSelected && tokens.pixelCornersEnabled) {
+                                                    rememberYumaPixelActiveSurfaceColor()
+                                                } else {
+                                                    null
+                                                }
+                                                val parentSurfaceColor = LocalYumaSurfaceColor.current
+                                                val effectiveRowSurfaceColor = if (tokens.pixelCornersEnabled) {
+                                                    activePixelBg ?: MaterialTheme.colorScheme.surfaceContainerLow
+                                                } else {
+                                                    parentSurfaceColor
+                                                }
 
                                                 Row(
                                                     verticalAlignment = Alignment.CenterVertically,
@@ -513,10 +523,10 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                             .yumaGlassCard(
                                                                 shape = rowShape,
                                                                 backgroundColor =
-                                                                    if (isSelected) {
-                                                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                                                                    } else {
-                                                                        yumaColors.glassBackground
+                                                                    when {
+                                                                        activePixelBg != null -> activePixelBg
+                                                                        isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                                                                        else -> yumaColors.glassBackground
                                                                     },
                                                                 borderColor =
                                                                     if (isSelected) {
@@ -530,6 +540,7 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                             .clip(rowShape)
                                                             .padding(horizontal = 12.dp, vertical = 10.dp),
                                                 ) {
+                                                    CompositionLocalProvider(LocalYumaSurfaceColor provides effectiveRowSurfaceColor) {
                                                     AsyncImage(
                                                         model = target.thumbnailUrl,
                                                         contentDescription = null,
@@ -539,8 +550,10 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                         modifier =
                                                             Modifier
                                                                 .size(48.dp)
-                                                                .clip(coverShape),
+                                                                .clip(coverShape)
+                                                                .yumaCoverBorder(shape = coverShape, tokens = tokens),
                                                     )
+                                                    }
                                                     Column(
                                                         modifier = Modifier.weight(1f),
                                                         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -570,9 +583,29 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                                     overflow = TextOverflow.Ellipsis,
                                                                 )
                                                             }
+                                                            val badgeShape = rememberYumaCardShape(
+                                                                tokens = tokens,
+                                                                radiusOverrideDp = if (tokens.pixelCornersEnabled) 4f else 50f,
+                                                            )
                                                             Surface(
-                                                                shape = CircleShape,
-                                                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                                shape = if (tokens.pixelCornersEnabled) badgeShape else CircleShape,
+                                                                color = if (tokens.pixelCornersEnabled) {
+                                                                    androidx.compose.ui.graphics.Color.Transparent
+                                                                } else {
+                                                                    MaterialTheme.colorScheme.surfaceContainerHigh
+                                                                },
+                                                                modifier = if (tokens.pixelCornersEnabled) {
+                                                                    Modifier.yumaPixelSurface(
+                                                                        backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                                                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                                                        ),
+                                                                        cornerRadiusDp = 4f,
+                                                                        tokens = tokens,
+                                                                    )
+                                                                } else {
+                                                                    Modifier
+                                                                },
                                                             ) {
                                                                 Text(
                                                                     text = stringResource(target.badgeRes),
@@ -588,16 +621,38 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                         modifier =
                                                             Modifier
                                                                 .size(24.dp)
-                                                                .clip(CircleShape)
                                                                 .then(
-                                                                    if (isSelected) {
-                                                                        Modifier.background(MaterialTheme.colorScheme.primary, CircleShape)
+                                                                    if (tokens.pixelCornersEnabled) {
+                                                                        val checkRadiusDp = (tokens.cornerRadiusDp * 0.4f).coerceIn(2f, 6f)
+                                                                        if (isSelected) {
+                                                                            Modifier.yumaPixelSurface(
+                                                                                backgroundColor = MaterialTheme.colorScheme.primary,
+                                                                                cornerRadiusDp = checkRadiusDp,
+                                                                                tokens = tokens,
+                                                                            )
+                                                                        } else {
+                                                                            Modifier.yumaPixelSurface(
+                                                                                backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                                                                borderColor = yumaColors.glassBorder,
+                                                                                borderWidth = 1.5.dp,
+                                                                                cornerRadiusDp = checkRadiusDp,
+                                                                                tokens = tokens,
+                                                                            )
+                                                                        }
                                                                     } else {
-                                                                        Modifier.border(
-                                                                            width = 1.5.dp,
-                                                                            color = yumaColors.glassBorder,
-                                                                            shape = CircleShape,
-                                                                        )
+                                                                        Modifier
+                                                                            .clip(CircleShape)
+                                                                            .then(
+                                                                                if (isSelected) {
+                                                                                    Modifier.background(MaterialTheme.colorScheme.primary, CircleShape)
+                                                                                } else {
+                                                                                    Modifier.border(
+                                                                                        width = 1.5.dp,
+                                                                                        color = yumaColors.glassBorder,
+                                                                                        shape = CircleShape,
+                                                                                    )
+                                                                                },
+                                                                            )
                                                                     },
                                                                 ),
                                                     ) {
@@ -623,6 +678,13 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                             .padding(top = 4.dp),
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
+                                    val actionTokens = LocalYumaDesignTokens.current
+                                    val actionButtonShape =
+                                        if (actionTokens.pixelCornersEnabled) {
+                                            rememberYumaCardShape(tokens = actionTokens)
+                                        } else {
+                                            CircleShape
+                                        }
                                     Box(
                                         contentAlignment = Alignment.Center,
                                         modifier =
@@ -631,12 +693,12 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                 .height(46.dp)
                                                 .yumaClickable(enabled = !isAddingToPlaylist, onClick = onDismiss)
                                                 .yumaGlassCard(
-                                                    shape = CircleShape,
+                                                    shape = actionButtonShape,
                                                     backgroundColor = yumaColors.glassBackground,
                                                     borderColor = yumaColors.glassBorder,
                                                     strokeWidth = SettingsDimensions.GlassBorderThickness,
                                                 )
-                                                .clip(CircleShape),
+                                                .then(if (actionTokens.pixelCornersEnabled) Modifier else Modifier.clip(CircleShape)),
                                     ) {
                                         Text(
                                             text = stringResource(R.string.cancel),
@@ -771,7 +833,7 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                     }
                                                 }
                                                 .yumaGlassCard(
-                                                    shape = CircleShape,
+                                                    shape = actionButtonShape,
                                                     backgroundColor =
                                                         if (canSubmit) {
                                                             MaterialTheme.colorScheme.primary
@@ -786,7 +848,7 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                         },
                                                     strokeWidth = SettingsDimensions.GlassBorderThickness,
                                                 )
-                                                .clip(CircleShape),
+                                                .then(if (actionTokens.pixelCornersEnabled) Modifier else Modifier.clip(CircleShape)),
                                     ) {
                                         Text(
                                             text =

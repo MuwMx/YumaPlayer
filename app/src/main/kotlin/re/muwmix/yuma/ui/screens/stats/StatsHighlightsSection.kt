@@ -36,8 +36,10 @@ import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.db.entities.SongWithStats
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.utils.makeTimeString
 
 @Composable
@@ -104,11 +106,21 @@ private fun StatsHighlightCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val cardShape = RoundedCornerShape(SettingsDimensions.GroupCardCornerRadius)
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .padding(end = shadowPad, bottom = shadowPad)
             .yumaClickable(onClick = onClick)
-            .yumaGlassCard(shape = RoundedCornerShape(SettingsDimensions.GroupCardCornerRadius)),
+            .yumaHardShadow(
+                shape = cardShape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
+            .yumaGlassCard(shape = cardShape),
     ) {
         Row(
             modifier =

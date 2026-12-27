@@ -10,6 +10,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -72,9 +74,11 @@ import re.muwmix.yuma.ui.screens.settings.components.playerAwareBottomPadding
 import re.muwmix.yuma.ui.screens.settings.rememberSupportedHighestFps
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.backToMain
 import re.muwmix.yuma.utils.isLowRamDevice
 import re.muwmix.yuma.utils.rememberEnumPreference
@@ -375,7 +379,20 @@ internal fun DeviceLoadHudCard(
         label = "DeviceLoadColor",
     )
 
-    Box(modifier = modifier.yumaGlassCard()) {
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val cardShape = RoundedCornerShape(16.dp)
+    Box(
+        modifier = modifier
+            .padding(end = shadowPad, bottom = shadowPad)
+            .yumaHardShadow(
+                shape = cardShape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
+            .yumaGlassCard(shape = cardShape),
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
@@ -394,15 +411,33 @@ internal fun DeviceLoadHudCard(
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                LinearProgressIndicator(
-                    progress = { animatedFraction },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(4.dp)),
-                    color = animatedColor,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                )
+                if (tokens.pixelCornersEnabled) {
+                    val trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(8.dp),
+                    ) {
+                        drawRect(color = trackColor)
+                        val fillWidth = size.width * animatedFraction.coerceIn(0f, 1f)
+                        if (fillWidth > 0f) {
+                            drawRect(
+                                color = animatedColor,
+                                size = Size(fillWidth, size.height),
+                            )
+                        }
+                    }
+                } else {
+                    LinearProgressIndicator(
+                        progress = { animatedFraction },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(8.dp)
+                            .clip(RoundedCornerShape(4.dp)),
+                        color = animatedColor,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    )
+                }
 
                 val percentage = (animatedFraction.coerceIn(0f, 1f) * 100f).roundToInt()
                 Text(

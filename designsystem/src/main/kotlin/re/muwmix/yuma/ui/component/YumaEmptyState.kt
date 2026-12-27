@@ -23,6 +23,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
 fun YumaEmptyState(
@@ -32,6 +36,10 @@ fun YumaEmptyState(
     subtitle: String? = null,
     action: (@Composable () -> Unit)? = null,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val pixelCorners = tokens.pixelCornersEnabled
+    val cardShape = rememberYumaCardShape(tokens)
+
     Box(
         contentAlignment = Alignment.Center,
         modifier =
@@ -43,13 +51,45 @@ fun YumaEmptyState(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            YumaMascot(
-                mood = mood,
-                modifier = Modifier
-                    .fillMaxWidth(0.42f)
-                    .widthIn(min = 130.dp, max = 180.dp)
-                    .aspectRatio(1f),
-            )
+            if (pixelCorners) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .fillMaxWidth(0.42f)
+                        .widthIn(min = 130.dp, max = 180.dp)
+                        .aspectRatio(1f)
+                        .yumaHardShadow(
+                            shape = cardShape,
+                            enabled = tokens.hardShadowEnabled,
+                            offsetX = 3.dp,
+                            offsetY = 3.dp,
+                        )
+                        .yumaPixelSurface(
+                            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                alpha = tokens.surfaceBorderAlpha.coerceIn(0.45f, 1f),
+                            ),
+                            borderWidth = tokens.borderWidthDp.coerceAtLeast(1f).dp,
+                            tokens = tokens,
+                        )
+                        .padding(12.dp),
+                ) {
+                    YumaMascot(
+                        mood = mood,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f),
+                    )
+                }
+            } else {
+                YumaMascot(
+                    mood = mood,
+                    modifier = Modifier
+                        .fillMaxWidth(0.42f)
+                        .widthIn(min = 130.dp, max = 180.dp)
+                        .aspectRatio(1f),
+                )
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 

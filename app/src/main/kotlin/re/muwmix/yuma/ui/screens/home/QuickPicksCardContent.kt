@@ -25,7 +25,6 @@ import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerSnapDistance
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,11 +37,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -60,9 +59,35 @@ import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.playback.queues.ListQueue
 import re.muwmix.yuma.playback.queues.YouTubeQueue
 import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.YumaPixelPlayButton
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.SongMenu
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.utils.resize
+
+private val QuickPickHorizontalMargin = 48.dp
+private val QuickPickMinCardWidth = 232.dp
+private val QuickPickMaxCardWidth = 440.dp
+private val QuickPickBadgePadding = 14.dp
+private val QuickPickBadgeSize = 36.dp
+private val QuickPickBadgeIconSize = 19.dp
+private val QuickPickContentPadding = 20.dp
+private val QuickPickTextSpacing = 2.dp
+private val QuickPickBadgeElevation = 2.dp
+private const val QuickPickCardRadiusScale = 1.75f
+private const val QuickPickCardMaxRadiusDp = 32f
+private const val QuickPickBadgeRadiusDp = 18f
+private const val QuickPickPressedScale = 0.96f
+private const val QuickPickBorderAlphaScale = 0.72f
+private const val QuickPickReferenceBorderAlpha = 0.22f
+private const val QuickPickScrimMidStop = 0.48f
+private const val QuickPickScrimMidAlpha = 0.08f
+private const val QuickPickScrimBottomAlpha = 0.84f
+private const val QuickPickSubtitleAlpha = 0.78f
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -75,13 +100,26 @@ internal fun QuickPicksCardContent(
     menuState: MenuState,
 ) {
     val haptics = rememberYumaHaptics()
+    val tokens = LocalYumaDesignTokens.current
+    val cardShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * QuickPickCardRadiusScale).coerceAtMost(QuickPickCardMaxRadiusDp),
+    )
+    val badgeShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = QuickPickBadgeRadiusDp)
+    val scrimBrush = remember {
+        Brush.verticalGradient(
+            0f to Color.Transparent,
+            QuickPickScrimMidStop to Color.Black.copy(alpha = QuickPickScrimMidAlpha),
+            1f to Color.Black.copy(alpha = QuickPickScrimBottomAlpha),
+        )
+    }
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val heroHeight = HomeLayoutConfig.quickPicksHeroHeight(maxWidth)
         val cardWidth =
-            (maxWidth - 48.dp)
-                .coerceAtLeast(232.dp)
-                .coerceAtMost(440.dp)
+            (maxWidth - QuickPickHorizontalMargin)
+                .coerceAtLeast(QuickPickMinCardWidth)
+                .coerceAtMost(QuickPickMaxCardWidth)
         val horizontalPadding = ((maxWidth - cardWidth) / 2f).coerceAtLeast(0.dp)
         val pagerState = rememberPagerState(pageCount = { distinctQuickPicks.size })
         val density = LocalDensity.current
@@ -91,7 +129,7 @@ internal fun QuickPicksCardContent(
         HorizontalPager(
             state = pagerState,
             pageSize = PageSize.Fixed(cardWidth),
-            pageSpacing = 12.dp,
+            pageSpacing = tokens.cardSpacingDp.dp,
             contentPadding = PaddingValues(horizontal = horizontalPadding),
             flingBehavior =
                 PagerDefaults.flingBehavior(
@@ -105,13 +143,12 @@ internal fun QuickPicksCardContent(
                     .height(heroHeight),
         ) { index ->
             val song = distinctQuickPicks[index]
-            val isActive = song.id == mediaMetadata()?.id
             val context = LocalContext.current
             val imageRequest =
-                remember(song.song.thumbnailUrl, requestWidthPx, requestHeightPx) {
+                remember(context, song.song.thumbnailUrl, requestWidthPx, requestHeightPx) {
                     ImageRequest
                         .Builder(context)
-                        .data(song.song.thumbnailUrl)
+                        .data(song.song.thumbnailUrl?.resize(requestWidthPx, requestHeightPx))
                         .size(Size(requestWidthPx, requestHeightPx))
                         .crossfade(true)
                         .build()
@@ -123,7 +160,7 @@ internal fun QuickPicksCardContent(
                         .fillMaxSize()
                         .focusable()
                         .yumaClickable(
-                            pressedScale = 0.96f,
+                            pressedScale = QuickPickPressedScale,
                             onLongClick = {
                                 haptics.longPress()
                                 menuState.show {
@@ -135,7 +172,7 @@ internal fun QuickPicksCardContent(
                                 }
                             },
                             onClick = {
-                                if (isActive) {
+                                if (song.id == mediaMetadata()?.id) {
                                     playerConnection.player.togglePlayPause()
                                 } else {
                                     playerConnection.playQueue(
@@ -148,13 +185,32 @@ internal fun QuickPicksCardContent(
                                 }
                             },
                         )
-                        .clip(MaterialTheme.shapes.extraLarge)
-                        .border(
-                            BorderStroke(
-                                1.dp,
-                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f),
-                            ),
-                            MaterialTheme.shapes.extraLarge,
+                        .yumaHardShadow(
+                            shape = cardShape,
+                            enabled = tokens.hardShadowEnabled,
+                        )
+                        .then(
+                            if (tokens.pixelCornersEnabled) {
+                                Modifier.yumaCoverBorder(shape = cardShape, tokens = tokens)
+                            } else {
+                                Modifier
+                                    .clip(cardShape)
+                                    .then(
+                                        if (tokens.borderWidthDp > 0f && tokens.surfaceBorderAlpha > 0f) {
+                                            Modifier.border(
+                                                BorderStroke(
+                                                    tokens.borderWidthDp.dp,
+                                                    MaterialTheme.colorScheme.outlineVariant.copy(
+                                                        alpha = (QuickPickBorderAlphaScale * (tokens.surfaceBorderAlpha / QuickPickReferenceBorderAlpha)).coerceIn(0f, 1f),
+                                                    ),
+                                                ),
+                                                cardShape,
+                                            )
+                                        } else {
+                                            Modifier
+                                        },
+                                    )
+                            },
                         ),
             ) {
                 AsyncImage(
@@ -168,43 +224,26 @@ internal fun QuickPicksCardContent(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    0f to Color.Transparent,
-                                    0.48f to Color.Black.copy(alpha = 0.08f),
-                                    1f to Color.Black.copy(alpha = 0.84f),
-                                ),
-                            ),
+                            .background(scrimBrush),
                 )
 
-                if (isActive && isPlaying()) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        shape = CircleShape,
-                        tonalElevation = 2.dp,
-                        modifier =
-                            Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(14.dp)
-                                .size(36.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                painter = painterResource(R.drawable.volume_up),
-                                contentDescription = null,
-                                modifier = Modifier.size(19.dp),
-                            )
-                        }
-                    }
-                }
+                QuickPickPlayingBadge(
+                    songId = song.id,
+                    mediaMetadata = mediaMetadata,
+                    isPlaying = isPlaying,
+                    badgeShape = badgeShape,
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(QuickPickBadgePadding),
+                )
 
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = Arrangement.spacedBy(QuickPickTextSpacing),
                     modifier =
                         Modifier
                             .align(Alignment.BottomStart)
-                            .padding(20.dp),
+                            .padding(QuickPickContentPadding),
                 ) {
                     Text(
                         text = song.song.title,
@@ -216,11 +255,50 @@ internal fun QuickPicksCardContent(
                     Text(
                         text = song.artists.joinToString { it.name },
                         style = MaterialTheme.typography.bodyLarge,
-                        color = Color.White.copy(alpha = 0.78f),
+                        color = Color.White.copy(alpha = QuickPickSubtitleAlpha),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickPickPlayingBadge(
+    songId: String,
+    mediaMetadata: () -> MediaMetadata?,
+    isPlaying: () -> Boolean,
+    badgeShape: Shape,
+    modifier: Modifier = Modifier,
+) {
+    if (songId != mediaMetadata()?.id || !isPlaying()) return
+
+    val tokens = LocalYumaDesignTokens.current
+    if (tokens.pixelCornersEnabled) {
+        YumaPixelPlayButton(
+            iconPainter = painterResource(R.drawable.volume_up),
+            contentDescription = null,
+            size = QuickPickBadgeSize,
+            iconSize = QuickPickBadgeIconSize,
+            containerColor = MaterialTheme.colorScheme.primary,
+            modifier = modifier,
+        )
+    } else {
+        Surface(
+            color = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            shape = badgeShape,
+            tonalElevation = QuickPickBadgeElevation,
+            modifier = modifier.size(QuickPickBadgeSize),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(R.drawable.volume_up),
+                    contentDescription = null,
+                    modifier = Modifier.size(QuickPickBadgeIconSize),
+                )
             }
         }
     }

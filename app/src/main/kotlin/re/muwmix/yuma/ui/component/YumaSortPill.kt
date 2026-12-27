@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,10 +38,13 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.PlaylistSongSortType
 import re.muwmix.yuma.constants.PlaylistSortType
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 fun YumaSortPill(
@@ -66,6 +68,9 @@ fun YumaSortPill(
 
     val hasArtworkSurface = LocalArtworkSurfaceColor.current != null
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val pillShape = rememberYumaCardShape(tokens, radiusOverrideDp = 20f)
+    val directionShape = rememberYumaCardShape(tokens, radiusOverrideDp = 16f)
     val pillBackground =
         if (hasArtworkSurface) {
             yumaColors.artworkGlassBackground
@@ -82,11 +87,18 @@ fun YumaSortPill(
     Row(
         modifier = modifier
             .height(40.dp)
+            .yumaHardShadow(
+                shape = pillShape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
             .yumaGlassCard(
-                shape = CircleShape,
+                shape = pillShape,
                 backgroundColor = pillBackground,
                 borderColor = pillBorder,
             )
+            .clip(pillShape)
             .padding(start = 14.dp, end = if (showSortDirection) 4.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -98,7 +110,7 @@ fun YumaSortPill(
                     pressedScale = 0.975f,
                     onClick = onSortTypeClick,
                 )
-                .clip(CircleShape)
+                .clip(pillShape)
                 .padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -125,10 +137,10 @@ fun YumaSortPill(
                 modifier = Modifier
                     .size(32.dp)
                     .yumaClickable(onClick = onSortDescendingToggle)
-                    .clip(CircleShape)
+                    .clip(directionShape)
                     .background(
                         color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
-                        shape = CircleShape,
+                        shape = directionShape,
                     ),
                 contentAlignment = Alignment.Center,
             ) {

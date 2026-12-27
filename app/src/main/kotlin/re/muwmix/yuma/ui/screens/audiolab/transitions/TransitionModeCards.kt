@@ -46,8 +46,10 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.TransitionMode
 import re.muwmix.yuma.ui.component.MarqueeText
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import kotlin.math.roundToInt
 
 private val GridModes = listOf(
@@ -125,6 +127,8 @@ internal fun TransitionModeCard(
     picture: @Composable () -> Unit,
     options: @Composable ColumnScope.() -> Unit,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val selectedLabel = stringResource(R.string.transition_selected).uppercase()
     val stageBg = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.32f)
 
@@ -157,7 +161,14 @@ internal fun TransitionModeCard(
                 this.selected = selected
                 this.role = Role.RadioButton
             }
+            .padding(end = shadowPad, bottom = shadowPad)
             .yumaClickable(enabled = !selected, onClick = onSelect)
+            .yumaHardShadow(
+                shape = CardShape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
             .yumaGlassCard(shape = CardShape)
             .clip(CardShape),
     ) { (header, stage, extras), constraints ->

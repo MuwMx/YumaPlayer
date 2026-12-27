@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -197,6 +198,7 @@ internal fun ProgressiveBlurBands(
     val currentOffscreen by rememberUpdatedState(offscreen)
     val currentObscured by rememberUpdatedState(obscured)
     val currentDraw by rememberUpdatedState(draw)
+    val pixelMode = LocalYumaDesignTokens.current.pixelCornersEnabled
     val low = LocalGlassConfig.current.quality == GlassBlurQuality.LOW
     val layer0 = rememberGraphicsLayer()
     val layers = if (low) arrayOf(layer0) else arrayOf(layer0, rememberGraphicsLayer(), rememberGraphicsLayer())
@@ -209,7 +211,7 @@ internal fun ProgressiveBlurBands(
             Modifier
                 .fillMaxSize()
                 .drawBehind {
-                    if (currentObscured?.invoke() == true) return@drawBehind
+                    if (pixelMode || currentObscured?.invoke() == true) return@drawBehind
                     val full = size
                     val length = if (across) full.width else full.height
                     if (length <= 0f || full.minDimension <= 0f) return@drawBehind

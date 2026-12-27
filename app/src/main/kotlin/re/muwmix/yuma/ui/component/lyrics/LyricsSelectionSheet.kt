@@ -196,7 +196,7 @@ internal fun LyricsSelectionLineItem(
     onClick: () -> Unit,
 ) {
     val colors = LocalYumaColors.current
-    val shape = remember(index, count) { segmentedSettingsItemShape(index, count) }
+    val shape = segmentedSettingsItemShape(index, count)
     val position = remember(index, count) { yumaSegmentPosition(index, count) }
 
     val backgroundColor =

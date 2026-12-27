@@ -31,8 +31,10 @@ import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 internal fun HistoryStateCard(
@@ -43,11 +45,20 @@ internal fun HistoryStateCard(
     onActionClick: (() -> Unit)? = null,
     loading: Boolean = false,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val cardShape = remember { RoundedCornerShape(SettingsDimensions.LibraryCardRadius) }
     Box(
         modifier =
             modifier
                 .fillMaxWidth()
+                .padding(end = shadowPad, bottom = shadowPad)
+                .yumaHardShadow(
+                    shape = cardShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                )
                 .yumaGlassCard(
                     shape = cardShape,
                     backgroundColor = LocalYumaColors.current.glassBackground,

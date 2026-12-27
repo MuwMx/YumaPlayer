@@ -9,7 +9,6 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -29,6 +28,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import re.muwmix.yuma.utils.ImageBlurUtils
 
 @Composable
@@ -40,6 +42,9 @@ internal fun ProfileHeroAvatar(
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+    val tokens = LocalYumaDesignTokens.current
+    val avatarShape = rememberYumaArtistShape(tokens)
+    val borderAlpha = (0.18f * (tokens.surfaceBorderAlpha / 0.22f)).coerceIn(0f, 1f)
     val imageRequest =
         remember(avatarUrl, context) {
             ImageRequest.Builder(context)
@@ -85,12 +90,31 @@ internal fun ProfileHeroAvatar(
         },
         modifier = modifier
             .size(88.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .border(
-                width = 1.dp,
-                color = Color.White.copy(alpha = 0.18f),
-                shape = CircleShape
+            .then(
+                if (tokens.pixelCornersEnabled) {
+                    Modifier
+                        .yumaPixelClippedCover(
+                            cornerRadiusDp = tokens.artistCornerRadiusDp,
+                            borderWidth = tokens.borderWidthDp.dp,
+                            tokens = tokens,
+                        )
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                } else {
+                    Modifier
+                        .clip(avatarShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .then(
+                            if (tokens.borderWidthDp > 0f && borderAlpha > 0f) {
+                                Modifier.border(
+                                    width = tokens.borderWidthDp.dp,
+                                    color = Color.White.copy(alpha = borderAlpha),
+                                    shape = avatarShape,
+                                )
+                            } else {
+                                Modifier
+                            },
+                        )
+                },
             )
     )
 }

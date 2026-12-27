@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoritePainter
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.playback.queues.YouTubeQueue
@@ -165,7 +166,7 @@ fun SpotifyTrackMenu(
                                     },
                                 ) {
                                     Icon(
-                                        painter = painterResource(if (isLiked) R.drawable.favorite else R.drawable.favorite_border),
+                                        painter = yumaFavoritePainter(isLiked = isLiked),
                                         tint = if (isLiked) MaterialTheme.colorScheme.error else LocalContentColor.current,
                                         contentDescription = null,
                                     )

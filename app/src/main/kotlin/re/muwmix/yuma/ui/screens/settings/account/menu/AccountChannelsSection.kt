@@ -34,8 +34,10 @@ import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 @Composable
@@ -111,13 +113,23 @@ internal fun AccountChannelsSection(
                         } else {
                             Color.White
                         }
+                        val tokens = LocalYumaDesignTokens.current
+                        val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .padding(end = shadowPad, bottom = shadowPad)
                                 .yumaClickable(pressedScale = SettingsAnimations.PressScale) {
                                     onDismissRequest()
                                     onSwitchAccountChannel(channel)
                                 }
+                                .yumaHardShadow(
+                                    shape = shape,
+                                    enabled = tokens.hardShadowEnabled,
+                                    offsetX = 2.dp,
+                                    offsetY = 2.dp,
+                                    segmentPosition = position,
+                                )
                                 .yumaGlassCard(
                                     shape = shape,
                                     position = position,

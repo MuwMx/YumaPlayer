@@ -28,12 +28,12 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.WindowInsets
 import re.muwmix.yuma.ui.component.YumaGooSwitch
+import re.muwmix.yuma.ui.component.YumaIconButton
 import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -465,7 +465,12 @@ private fun IpRotationPreference(
                     if (isBusy) {
                         CircularWavyProgressIndicator(modifier = Modifier.size(24.dp))
                     } else {
-                        FilledTonalIconButton(onClick = onRefresh) {
+                        YumaIconButton(
+                            onClick = onRefresh,
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            size = 40.dp,
+                        ) {
                             Icon(
                                 painterResource(R.drawable.sync),
                                 contentDescription = stringResource(R.string.ip_rotation_refresh),

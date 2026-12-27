@@ -96,7 +96,9 @@ import re.muwmix.yuma.appicon.IconScreenUiModel
 import re.muwmix.yuma.appicon.IconViewModel
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 fun IconScreen(
@@ -320,13 +322,24 @@ private fun CurrentIconCard(
 ) {
     val name = appIconName(icon)
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val cardShape = MaterialTheme.shapes.extraLarge
 
     Box(
-        modifier = modifier.yumaGlassCard(
-            shape = MaterialTheme.shapes.extraLarge,
-            backgroundColor = colors.glassBackground,
-            borderColor = colors.glassBorder,
-        ),
+        modifier = modifier
+            .padding(end = shadowPad, bottom = shadowPad)
+            .yumaHardShadow(
+                shape = cardShape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
+            .yumaGlassCard(
+                shape = cardShape,
+                backgroundColor = colors.glassBackground,
+                borderColor = colors.glassBorder,
+            ),
     ) {
         Row(
             modifier =

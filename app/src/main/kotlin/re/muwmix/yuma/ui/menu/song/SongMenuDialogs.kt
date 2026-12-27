@@ -13,7 +13,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +37,10 @@ import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.ui.component.ListDialog
 import re.muwmix.yuma.ui.component.YumaTrackRow
 import re.muwmix.yuma.ui.menu.AddToPlaylistDialog
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import re.muwmix.yuma.ui.utils.resize
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
@@ -144,6 +147,8 @@ internal fun SongMenuSelectArtistDialog(
             items = splitArtists.distinctBy { it.name },
             key = { it.name },
         ) { splitArtist ->
+            val tokens = LocalYumaDesignTokens.current
+            val artistShape = rememberYumaArtistShape(tokens)
             ListItem(
                 headlineContent = {
                     Text(
@@ -160,7 +165,18 @@ internal fun SongMenuSelectArtistDialog(
                         modifier =
                             Modifier
                                 .size(40.dp)
-                                .clip(CircleShape),
+                                .then(
+                                    if (tokens.pixelCornersEnabled) {
+                                        Modifier.yumaPixelClippedCover(
+                                            cornerRadiusDp = tokens.artistCornerRadiusDp,
+                                            tokens = tokens,
+                                        )
+                                    } else {
+                                        Modifier
+                                            .clip(artistShape)
+                                            .yumaCoverBorder(shape = artistShape, tokens = tokens)
+                                    },
+                                ),
                     )
                 },
                 modifier =

@@ -52,6 +52,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import java.util.Locale
 import kotlin.math.ceil
 
@@ -78,6 +79,7 @@ data class GlassConfig(
     val blurStrengthPx: Float = 25f,
     val enableProgressiveBlur: Boolean = true,
     val quality: GlassBlurQuality = DefaultGlassBlurQuality,
+    val allowBlurInPixelMode: Boolean = false,
 )
 
 val LocalGlassConfig = staticCompositionLocalOf { GlassConfig() }
@@ -187,7 +189,11 @@ fun Modifier.damageBoundary(): Modifier =
             .graphicsLayer()
     }
 
-fun Modifier.glassRoot(state: GlassState, isActive: () -> Boolean = { true }): Modifier = this
+fun Modifier.glassRoot(
+    state: GlassState,
+    isActive: () -> Boolean = { true },
+    drawOnScreen: () -> Boolean = { true },
+): Modifier = this
     .onGloballyPositioned { state.rootPosition = it.positionOnScreen() }
     .drawWithCache {
         val width = size.width.toInt()
@@ -222,12 +228,14 @@ fun Modifier.glassRoot(state: GlassState, isActive: () -> Boolean = { true }): M
                     state.hasContent = true
                 }
 
-                if (glassNodeHasContent(node)) {
+                if (drawOnScreen() && glassNodeHasContent(node)) {
                     drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
                 }
             } else {
                 state.hasContent = hasDisplayList
-                drawContent()
+                if (drawOnScreen()) {
+                    drawContent()
+                }
             }
         }
     }
@@ -301,16 +309,20 @@ fun DownscaledBlur(
     obscured: (() -> Boolean)? = null,
     draw: DrawScope.(fullSize: Size) -> Unit,
 ) {
-    if (growDown != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+    val config = LocalGlassConfig.current
+    val pixelMode = LocalYumaDesignTokens.current.pixelCornersEnabled && !config.allowBlurInPixelMode
+    if (!pixelMode && growDown != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         ProgressiveBlurBands(radius, mask, modifier, offscreen, growDown, growAcross, growRamp, obscured, draw)
         return
     }
-    val config = LocalGlassConfig.current
+    val blurDisabled = config.disableBlur || pixelMode
     val currentRadius by rememberUpdatedState(radius)
     val currentOffscreen by rememberUpdatedState(offscreen)
     val currentObscured by rememberUpdatedState(obscured)
     val low = config.quality == GlassBlurQuality.LOW
-    val downscale by remember(low) { derivedStateOf { glassDownscale(currentRadius(), low) } }
+    val downscale by remember(low, pixelMode) {
+        derivedStateOf { if (pixelMode) 1 else glassDownscale(currentRadius(), low) }
+    }
     val maskCache = remember { MaskedEffectCache() }
     val full = remember { FullSize() }
 
@@ -342,14 +354,14 @@ fun DownscaledBlur(
                     scaleX = k
                     scaleY = k
                     transformOrigin = TransformOrigin(0f, 0f)
-                    val r = currentRadius() / k
-                    renderEffect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val r = if (pixelMode) 0f else currentRadius() / k
+                    renderEffect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && r > 0.5f) {
                         val mode = tileMode ?: Shader.TileMode.DECAL
                         if (mask is ShaderBrush) {
                             if (size.minDimension <= 0f) {
                                 null
                             } else {
-                                val quantized = if (r > 0.5f) BlurEffectCache.quantize(r) else 0f
+                                val quantized = BlurEffectCache.quantize(r)
                                 val cache = maskCache
                                 if (cache.effect == null || cache.radius != quantized || cache.width != size.width ||
                                     cache.height != size.height || cache.tileOrdinal != mode.ordinal || cache.mask != mask
@@ -364,7 +376,7 @@ fun DownscaledBlur(
                                 cache.effect
                             }
                         } else {
-                            BlurEffectCache.get(r, mode, disableBlur = config.disableBlur)
+                            BlurEffectCache.get(r, mode, disableBlur = blurDisabled)
                         }
                     } else {
                         null
@@ -403,11 +415,13 @@ fun GlassPillBackground(
     modifier: Modifier = Modifier,
 ) {
     val config = LocalGlassConfig.current
+    val pixelMode = LocalYumaDesignTokens.current.pixelCornersEnabled && !config.allowBlurInPixelMode
+    val blurDisabled = config.disableBlur || pixelMode
     var position by remember { mutableStateOf(Offset.Zero) }
     val currentBlurRadius by rememberUpdatedState(blurRadius)
 
     val radius = {
-        if (config.disableBlur) {
+        if (blurDisabled) {
             0f
         } else {
             BlurEffectCache.effectiveRadius(
@@ -427,7 +441,7 @@ fun GlassPillBackground(
         modifier = modifier
             .then(if (shape != null) Modifier.clip(shape) else Modifier)
             .then(
-                if (!config.disableBlur && bleed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                if (!blurDisabled && bleed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                     config.quality == GlassBlurQuality.HIGH
                 ) {
                     Modifier.bleed {
@@ -445,7 +459,7 @@ fun GlassPillBackground(
         if (foundationColor != null) {
             drawRect(color = foundationColor, size = fullSize)
         }
-        if (!config.disableBlur && state != null) {
+        if (!blurDisabled && state != null) {
             val node = state.renderNode
             if (node != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && glassNodeHasContent(node)) {
                 val relX = position.x - state.rootPosition.x
@@ -487,8 +501,10 @@ fun ProgressiveGlassBackground(
     obscured: (() -> Boolean)? = null,
 ) {
     val config = LocalGlassConfig.current
+    val pixelMode = LocalYumaDesignTokens.current.pixelCornersEnabled && !config.allowBlurInPixelMode
+    val blurDisabled = config.disableBlur || pixelMode
 
-    if (!config.enableProgressiveBlur || config.disableBlur) {
+    if (!config.enableProgressiveBlur || blurDisabled) {
         Box(
             modifier = modifier
                 .clipToBounds()
@@ -505,7 +521,7 @@ fun ProgressiveGlassBackground(
                 tint = tint,
                 foundationColor = foundationColor,
                 tileMode = Shader.TileMode.CLAMP,
-                bleed = !config.disableBlur,
+                bleed = !blurDisabled,
                 obscured = obscured,
                 modifier = Modifier.fillMaxSize(),
             )

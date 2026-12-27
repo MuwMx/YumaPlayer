@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.db.entities.Album
 import re.muwmix.yuma.db.entities.Song
@@ -25,6 +26,7 @@ import re.muwmix.yuma.ui.component.MenuSurfaceSection
 import re.muwmix.yuma.ui.component.NewMenuItem
 import re.muwmix.yuma.ui.menu.MenuSegmentedGlassRow
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 
 @Composable
 internal fun AlbumMenuSecondaryNavigationSection(
@@ -34,9 +36,10 @@ internal fun AlbumMenuSecondaryNavigationSection(
     onRefetch: () -> Unit,
 ) {
     val itemCount = if (!isLocalAlbum) 2 else 1
+    val tokens = LocalYumaDesignTokens.current
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
+        verticalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 3.dp else SettingsDimensions.SegmentedItemGap),
     ) {
         MenuSegmentedGlassRow(
             title = stringResource(R.string.view_artist),

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -44,6 +43,8 @@ import re.muwmix.yuma.ui.component.YumaTrackRow
 import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.haptics.YumaHaptics
 import re.muwmix.yuma.ui.menu.SongMenu
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 
 @OptIn(ExperimentalFoundationApi::class)
 fun LazyListScope.artistLibrarySections(
@@ -131,11 +132,13 @@ fun LazyListScope.artistLibrarySections(
         // Show "View All" if more songs available
         if (filteredLibrarySongs.size > 5) {
             item {
+                val tokens = LocalYumaDesignTokens.current
+                val viewAllShape = rememberYumaCardShape(tokens, radiusOverrideDp = 12f)
                 Surface(
                     onClick = {
                         navController.navigate("artist/$artistId/songs")
                     },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = viewAllShape,
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                     modifier =
                         Modifier

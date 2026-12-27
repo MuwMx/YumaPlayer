@@ -14,7 +14,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -47,7 +47,11 @@ import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.ListThumbnailSize
+import re.muwmix.yuma.constants.YumaThumbnailCornerRadius
 import re.muwmix.yuma.ui.main.LocalCropThumbnailToSquare
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.PixelCornerShape
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.utils.resize
 
 @Composable
@@ -64,6 +68,7 @@ fun ItemThumbnail(
     thumbnailRatio: Float = 1f,
     cropToSquare: Boolean? = null,
     thumbnailSize: Dp? = null,
+    useTrueClip: Boolean = false,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -84,6 +89,12 @@ fun ItemThumbnail(
     }
     val isYouTubeThumb = thumbnailUrl?.contains("ytimg.com", ignoreCase = true) == true
     val shouldApplySquareCrop = cropThumbnailToSquare && isYouTubeThumb && kotlin.math.abs(thumbnailRatio - 1f) < 0.001f
+    val tokens = LocalYumaDesignTokens.current
+    val coverBorderModifier = if (albumIndex == null) {
+        Modifier.yumaCoverBorder(shape = shape, tokens = tokens, useTrueClip = useTrueClip)
+    } else {
+        Modifier
+    }
 
     Box(
         contentAlignment = Alignment.Center,
@@ -91,7 +102,8 @@ fun ItemThumbnail(
             modifier
                 .fillMaxSize()
                 .aspectRatio(thumbnailRatio)
-                .clip(shape),
+                .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(shape))
+                .then(coverBorderModifier),
     ) {
         if (albumIndex == null) {
             if (placeholderIconRes != null) {
@@ -170,6 +182,20 @@ fun ItemThumbnail(
             }
         }
 
+        val activeOverlayShape = if (tokens.pixelCornersEnabled && albumIndex == null) {
+            val cornerRadiusDp = (YumaThumbnailCornerRadius.value * (tokens.cornerRadiusDp / 16f)).coerceAtMost(YumaThumbnailCornerRadius.value)
+            val stepDp = tokens.pixelStepDp
+            remember(cornerRadiusDp, stepDp, density) {
+                PixelCornerShape(
+                    corner = cornerRadiusDp.dp,
+                    step = stepDp.dp,
+                    density = density,
+                )
+            }
+        } else {
+            null
+        }
+
         PlayingIndicatorBox(
             isActive = isActive,
             playWhenReady = isPlaying,
@@ -186,6 +212,7 @@ fun ItemThumbnail(
             modifier =
                 Modifier
                     .fillMaxSize()
+                    .then(if (activeOverlayShape != null) Modifier.clip(activeOverlayShape) else Modifier)
                     .background(
                         color =
                             if (albumIndex != null) {
@@ -193,7 +220,7 @@ fun ItemThumbnail(
                             } else {
                                 Color.Black.copy(alpha = ActiveBoxAlpha)
                             },
-                        shape = shape,
+                        shape = if (activeOverlayShape != null) RectangleShape else shape,
                     ),
         )
     }
@@ -212,13 +239,15 @@ fun LocalThumbnail(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
+    val tokens = LocalYumaDesignTokens.current
 
     BoxWithConstraints(
         contentAlignment = Alignment.Center,
         modifier =
             modifier
                 .aspectRatio(thumbnailRatio)
-                .clip(shape),
+                .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(shape))
+                .yumaCoverBorder(shape = shape, tokens = tokens),
     ) {
         val cropThumbnailToSquare = LocalCropThumbnailToSquare.current
         val isYouTubeThumb = thumbnailUrl?.contains("ytimg.com", ignoreCase = true) == true
@@ -249,12 +278,29 @@ fun LocalThumbnail(
             enter = fadeIn(tween(500)),
             exit = fadeOut(tween(500)),
         ) {
+            val activeOverlayShape = if (tokens.pixelCornersEnabled) {
+                val cornerRadiusDp = (YumaThumbnailCornerRadius.value * (tokens.cornerRadiusDp / 16f)).coerceAtMost(YumaThumbnailCornerRadius.value)
+                val stepDp = tokens.pixelStepDp
+                remember(cornerRadiusDp, stepDp, density) {
+                    PixelCornerShape(
+                        corner = cornerRadiusDp.dp,
+                        step = stepDp.dp,
+                        density = density,
+                    )
+                }
+            } else {
+                null
+            }
             Box(
                 contentAlignment = Alignment.Center,
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.4f), shape),
+                        .then(if (activeOverlayShape != null) Modifier.clip(activeOverlayShape) else Modifier)
+                        .background(
+                            color = Color.Black.copy(alpha = 0.4f),
+                            shape = if (activeOverlayShape != null) RectangleShape else shape,
+                        ),
             ) {
                 if (isPlaying) {
                     PlayingIndicator(
@@ -333,9 +379,11 @@ fun PlaylistThumbnail(
     size: Dp,
     placeHolder: @Composable () -> Unit,
     shape: Shape,
+    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
+    val tokens = LocalYumaDesignTokens.current
     val sizePx = with(density) { size.roundToPx().coerceAtLeast(1) }
 
     when (thumbnails.size) {
@@ -343,10 +391,11 @@ fun PlaylistThumbnail(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier =
-                    Modifier
+                    modifier
                         .size(size)
-                        .clip(shape)
-                        .background(MaterialTheme.colorScheme.surfaceContainer),
+                        .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(shape))
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .yumaCoverBorder(shape = shape, tokens = tokens),
             ) {
                 placeHolder()
             }
@@ -367,18 +416,20 @@ fun PlaylistThumbnail(
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier =
-                    Modifier
+                    modifier
                         .size(size)
-                        .clip(shape),
+                        .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(shape))
+                        .yumaCoverBorder(shape = shape, tokens = tokens),
             )
         }
 
         else -> {
             Box(
                 modifier =
-                    Modifier
+                    modifier
                         .size(size)
-                        .clip(shape),
+                        .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(shape))
+                        .yumaCoverBorder(shape = shape, tokens = tokens),
             ) {
                 listOf(
                     Alignment.TopStart,
@@ -422,21 +473,16 @@ fun BoxScope.OverlayPlayButton(visible: Boolean) {
             Modifier
                 .align(Alignment.Center),
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier =
-                Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = ActiveBoxAlpha)),
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.play),
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(20.dp),
-            )
-        }
+        YumaPixelPlayButton(
+            iconPainter = painterResource(R.drawable.play),
+            contentDescription = null,
+            size = 36.dp,
+            iconSize = 20.dp,
+            containerColor = MaterialTheme.colorScheme.primary,
+            standardContainerColor = Color.Black.copy(alpha = ActiveBoxAlpha),
+            standardContentColor = Color.White,
+            standardShape = CircleShape,
+        )
     }
 }
 
@@ -454,20 +500,16 @@ fun BoxScope.AlbumPlayButton(
                 .align(Alignment.BottomEnd)
                 .padding(8.dp),
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier =
-                Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = ActiveBoxAlpha))
-                    .clickable(onClick = onClick),
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.play),
-                contentDescription = null,
-                tint = Color.White,
-            )
-        }
+        YumaPixelPlayButton(
+            iconPainter = painterResource(R.drawable.play),
+            contentDescription = null,
+            size = 36.dp,
+            iconSize = 20.dp,
+            containerColor = MaterialTheme.colorScheme.primary,
+            standardContainerColor = Color.Black.copy(alpha = ActiveBoxAlpha),
+            standardContentColor = Color.White,
+            standardShape = CircleShape,
+            onClick = onClick,
+        )
     }
 }

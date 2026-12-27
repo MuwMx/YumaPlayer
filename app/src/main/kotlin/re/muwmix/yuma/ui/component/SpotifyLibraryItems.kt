@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -45,8 +44,11 @@ import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 @Composable
@@ -61,6 +63,9 @@ fun SpotifyLibraryPlaylistListItem(
 ) {
     val thumbnailUrl = remember(playlist) { SpotifyMapper.getPlaylistThumbnail(playlist) }
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = SettingsDimensions.LibrarySheetRadius.value)
+    val coverShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = SettingsDimensions.LibrarySmallRadius.value)
 
     Row(
         modifier =
@@ -77,12 +82,12 @@ fun SpotifyLibraryPlaylistListItem(
                     onClick = { navController.navigate("spotify_playlist/${playlist.id}") },
                 )
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.LibrarySheetRadius),
+                    shape = cardShape,
                     backgroundColor = yumaColors.glassBackground,
                     borderColor = yumaColors.glassBorder,
                     position = position,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.LibrarySheetRadius))
+                .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(cardShape))
                 .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -93,8 +98,13 @@ fun SpotifyLibraryPlaylistListItem(
             modifier =
                 Modifier
                     .size(56.dp)
-                    .clip(RoundedCornerShape(SettingsDimensions.LibrarySmallRadius))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                    .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(coverShape))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .yumaCoverBorder(
+                        shape = coverShape,
+                        tokens = tokens,
+                        cornerRadiusDp = SettingsDimensions.LibrarySmallRadius.value,
+                    ),
         )
 
         Spacer(modifier = Modifier.width(16.dp))
@@ -137,20 +147,33 @@ fun SpotifyLibraryPlaylistListItem(
             }
         }
 
-        IconButton(
-            onClick = onPlay,
-            colors =
-                IconButtonDefaults.iconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                    contentColor = MaterialTheme.colorScheme.primary,
-                ),
-            modifier = Modifier.size(36.dp),
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.play),
+        if (tokens.pixelCornersEnabled) {
+            YumaPixelPlayButton(
+                iconPainter = painterResource(id = R.drawable.play),
                 contentDescription = stringResource(R.string.play),
-                modifier = Modifier.size(16.dp),
+                size = 36.dp,
+                iconSize = 18.dp,
+                containerColor = MaterialTheme.colorScheme.primary,
+                cornerRadiusFactor = 0.7f,
+                maxCornerRadiusDp = 10f,
+                onClick = onPlay,
             )
+        } else {
+            IconButton(
+                onClick = onPlay,
+                colors =
+                    IconButtonDefaults.iconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                        contentColor = MaterialTheme.colorScheme.primary,
+                    ),
+                modifier = Modifier.size(36.dp),
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.play),
+                    contentDescription = stringResource(R.string.play),
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
 
         Spacer(modifier = Modifier.width(4.dp))
@@ -180,6 +203,9 @@ fun SpotifyLikedSongsListCard(
     position: YumaSegmentPosition = YumaSegmentPosition.Single,
 ) {
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = SettingsDimensions.LibrarySheetRadius.value)
+    val coverShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = SettingsDimensions.LibrarySmallRadius.value)
 
     Row(
         modifier =
@@ -190,12 +216,12 @@ fun SpotifyLikedSongsListCard(
                     onClick = onClick,
                 )
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.LibrarySheetRadius),
+                    shape = cardShape,
                     backgroundColor = yumaColors.glassBackground,
                     borderColor = yumaColors.glassBorder,
                     position = position,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.LibrarySheetRadius))
+                .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(cardShape))
                 .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -203,12 +229,17 @@ fun SpotifyLikedSongsListCard(
             modifier =
                 Modifier
                     .size(56.dp)
-                    .clip(RoundedCornerShape(SettingsDimensions.LibrarySmallRadius))
-                    .background(MaterialTheme.colorScheme.errorContainer),
+                    .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(coverShape))
+                    .background(MaterialTheme.colorScheme.errorContainer)
+                    .yumaCoverBorder(
+                        shape = coverShape,
+                        tokens = tokens,
+                        cornerRadiusDp = SettingsDimensions.LibrarySmallRadius.value,
+                    ),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                painter = painterResource(R.drawable.favorite),
+                painter = yumaFavoritePainter(isLiked = true),
                 contentDescription = null,
                 modifier = Modifier.size(28.dp),
                 tint = MaterialTheme.colorScheme.error,
@@ -254,20 +285,33 @@ fun SpotifyLikedSongsListCard(
             }
         }
 
-        IconButton(
-            onClick = onPlay,
-            colors =
-                IconButtonDefaults.iconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                    contentColor = MaterialTheme.colorScheme.primary,
-                ),
-            modifier = Modifier.size(36.dp),
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.play),
+        if (tokens.pixelCornersEnabled) {
+            YumaPixelPlayButton(
+                iconPainter = painterResource(id = R.drawable.play),
                 contentDescription = stringResource(R.string.play),
-                modifier = Modifier.size(16.dp),
+                size = 36.dp,
+                iconSize = 18.dp,
+                containerColor = MaterialTheme.colorScheme.primary,
+                cornerRadiusFactor = 0.7f,
+                maxCornerRadiusDp = 10f,
+                onClick = onPlay,
             )
+        } else {
+            IconButton(
+                onClick = onPlay,
+                colors =
+                    IconButtonDefaults.iconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                        contentColor = MaterialTheme.colorScheme.primary,
+                    ),
+                modifier = Modifier.size(36.dp),
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.play),
+                    contentDescription = stringResource(R.string.play),
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
     }
 }

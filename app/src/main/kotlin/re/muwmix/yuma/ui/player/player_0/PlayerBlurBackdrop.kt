@@ -93,13 +93,13 @@ internal fun PlayerBlurBackdrop(
 
         val currentConfig = LocalGlassConfig.current
         val fixedConfig = remember(currentConfig) {
-            currentConfig.copy(blurStrengthPx = 55f)
+            currentConfig.copy(blurStrengthPx = 55f, allowBlurInPixelMode = true)
         }
         CompositionLocalProvider(LocalGlassConfig provides fixedConfig) {
             GlassPillBackground(
                 state = playerGlassState,
                 blurRadius = { 54f },
-                tint = Color.Black.copy(alpha = 0.35f),
+                tint = Color.Transparent,
                 tileMode = Shader.TileMode.CLAMP,
                 bleed = true,
                 modifier = Modifier.fillMaxSize(),

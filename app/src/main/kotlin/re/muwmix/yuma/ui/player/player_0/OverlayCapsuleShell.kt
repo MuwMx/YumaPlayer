@@ -18,14 +18,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 internal object CapsuleDefaults {
     val Shape: Shape = RoundedCornerShape(24.dp)
@@ -54,10 +60,36 @@ internal fun OverlayCapsuleShell(
 ) {
     val capsuleColor = if (isBlurBackgroundEnabled) Color.Black else Color(darkMutedColor)
     val topPadding = CapsuleDefaults.topPadding()
+    val tokens = LocalYumaDesignTokens.current
+    val baseMuted = if (darkMutedColor != 0) Color(darkMutedColor).copy(alpha = 1f) else MaterialTheme.colorScheme.surfaceContainerHigh
+    val pixelCapsuleColor = if (isBlurBackgroundEnabled) {
+        lerp(MaterialTheme.colorScheme.surfaceContainerLowest, baseMuted, 0.72f).copy(alpha = 1f)
+    } else {
+        baseMuted
+    }
+    val pixelRadiusDp = tokens.cornerRadiusDp
+    val pixelShadowShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = pixelRadiusDp)
+    val shadowOffset = 2.dp
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) shadowOffset else 0.dp
+    val borderTint = if (pixelCapsuleColor.luminance() < 0.5f) {
+        lerp(MaterialTheme.colorScheme.outlineVariant, Color.White, 0.35f)
+    } else {
+        lerp(MaterialTheme.colorScheme.outlineVariant, Color.Black, 0.35f)
+    }
+    val pixelBorderColor = lerp(
+        pixelCapsuleColor,
+        borderTint,
+        tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+    ).copy(alpha = 1f)
 
     Box(
         modifier = modifier
-            .padding(top = topPadding, start = CapsuleDefaults.HorizontalPadding, end = CapsuleDefaults.HorizontalPadding)
+            .padding(
+                top = topPadding,
+                start = CapsuleDefaults.HorizontalPadding,
+                end = CapsuleDefaults.HorizontalPadding + shadowPad,
+                bottom = shadowPad,
+            )
             .fillMaxWidth()
             .height(CapsuleDefaults.Height)
             .then(
@@ -72,11 +104,30 @@ internal fun OverlayCapsuleShell(
                     Modifier
                 }
             )
-            .background(capsuleColor, CapsuleDefaults.Shape)
+            .then(
+                if (tokens.pixelCornersEnabled) {
+                    Modifier
+                        .yumaHardShadow(
+                            shape = pixelShadowShape,
+                            enabled = tokens.hardShadowEnabled,
+                            offsetX = shadowOffset,
+                            offsetY = shadowOffset,
+                        )
+                        .yumaPixelSurface(
+                            backgroundColor = pixelCapsuleColor,
+                            borderColor = pixelBorderColor,
+                            borderWidth = tokens.borderWidthDp.dp,
+                            cornerRadiusDp = pixelRadiusDp,
+                            tokens = tokens,
+                        )
+                } else {
+                    Modifier.background(capsuleColor, CapsuleDefaults.Shape)
+                }
+            )
     ) {
         content()
 
-        if (isBlurBackgroundEnabled) {
+        if (isBlurBackgroundEnabled && !tokens.pixelCornersEnabled) {
             Box(
                 modifier = Modifier
                     .matchParentSize()

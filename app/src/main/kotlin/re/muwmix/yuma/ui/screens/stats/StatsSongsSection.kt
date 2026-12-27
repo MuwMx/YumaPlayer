@@ -52,8 +52,10 @@ import re.muwmix.yuma.ui.haptics.YumaHaptics
 import re.muwmix.yuma.ui.menu.SongMenu
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.makeTimeString
 
@@ -93,6 +95,8 @@ internal fun LazyListScope.statsSongsSection(
         val songEntity = mostPlayedSongs.firstOrNull { it.id == song.id }
         val context = LocalContext.current
         val isTopOne = index == 0
+        val tokens = LocalYumaDesignTokens.current
+        val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
         val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
 
         Box(
@@ -100,6 +104,7 @@ internal fun LazyListScope.statsSongsSection(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .padding(end = shadowPad, bottom = shadowPad)
                     .yumaClickable(
                         onClick = {
                             if (song.id == mediaMetadata?.id) {
@@ -124,6 +129,12 @@ internal fun LazyListScope.statsSongsSection(
                                 )
                             }
                         },
+                    )
+                    .yumaHardShadow(
+                        shape = cardShape,
+                        enabled = tokens.hardShadowEnabled,
+                        offsetX = 2.dp,
+                        offsetY = 2.dp,
                     )
                     .yumaGlassCard(shape = cardShape)
                     .clip(cardShape)

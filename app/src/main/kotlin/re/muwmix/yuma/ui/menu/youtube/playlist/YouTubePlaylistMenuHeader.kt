@@ -9,7 +9,6 @@ package re.muwmix.yuma.ui.menu.youtube.playlist
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoritePainter
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.db.entities.Playlist
 import re.muwmix.yuma.db.entities.PlaylistEntity
@@ -32,6 +32,8 @@ import re.muwmix.yuma.innertube.utils.completed
 import re.muwmix.yuma.models.toMediaMetadata
 import re.muwmix.yuma.ui.component.YouTubeListItem
 import re.muwmix.yuma.ui.component.YumaIconButton
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 @Composable
@@ -42,10 +44,15 @@ internal fun YouTubePlaylistMenuHeader(
     database: MusicDatabase,
     coroutineScope: CoroutineScope,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val headerShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (28f / 16f)).coerceAtMost(32f),
+    )
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .yumaGlassCard(shape = RoundedCornerShape(28.dp)),
+            .yumaGlassCard(shape = headerShape),
     ) {
         YouTubeListItem(
             item = playlist,
@@ -134,14 +141,7 @@ internal fun YouTubePlaylistMenuHeader(
                         },
                     ) {
                         Icon(
-                            painter =
-                                painterResource(
-                                    if (dbPlaylist?.playlist?.bookmarkedAt != null) {
-                                        R.drawable.favorite
-                                    } else {
-                                        R.drawable.favorite_border
-                                    },
-                                ),
+                            painter = yumaFavoritePainter(isLiked = dbPlaylist?.playlist?.bookmarkedAt != null),
                             tint =
                                 if (dbPlaylist?.playlist?.bookmarkedAt != null) {
                                     MaterialTheme.colorScheme.error

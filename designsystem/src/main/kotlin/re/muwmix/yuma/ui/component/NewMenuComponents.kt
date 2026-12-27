@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -41,8 +40,12 @@ import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.LocalMarqueeEnabled
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaGroupedShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 @Composable
@@ -77,7 +80,11 @@ fun NewActionButton(
     } else {
         baseContentColor.copy(alpha = baseContentColor.alpha * SettingsDimensions.AlphaDisabled)
     }
-    val buttonShape = RoundedCornerShape(SettingsDimensions.RadiusL)
+    val tokens = LocalYumaDesignTokens.current
+    val buttonShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.RadiusL.value / 16f)).coerceAtMost(32f),
+    )
 
     Box(
         modifier =
@@ -85,12 +92,13 @@ fun NewActionButton(
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = 46.dp)
                 .yumaClickable(enabled = enabled, pressedScale = 0.96f, onClick = onClick)
+                .yumaHardShadow(shape = buttonShape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
                     shape = buttonShape,
                     backgroundColor = containerColor,
                     borderColor = colors.glassBorder,
                 )
-                .clip(buttonShape)
+                .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(buttonShape))
                 .padding(horizontal = 8.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -134,31 +142,41 @@ fun NewMenuItem(
     count: Int = 1,
     modifier: Modifier = Modifier,
 ) {
-    val shape = remember(index, count) {
-        val large = SettingsDimensions.SegmentedCornerLarge
-        val small = SettingsDimensions.SegmentedCornerSmall
-        when {
-            count <= 1 -> RoundedCornerShape(large)
-            index == 0 -> RoundedCornerShape(topStart = large, topEnd = large, bottomEnd = small, bottomStart = small)
-            index == count - 1 -> RoundedCornerShape(topStart = small, topEnd = small, bottomEnd = large, bottomStart = large)
-            else -> RoundedCornerShape(small)
-        }
-    }
+    val tokens = LocalYumaDesignTokens.current
     val position = remember(index, count) { yumaSegmentPosition(index, count) }
+    val shape = rememberYumaGroupedShape(
+        position = position,
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f),
+        alwaysSegmented = true,
+    )
     val colors = LocalYumaColors.current
     val isLast = index == count - 1
     val itemBackgroundColor = colors.sheetSurfaceElevated
 
+    val itemGap = when {
+        isLast -> 0.dp
+        tokens.pixelCornersEnabled -> 3.dp
+        else -> SettingsDimensions.SegmentedItemGap
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = if (isLast) 0.dp else SettingsDimensions.SegmentedItemGap)
+            .padding(bottom = itemGap)
             .yumaClickable(enabled = enabled && onClick != null, pressedScale = 0.985f, onClick = onClick ?: {})
+            .yumaHardShadow(
+                shape = shape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+                segmentPosition = position,
+            )
             .yumaGlassCard(
                 shape = shape,
                 backgroundColor = itemBackgroundColor,
                 position = position,
             )
+            .clip(shape)
             .padding(horizontal = 18.dp, vertical = 14.dp)
     ) {
         Row(
@@ -226,17 +244,19 @@ fun NewActionGrid(
 ) {
     if (actions.isEmpty()) return
 
+    val tokens = LocalYumaDesignTokens.current
+    val gridSpacing = if (tokens.pixelCornersEnabled) 10.dp else 8.dp
     val columnCount = columns.coerceAtLeast(1)
     val rows = actions.chunked(columnCount)
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(gridSpacing),
     ) {
         rows.forEach { row ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(gridSpacing),
             ) {
                 row.forEach { action ->
                     NewActionButton(
@@ -298,6 +318,11 @@ fun NewIconButton(
     contentColor: Color = Color.Unspecified,
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val iconShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (12f / 16f)).coerceAtMost(32f),
+    )
     val containerColor = if (backgroundColor.isSpecified) backgroundColor else colors.buttonSecondary
     val iconContentColor = if (contentColor.isSpecified) contentColor else colors.textPrimary
 
@@ -305,10 +330,12 @@ fun NewIconButton(
         modifier = modifier
             .size(40.dp)
             .yumaClickable(enabled = enabled, onClick = onClick)
+            .yumaHardShadow(shape = iconShape, enabled = tokens.hardShadowEnabled)
             .yumaGlassCard(
-                shape = RoundedCornerShape(12.dp),
+                shape = iconShape,
                 backgroundColor = containerColor,
-            ),
+            )
+            .clip(iconShape),
         contentAlignment = Alignment.Center
     ) {
         CompositionLocalProvider(LocalContentColor provides iconContentColor) {
@@ -338,8 +365,14 @@ fun MenuSurfaceSection(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val tokens = LocalYumaDesignTokens.current
     Column(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(
+                end = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp,
+                bottom = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp,
+            ),
         content = content,
     )
 }

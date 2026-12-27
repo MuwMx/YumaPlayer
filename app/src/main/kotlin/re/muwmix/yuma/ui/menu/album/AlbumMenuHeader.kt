@@ -10,7 +10,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +23,7 @@ import androidx.media3.exoplayer.offline.Download.STATE_COMPLETED
 import androidx.media3.exoplayer.offline.Download.STATE_DOWNLOADING
 import androidx.media3.exoplayer.offline.Download.STATE_QUEUED
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoritePainter
 import re.muwmix.yuma.db.entities.Album
 import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.extensions.toMediaItem
@@ -32,6 +32,8 @@ import re.muwmix.yuma.ui.component.AlbumListItem
 import re.muwmix.yuma.ui.component.YumaIconButton
 import re.muwmix.yuma.ui.menu.MenuSecondaryTileGrid
 import re.muwmix.yuma.ui.menu.MenuSecondaryTileItem
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 @Composable
@@ -39,10 +41,15 @@ internal fun AlbumMenuHeader(
     album: Album,
     onToggleBookmark: () -> Unit,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val headerShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (28f / 16f)).coerceAtMost(32f),
+    )
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .yumaGlassCard(shape = RoundedCornerShape(28.dp)),
+            .yumaGlassCard(shape = headerShape),
     ) {
         AlbumListItem(
             album = album,
@@ -51,7 +58,7 @@ internal fun AlbumMenuHeader(
             trailingContent = {
                 YumaIconButton(onClick = onToggleBookmark) {
                     Icon(
-                        painter = painterResource(if (album.album.bookmarkedAt != null) R.drawable.favorite else R.drawable.favorite_border),
+                        painter = yumaFavoritePainter(isLiked = album.album.bookmarkedAt != null),
                         tint = if (album.album.bookmarkedAt != null) MaterialTheme.colorScheme.error else LocalContentColor.current,
                         contentDescription = null,
                     )

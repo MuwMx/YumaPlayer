@@ -6,22 +6,14 @@
 
 package re.muwmix.yuma.ui.menu.player
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,13 +25,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.YumaElasticSlider
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import kotlin.math.roundToInt
 
 @Composable
@@ -49,11 +44,23 @@ internal fun PlayerVolumeCard(
     modifier: Modifier = Modifier,
 ) {
     val safeVolume = volume.coerceIn(0f, 1f)
+    val tokens = LocalYumaDesignTokens.current
+    val cardShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.BottomSheetCornerRadius.value / 16f)).coerceAtMost(32f),
+    )
+    val innerShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.GroupCardCornerRadius.value / 16f)).coerceAtMost(32f),
+    )
 
     Surface(
-        shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius),
+        shape = cardShape,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
+            .yumaCoverBorder(shape = cardShape, tokens = tokens),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
@@ -77,7 +84,7 @@ internal fun PlayerVolumeCard(
             }
 
             Surface(
-                shape = RoundedCornerShape(SettingsDimensions.GroupCardCornerRadius),
+                shape = innerShape,
                 color = MaterialTheme.colorScheme.surfaceContainerHighest,
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -115,7 +122,6 @@ internal fun PlayerVolumeCard(
 }
 
 @Composable
-@OptIn(ExperimentalMaterial3Api::class)
 private fun VolumeSliderL(
     value: Float,
     onValueChange: (Float) -> Unit,
@@ -129,7 +135,7 @@ private fun VolumeSliderL(
         if (!isDragging) sliderValue = safeValue
     }
 
-    Slider(
+    YumaElasticSlider(
         value = sliderValue,
         onValueChange = { updated ->
             isDragging = true
@@ -139,23 +145,8 @@ private fun VolumeSliderL(
         },
         onValueChangeFinished = { isDragging = false },
         valueRange = 0f..1f,
-        modifier = modifier.height(36.dp),
-        thumb = {
-            Box(
-                modifier =
-                    Modifier
-                        .size(14.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary),
-            )
-        },
-        colors =
-            SliderDefaults.colors(
-                thumbColor = MaterialTheme.colorScheme.primary,
-                activeTrackColor = MaterialTheme.colorScheme.primary,
-                inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-                activeTickColor = Color.Transparent,
-                inactiveTickColor = Color.Transparent,
-            ),
+        activeTrackColor = MaterialTheme.colorScheme.primary,
+        inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = modifier,
     )
 }

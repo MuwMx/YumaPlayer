@@ -47,7 +47,6 @@ import re.muwmix.yuma.playback.video.analyzeVideoFrame
 import re.muwmix.yuma.playback.video.rememberYouTubeVideoSession
 import re.muwmix.yuma.playback.video.videoCropTransform
 import re.muwmix.yuma.ui.player.ambient.LocalAmbientColors
-import re.muwmix.yuma.ui.player.player_0.LocalCanvasGlassState
 import re.muwmix.yuma.ui.utils.LocalGlobalVisibility
 
 private const val SAMPLE_SIZE = 72
@@ -93,10 +92,6 @@ internal fun YouTubeVideoSurface(
     val stabilizerX = remember(videoId) { LetterboxStabilizer() }
     val stabilizerY = remember(videoId) { LetterboxStabilizer() }
     val ambientColors = LocalAmbientColors.current
-    val canvasGlassState = LocalCanvasGlassState.current
-    DisposableEffect(canvasGlassState) {
-        onDispose { canvasGlassState?.discard() }
-    }
     val lifecycleOwner = LocalLifecycleOwner.current
 
     val isGlobalVisibleState by rememberUpdatedState(LocalGlobalVisibility.current)
