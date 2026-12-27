@@ -169,8 +169,19 @@ internal fun PlayerImmersiveCoverCarousel(
                 val isCurrent = slot.step == carousel.step
                 val isVideoActive = isCurrent && isCurrentVideoActive
                 val isVideoReady = isVideoActive && hasValidVideoFrame
+                val videoAlphaState = animateFloatAsState(
+                    targetValue = if (isVideoReady) 1f else 0f,
+                    animationSpec = tween(durationMillis = 350),
+                    label = "CarouselVideoFade",
+                )
+                val isVideoFullyVisible by remember(isVideoReady) {
+                    derivedStateOf { isVideoReady && videoAlphaState.value >= 0.999f }
+                }
+                val hideCoverBehindLiveMedia = isCurrent && (
+                    (isCanvasActive && isCanvasReady) || isVideoFullyVisible
+                )
 
-                if (!(isCurrent && ((isCanvasActive && isCanvasReady) || isVideoReady))) {
+                if (!hideCoverBehindLiveMedia) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -198,17 +209,12 @@ internal fun PlayerImmersiveCoverCarousel(
                     }
                 }
                 if (isVideoActive && omv != null && streams != null) {
-                    val videoAlpha by animateFloatAsState(
-                        targetValue = if (hasValidVideoFrame) 1f else 0f,
-                        animationSpec = tween(durationMillis = 350),
-                        label = "CarouselVideoFade",
-                    )
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .graphicsLayer {
                                 val o = carousel.offsetOf(slot)
-                                alpha = if (abs(o) >= 1f) 0f else videoAlpha * immersiveTransitionAlpha * queueArtworkFade
+                                alpha = if (abs(o) >= 1f) 0f else videoAlphaState.value * immersiveTransitionAlpha * queueArtworkFade
                                 translationX = o * size.width
                                 clip = true
                             }

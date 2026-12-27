@@ -43,6 +43,7 @@ internal fun buildCoverImageRequest(
     targetHeightPx: Int,
     holdOverUrl: String? = null,
     placeholderResId: Int? = null,
+    errorResId: Int? = placeholderResId,
 ): ImageRequest = ImageRequest.Builder(context)
     .data(url)
     .size(targetWidthPx, targetHeightPx)
@@ -51,7 +52,9 @@ internal fun buildCoverImageRequest(
     .apply {
         if (placeholderResId != null) {
             placeholder(placeholderResId)
-            error(placeholderResId)
+        }
+        if (errorResId != null) {
+            error(errorResId)
         }
         if (url != null) {
             memoryCacheKey(url)
