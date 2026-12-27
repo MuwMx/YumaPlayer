@@ -35,7 +35,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -55,9 +59,13 @@ import kotlinx.coroutines.isActive
 import re.muwmix.yuma.ui.haptics.LocalYumaHaptics
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalDisableAnimations
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
 import re.muwmix.yuma.ui.theme.YumaMotion
+import re.muwmix.yuma.ui.theme.drawYumaPixelDynamicBorder
+import re.muwmix.yuma.ui.theme.drawYumaPixelDynamicFill
 
 private const val StardustCount = 24
 
@@ -89,10 +97,18 @@ fun YumaElasticSlider(
 ) {
     val haptics = LocalYumaHaptics.current
     val disableAnimations = LocalDisableAnimations.current
+    val tokens = LocalYumaDesignTokens.current
+    val pixelCorners = tokens.pixelCornersEnabled
+    val hardShadowEnabled = tokens.hardShadowEnabled
+    val colorScheme = MaterialTheme.colorScheme
+    val surfaceColor = LocalYumaSurfaceColor.current
+        .takeOrElse { colorScheme.surface }
+        .copy(alpha = 1f)
+    val isDark = colorScheme.surface.luminance() < 0.5f
     val snappySpec = YumaMotion.snappySpec<Float>()
-    val thumbOuterColor = MaterialTheme.colorScheme.surfaceContainerLowest
-    val thumbShadowColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.25f)
-    val particleColor = MaterialTheme.colorScheme.onPrimary
+    val thumbOuterColor = colorScheme.surfaceContainerLowest
+    val thumbShadowColor = colorScheme.scrim.copy(alpha = 0.25f)
+    val particleColor = colorScheme.onPrimary
 
     val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(1e-6f)
     val targetFraction = ((value - valueRange.start) / span).coerceIn(0f, 1f)
@@ -228,58 +244,189 @@ fun YumaElasticSlider(
                 }
                 .drawWithCache {
                     val trackHeightPx = SettingsDimensions.SliderTrackHeight.toPx()
-                    val trackRadius = CornerRadius(trackHeightPx / 2f)
                     val thumbRadiusPx = SettingsDimensions.SliderThumbRadius.toPx()
-                    val thumbInnerPx = SettingsDimensions.SliderThumbInnerRadius.toPx()
-                    val dotBaseRadiusPx = 1.6.dp.toPx()
                     val usableWidth = (size.width - thumbRadiusPx * 2f).coerceAtLeast(1f)
                     val trackLeft = thumbRadiusPx
                     val trackTop = (size.height - trackHeightPx) / 2f
                     val centerY = size.height / 2f
-                    val activeBrush = Brush.horizontalGradient(
-                        colors = listOf(activeTrackColor.copy(alpha = 0.78f), activeTrackColor),
-                        startX = trackLeft,
-                        endX = trackLeft + usableWidth,
-                    )
-                    onDrawBehind {
-                        @Suppress("UNUSED_EXPRESSION")
-                        particleFrame
+
+                    if (pixelCorners) {
+                        val pixelStepDp = tokens.pixelStepDp
+                        val pixelBorderWidthDp = tokens.borderWidthDp.coerceAtLeast(1f)
+                        val pixelBorderPx = pixelBorderWidthDp.dp.toPx().roundToInt().coerceAtLeast(1).toFloat()
+                        val pixelThumbRadiusDp = (tokens.cornerRadiusDp * 0.35f).coerceIn(0f, 4f)
+                        val thumbSizePx = thumbRadiusPx * 2f
+                        val thumbSize = Size(thumbSizePx, thumbSizePx)
+                        val thumbTop = centerY - thumbRadiusPx
+                        val thumbInnerSizePx = SettingsDimensions.SliderThumbInnerRadius.toPx() * 2f
+                        val innerDotOffset = (thumbSizePx - thumbInnerSizePx) / 2f
+                        val innerDotTopLeft = Offset(innerDotOffset, innerDotOffset)
+                        val innerDotSize = Size(thumbInnerSizePx, thumbInnerSizePx)
+                        val dotBaseSizePx = 3.dp.toPx()
+                        val shadowOffsetPx = 2.dp.toPx()
+                        val trackSize = Size(usableWidth, trackHeightPx)
+                        val trackTopLeft = Offset(trackLeft, trackTop)
+                        val trackBorderBottomY = trackTop + trackHeightPx - pixelBorderPx
+                        val trackBorderRightX = trackLeft + usableWidth - pixelBorderPx
+                        val trackTopBorderSize = Size(usableWidth, pixelBorderPx)
+                        val trackSideBorderSize = Size(pixelBorderPx, trackHeightPx)
+
                         val alphaMul = if (enabled) 1f else SettingsDimensions.SliderDisabledAlpha
-                        val filledWidth = usableWidth * displayFraction.coerceIn(0f, 1f)
-                        val thumbX = trackLeft + filledWidth
-                        drawRoundRect(
-                            color = inactiveTrackColor.copy(alpha = inactiveTrackColor.alpha * alphaMul),
-                            topLeft = Offset(trackLeft, trackTop),
-                            size = Size(usableWidth, trackHeightPx),
-                            cornerRadius = trackRadius,
-                        )
-                        if (filledWidth > 0.5f) {
-                            drawRoundRect(activeBrush, Offset(trackLeft, trackTop), Size(filledWidth, trackHeightPx), trackRadius, alpha = alphaMul)
-                            if (stardust && isDragging) {
-                                val fadePx = trackHeightPx * 1.4f
-                                for (i in particles.indices) {
-                                    val p = particles[i]
-                                    val relX = p.normX * usableWidth
-                                    if (relX <= 0f || relX >= filledWidth) continue
-                                    val leftFade = (relX / fadePx).coerceIn(0f, 1f)
-                                    val rightFade = ((filledWidth - relX) / fadePx).coerceIn(0f, 1f)
-                                    val yFade = (p.normY / 0.2f).coerceIn(0f, 1f) * ((1f - p.normY) / 0.2f).coerceIn(0f, 1f)
-                                    val twinkle = 0.45f + 0.55f * (0.5f + 0.5f * sin(p.phase))
-                                    val a = p.alpha * alphaMul * leftFade * rightFade * yFade * twinkle
-                                    if (a > 0.01f) {
-                                        drawCircle(
-                                            particleColor,
-                                            dotBaseRadiusPx * p.radiusScale * (0.85f + 0.25f * twinkle),
-                                            Offset(trackLeft + relX, trackTop + p.normY * trackHeightPx),
-                                            a,
-                                        )
+                        val baseActive = activeTrackColor.copy(alpha = 1f)
+                        val baseInactive = if (inactiveTrackColor.alpha >= 1f) {
+                            inactiveTrackColor
+                        } else {
+                            lerp(surfaceColor, inactiveTrackColor.copy(alpha = 1f), inactiveTrackColor.alpha)
+                        }
+                        val baseTrackBorder = lerp(
+                            surfaceColor,
+                            colorScheme.outlineVariant.copy(alpha = 1f),
+                            tokens.surfaceBorderAlpha.coerceIn(0.45f, 1f),
+                        ).copy(alpha = 1f)
+                        val baseThumbFill = thumbOuterColor.copy(alpha = 1f)
+                        val baseThumbBorder = lerp(baseActive, Color.Black, 0.2f).copy(alpha = 1f)
+                        val hardShadowColor = if (isDark) {
+                            lerp(surfaceColor, lerp(colorScheme.outline, colorScheme.primary, 0.35f), 0.55f).copy(alpha = 1f)
+                        } else {
+                            lerp(surfaceColor, colorScheme.onSurface, 0.38f).copy(alpha = 1f)
+                        }
+
+                        val resolvedActive = if (enabled) baseActive else lerp(surfaceColor, baseActive, alphaMul)
+                        val resolvedInactive = if (enabled) baseInactive else lerp(surfaceColor, baseInactive, alphaMul)
+                        val resolvedTrackBorder = if (enabled) baseTrackBorder else lerp(surfaceColor, baseTrackBorder, alphaMul)
+                        val resolvedThumbFill = if (enabled) baseThumbFill else lerp(surfaceColor, baseThumbFill, alphaMul)
+                        val resolvedThumbBorder = if (enabled) baseThumbBorder else lerp(surfaceColor, baseThumbBorder, alphaMul)
+                        val resolvedParticleColor = particleColor.copy(alpha = 1f)
+
+                        onDrawBehind {
+                            @Suppress("UNUSED_EXPRESSION")
+                            particleFrame
+                            val filledWidth = usableWidth * displayFraction.coerceIn(0f, 1f)
+                            val thumbLeft = trackLeft + filledWidth - thumbRadiusPx
+
+                            drawRect(
+                                color = resolvedInactive,
+                                topLeft = trackTopLeft,
+                                size = trackSize,
+                            )
+                            if (filledWidth > 0.5f) {
+                                drawRect(
+                                    color = resolvedActive,
+                                    topLeft = trackTopLeft,
+                                    size = Size(filledWidth, trackHeightPx),
+                                )
+                                if (stardust && isDragging) {
+                                    val fadePx = trackHeightPx * 1.4f
+                                    for (i in particles.indices) {
+                                        val p = particles[i]
+                                        val relX = p.normX * usableWidth
+                                        if (relX <= 0f || relX >= filledWidth) continue
+                                        val leftFade = (relX / fadePx).coerceIn(0f, 1f)
+                                        val rightFade = ((filledWidth - relX) / fadePx).coerceIn(0f, 1f)
+                                        val yFade = (p.normY / 0.2f).coerceIn(0f, 1f) * ((1f - p.normY) / 0.2f).coerceIn(0f, 1f)
+                                        val twinkle = 0.45f + 0.55f * (0.5f + 0.5f * sin(p.phase))
+                                        val a = p.alpha * alphaMul * leftFade * rightFade * yFade * twinkle
+                                        if (a > 0.01f) {
+                                            val ps = dotBaseSizePx * p.radiusScale * (0.85f + 0.25f * twinkle)
+                                            drawRect(
+                                                color = resolvedParticleColor,
+                                                topLeft = Offset(trackLeft + relX - ps / 2f, trackTop + p.normY * trackHeightPx - ps / 2f),
+                                                size = Size(ps, ps),
+                                                alpha = a,
+                                            )
+                                        }
                                     }
                                 }
                             }
+                            drawRect(color = resolvedTrackBorder, topLeft = trackTopLeft, size = trackTopBorderSize)
+                            drawRect(color = resolvedTrackBorder, topLeft = Offset(trackLeft, trackBorderBottomY), size = trackTopBorderSize)
+                            drawRect(color = resolvedTrackBorder, topLeft = trackTopLeft, size = trackSideBorderSize)
+                            drawRect(color = resolvedTrackBorder, topLeft = Offset(trackBorderRightX, trackTop), size = trackSideBorderSize)
+
+                            if (enabled && hardShadowEnabled) {
+                                translate(left = thumbLeft + shadowOffsetPx, top = thumbTop + shadowOffsetPx) {
+                                    drawYumaPixelDynamicFill(
+                                        color = hardShadowColor,
+                                        cornerRadiusDp = pixelThumbRadiusDp,
+                                        stepDp = pixelStepDp,
+                                        layoutDirection = layoutDirection,
+                                        rectSize = thumbSize,
+                                    )
+                                }
+                            }
+                            translate(left = thumbLeft, top = thumbTop) {
+                                drawYumaPixelDynamicFill(
+                                    color = resolvedThumbFill,
+                                    cornerRadiusDp = pixelThumbRadiusDp,
+                                    stepDp = pixelStepDp,
+                                    layoutDirection = layoutDirection,
+                                    rectSize = thumbSize,
+                                )
+                                drawYumaPixelDynamicBorder(
+                                    borderColor = resolvedThumbBorder,
+                                    borderWidthDp = pixelBorderWidthDp,
+                                    topHighlightColor = Color.Transparent,
+                                    cornerRadiusDp = pixelThumbRadiusDp,
+                                    stepDp = pixelStepDp,
+                                    layoutDirection = layoutDirection,
+                                    rectSize = thumbSize,
+                                )
+                                drawRect(
+                                    color = resolvedActive,
+                                    topLeft = innerDotTopLeft,
+                                    size = innerDotSize,
+                                )
+                            }
                         }
-                        drawCircle(thumbShadowColor, thumbRadiusPx + 1.dp.toPx(), Offset(thumbX, centerY + 1.dp.toPx()), alphaMul)
-                        drawCircle(thumbOuterColor, thumbRadiusPx, Offset(thumbX, centerY), alphaMul)
-                        drawCircle(activeTrackColor, thumbInnerPx, Offset(thumbX, centerY), alphaMul)
+                    } else {
+                        val trackRadius = CornerRadius(trackHeightPx / 2f)
+                        val thumbInnerPx = SettingsDimensions.SliderThumbInnerRadius.toPx()
+                        val dotBaseRadiusPx = 1.6.dp.toPx()
+                        val activeBrush = Brush.horizontalGradient(
+                            colors = listOf(activeTrackColor.copy(alpha = 0.78f), activeTrackColor),
+                            startX = trackLeft,
+                            endX = trackLeft + usableWidth,
+                        )
+                        onDrawBehind {
+                            @Suppress("UNUSED_EXPRESSION")
+                            particleFrame
+                            val alphaMul = if (enabled) 1f else SettingsDimensions.SliderDisabledAlpha
+                            val filledWidth = usableWidth * displayFraction.coerceIn(0f, 1f)
+                            val thumbX = trackLeft + filledWidth
+                            drawRoundRect(
+                                color = inactiveTrackColor.copy(alpha = inactiveTrackColor.alpha * alphaMul),
+                                topLeft = Offset(trackLeft, trackTop),
+                                size = Size(usableWidth, trackHeightPx),
+                                cornerRadius = trackRadius,
+                            )
+                            if (filledWidth > 0.5f) {
+                                drawRoundRect(activeBrush, Offset(trackLeft, trackTop), Size(filledWidth, trackHeightPx), trackRadius, alpha = alphaMul)
+                                if (stardust && isDragging) {
+                                    val fadePx = trackHeightPx * 1.4f
+                                    for (i in particles.indices) {
+                                        val p = particles[i]
+                                        val relX = p.normX * usableWidth
+                                        if (relX <= 0f || relX >= filledWidth) continue
+                                        val leftFade = (relX / fadePx).coerceIn(0f, 1f)
+                                        val rightFade = ((filledWidth - relX) / fadePx).coerceIn(0f, 1f)
+                                        val yFade = (p.normY / 0.2f).coerceIn(0f, 1f) * ((1f - p.normY) / 0.2f).coerceIn(0f, 1f)
+                                        val twinkle = 0.45f + 0.55f * (0.5f + 0.5f * sin(p.phase))
+                                        val a = p.alpha * alphaMul * leftFade * rightFade * yFade * twinkle
+                                        if (a > 0.01f) {
+                                            drawCircle(
+                                                particleColor,
+                                                dotBaseRadiusPx * p.radiusScale * (0.85f + 0.25f * twinkle),
+                                                Offset(trackLeft + relX, trackTop + p.normY * trackHeightPx),
+                                                a,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            drawCircle(thumbShadowColor, thumbRadiusPx + 1.dp.toPx(), Offset(thumbX, centerY + 1.dp.toPx()), alphaMul)
+                            drawCircle(thumbOuterColor, thumbRadiusPx, Offset(thumbX, centerY), alphaMul)
+                            drawCircle(activeTrackColor, thumbInnerPx, Offset(thumbX, centerY), alphaMul)
+                        }
                     }
                 },
         )
