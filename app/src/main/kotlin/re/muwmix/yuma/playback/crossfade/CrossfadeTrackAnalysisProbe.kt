@@ -24,6 +24,7 @@ import androidx.media3.common.Player
 import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.cache.ContentMetadata
 import java.io.File
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.extensions.metadata
@@ -160,7 +161,8 @@ internal fun MusicService.kickOffTrackAnalysis(mediaId: String, mediaItem: Media
     }.getOrDefault(emptyMap())
 
     val service = this
-    ioScope.launch {
+    crossfadeState.currentTrackAnalysisJob?.cancel()
+    crossfadeState.currentTrackAnalysisJob = ioScope.launch {
         try {
             val cached = TrackAnalyzer.getOrFetchCached(mediaId)
             if (cached != null) {
@@ -208,6 +210,8 @@ internal fun MusicService.kickOffTrackAnalysis(mediaId: String, mediaItem: Media
                 analyzeCachedTrack(mediaId, durationSeconds = durationSeconds)
                 return@launch
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Timber.tag(PlaybackConstants.TAG).v(e, "Background TrackAnalyzer failed for mediaId=$mediaId")
         }

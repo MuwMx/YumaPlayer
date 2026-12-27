@@ -19,6 +19,8 @@ import coil3.request.error
 import coil3.request.placeholder
 import coil3.size.Precision
 import coil3.size.Scale
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -66,6 +68,7 @@ internal fun buildCoverImageRequest(
     }
     .build()
 
+@OptIn(FlowPreview::class)
 @Composable
 internal fun PrefetchAlbumNeighbors(
     carousel: SongCarousel?,
@@ -99,6 +102,7 @@ internal fun PrefetchAlbumNeighbors(
                 .toList()
         }
             .distinctUntilChanged()
+            .debounce(250L)
             .collect { urls ->
                 urls.forEach { url ->
                     val request = buildCoverImageRequest(

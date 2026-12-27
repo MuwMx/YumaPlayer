@@ -16,6 +16,7 @@ import dagger.hilt.components.SingletonComponent
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToLong
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -418,6 +419,8 @@ object TrackAnalyzer : AnalysisStore {
 
                             sanitizedResult
                         }
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         Timber.tag("TrackAnalyzer").e(e, "Analysis crashed trackId=$trackId source=$source")
                         null

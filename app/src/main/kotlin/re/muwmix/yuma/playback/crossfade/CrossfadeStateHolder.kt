@@ -17,6 +17,7 @@ internal class CrossfadeStateHolder {
     var crossfadeGapless = false
     var crossfadeTriggerJob: Job? = null
     var upcomingAnalysisDebounceJob: Job? = null
+    var currentTrackAnalysisJob: Job? = null
     var activeCrossfadeScheduledKey: Pair<String, CrossfadeTarget>? = null
     var crossfadeJob: Job? = null
     var crossfadeConfig: CrossfadeConfig = CrossfadeConfig()

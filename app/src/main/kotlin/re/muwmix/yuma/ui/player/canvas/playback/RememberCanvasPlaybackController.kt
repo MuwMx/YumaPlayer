@@ -22,6 +22,7 @@ import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import kotlinx.coroutines.delay
 import re.muwmix.yuma.ui.player.canvas.network.createCanvasMediaSourceFactory
 import re.muwmix.yuma.ui.player.canvas.network.createOkHttpClient
 import re.muwmix.yuma.ui.player.canvas.network.resolveCanvasCache
@@ -29,6 +30,7 @@ import timber.log.Timber
 
 private const val CanvasMaxVideoWidth = 4_096
 private const val CanvasMaxVideoHeight = 4_096
+private const val CanvasPrepareSettleDelayMs = 280L
 
 @Composable
 internal fun rememberCanvasPlaybackController(
@@ -146,11 +148,16 @@ internal fun rememberCanvasPlaybackController(
     }
 
     LaunchedEffect(controller.currentUrl, controller) {
+        val targetUrl = controller.currentUrl?.trim()
+        if (targetUrl.isNullOrBlank()) return@LaunchedEffect
+        if (exoPlayer.currentMediaItem?.localConfiguration?.uri?.toString() != targetUrl) {
+            delay(CanvasPrepareSettleDelayMs)
+        }
         controller.prepareMedia(
             primary = primary,
             fallback = fallback,
-            isPlaying = isPlaying,
-            isStarted = isStarted,
+            isPlaying = currentIsPlaying,
+            isStarted = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED),
         )
     }
 

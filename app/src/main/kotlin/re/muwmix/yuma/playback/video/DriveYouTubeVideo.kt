@@ -29,6 +29,7 @@ import re.muwmix.yuma.utils.rememberEnumPreference
 
 private const val SYNC_INTERVAL_MS = 250L
 private const val MAX_REFRESHES = 3
+private const val VIDEO_SESSION_SETTLE_DELAY_MS = 300L
 
 @Composable
 fun DriveYouTubeVideo(
@@ -59,6 +60,10 @@ fun DriveYouTubeVideo(
     }
 
     LaunchedEffect(session, streams) {
+        if (session.loaded == streams) return@LaunchedEffect
+        if (!session.hasFrame) {
+            delay(VIDEO_SESSION_SETTLE_DELAY_MS)
+        }
         session.load(streams, quality, autoCap, targetPositionMs(playerConnection.player.currentPosition) ?: 0L)
     }
     LaunchedEffect(session, quality, autoCap) {
