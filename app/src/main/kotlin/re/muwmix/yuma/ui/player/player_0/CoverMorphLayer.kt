@@ -304,59 +304,52 @@ internal fun CoverMorphLayer(
     val midImmersiveRadiusPx = remember(density) { with(density) { 28.dp.toPx() } }
     val morphShape = remember { MorphRoundedRectShape() }
 
-    val isMorphActive by remember(morphState) {
-        derivedStateOf { morphState.isMorphActive() }
-    }
-    val displayPainter: Painter? = if (isMorphActive) {
-        val cleanUrl = state.coverUrl.trim().takeIf(String::isNotBlank)
-        val request = remember(cleanUrl) {
-            ImageRequest.Builder(context)
-                .data(cleanUrl)
-                .apply {
-                    if (cleanUrl != null) {
-                        memoryCacheKey(cleanUrl)
-                        diskCacheKey(cleanUrl)
-                    }
+    val cleanUrl = state.coverUrl.trim().takeIf(String::isNotBlank)
+    val request = remember(cleanUrl) {
+        ImageRequest.Builder(context)
+            .data(cleanUrl)
+            .apply {
+                if (cleanUrl != null) {
+                    memoryCacheKey(cleanUrl)
+                    diskCacheKey(cleanUrl)
                 }
-                .build()
-        }
-        val asyncPainter = rememberAsyncImagePainter(model = request)
-        val painterState by asyncPainter.state.collectAsState()
-        var currentPainter by remember { mutableStateOf<Painter?>(null) }
-        var previousPainter by remember { mutableStateOf<Painter?>(null) }
-        var lastLoadedUrl by remember { mutableStateOf<String?>(null) }
+            }
+            .build()
+    }
+    val asyncPainter = rememberAsyncImagePainter(model = request)
+    val painterState by asyncPainter.state.collectAsState()
+    var currentPainter by remember { mutableStateOf<Painter?>(null) }
+    var previousPainter by remember { mutableStateOf<Painter?>(null) }
+    var lastLoadedUrl by remember { mutableStateOf<String?>(null) }
 
-        LaunchedEffect(cleanUrl) {
-            if (cleanUrl == null) {
+    LaunchedEffect(cleanUrl) {
+        if (cleanUrl == null) {
+            currentPainter = null
+            previousPainter = null
+            lastLoadedUrl = null
+        } else if (currentPainter != null && lastLoadedUrl != cleanUrl) {
+            previousPainter = currentPainter
+            currentPainter = null
+        }
+    }
+
+    LaunchedEffect(painterState) {
+        when (painterState) {
+            is AsyncImagePainter.State.Success -> {
+                currentPainter = (painterState as AsyncImagePainter.State.Success).painter
+                previousPainter = null
+                lastLoadedUrl = cleanUrl
+            }
+            is AsyncImagePainter.State.Error -> {
                 currentPainter = null
                 previousPainter = null
-                lastLoadedUrl = null
-            } else if (currentPainter != null && lastLoadedUrl != cleanUrl) {
-                previousPainter = currentPainter
-                currentPainter = null
             }
+            else -> {}
         }
-
-        LaunchedEffect(painterState) {
-            when (painterState) {
-                is AsyncImagePainter.State.Success -> {
-                    currentPainter = (painterState as AsyncImagePainter.State.Success).painter
-                    previousPainter = null
-                    lastLoadedUrl = cleanUrl
-                }
-                is AsyncImagePainter.State.Error -> {
-                    currentPainter = null
-                    previousPainter = null
-                }
-                else -> {}
-            }
-        }
-
-        val placeholder = painterResource(id = state.placeholderResId)
-        currentPainter ?: previousPainter ?: placeholder
-    } else {
-        null
     }
+
+    val placeholder = painterResource(id = state.placeholderResId)
+    val displayPainter = currentPainter ?: previousPainter ?: placeholder
 
     Box(
         modifier = modifier
@@ -527,30 +520,28 @@ internal fun CoverMorphLayer(
                         }
                     }
             )
-            if (displayPainter != null) {
-                Image(
-                    painter = displayPainter,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            if (!morphState.isMorphActive()) {
-                                alpha = 0f
-                                return@graphicsLayer
-                            }
-                            val node = canvasGlassState?.renderNode
-                            val canDrawLiveNode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                                hasLiveMedia &&
-                                node != null &&
-                                glassNodeHasContent(node)
-                            val p = morphState.expansionFraction().coerceIn(0f, 1f)
-                            val coverAlpha = if (canDrawLiveNode) (1f - (p / 0.25f)).coerceIn(0f, 1f) else 1f
-                            alpha = if (coverAlpha > 0.01f) coverAlpha else 0f
-                        },
-                    contentScale = ContentScale.Crop,
-                    alignment = if (state.isImmersiveEnabled) Alignment.TopCenter else Alignment.Center,
-                )
-            }
+            Image(
+                painter = displayPainter,
+                contentDescription = null,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        if (!morphState.isMorphActive()) {
+                            alpha = 0f
+                            return@graphicsLayer
+                        }
+                        val node = canvasGlassState?.renderNode
+                        val canDrawLiveNode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                            hasLiveMedia &&
+                            node != null &&
+                            glassNodeHasContent(node)
+                        val p = morphState.expansionFraction().coerceIn(0f, 1f)
+                        val coverAlpha = if (canDrawLiveNode) (1f - (p / 0.25f)).coerceIn(0f, 1f) else 1f
+                        alpha = if (coverAlpha > 0.01f) coverAlpha else 0f
+                    },
+                contentScale = ContentScale.Crop,
+                alignment = if (state.isImmersiveEnabled) Alignment.TopCenter else Alignment.Center,
+            )
         }
     }
 }
