@@ -130,8 +130,7 @@ class SpotifyLikedSync
                         if (dbSong == null) {
                             state.database.insert(resolved.metadata) { it.copy(liked = true, likedSpotify = true, likedDate = timestamp) }
                         } else {
-                            val finalTimestamp = dbSong.song.likedDate ?: timestamp
-                            state.database.update(dbSong.song.copy(liked = true, likedSpotify = true, likedDate = finalTimestamp))
+                            state.database.update(dbSong.song.copy(liked = true, likedSpotify = true, likedDate = timestamp))
                         }
 
                         val existingMatch = state.database.getSpotifyMatch(resolved.track.id)
