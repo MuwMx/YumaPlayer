@@ -108,7 +108,7 @@ internal fun ImmersiveVideoLayer(
                 .fillMaxWidth()
                 .aspectRatio(0.75f)
                 .align(Alignment.TopCenter)
-                .artworkBottomFade(1f),
+                .artworkBottomFade { 1f },
         ) {
             YouTubeVideoSurface(
                 videoId = omv.targetVideoId,

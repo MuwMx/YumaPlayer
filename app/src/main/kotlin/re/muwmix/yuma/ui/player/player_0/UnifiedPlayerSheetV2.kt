@@ -219,11 +219,12 @@ fun UnifiedPlayerSheetV2(
 
         val backgroundGradient = rememberBackgroundGradient(state.gradientColor)
         val statusBarTopPx = WindowInsets.statusBars.getTop(density).toFloat()
+        val currentIsImmersiveEnabled by rememberUpdatedState(state.isImmersiveEnabled)
         val coverMorphState = rememberCoverMorphState(
             isPlaying = state.isPlaying,
             isReady = state.isReady,
-            isImmersive = { state.isImmersiveEnabled },
-            expansionFraction = { motionScope.expansionFraction.value },
+            isImmersive = remember { { currentIsImmersiveEnabled } },
+            expansionFraction = remember(motionScope) { { motionScope.expansionFraction.value } },
             collapsedYProvider = remember(motionScope, dropState, density) {
                 { motionScope.collapsedY + with(density) { dropState.slideOffset.toPx() } }
             },

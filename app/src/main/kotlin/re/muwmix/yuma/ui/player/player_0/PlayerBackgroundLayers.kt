@@ -89,7 +89,7 @@ fun PlayerBackgroundLayers(
     val effectiveLiveBackground = state.isLiveBackgroundEnabled || isLiveMediaReady
     val currentEffectiveLiveBackground by rememberUpdatedState(effectiveLiveBackground)
 
-    val blurOverlayAlpha by animateFloatAsState(
+    val blurOverlayAlphaState = animateFloatAsState(
         targetValue = if (state.isBlurBackgroundEnabled && !effectiveLiveBackground) 1f else 0f,
         animationSpec = tween(500),
         label = "BlurOverlayTransition"
@@ -108,16 +108,19 @@ fun PlayerBackgroundLayers(
     val needsBlur by remember {
         derivedStateOf {
             !currentEffectiveLiveBackground &&
-                (currentState.isBlurBackgroundEnabled || blurOverlayAlpha > 0.005f) &&
+                (currentState.isBlurBackgroundEnabled || blurOverlayAlphaState.value > 0.005f) &&
                 isLayerOnScreen
         }
     }
 
-    val immersiveTransitionAlpha by animateFloatAsState(
+    val immersiveTransitionAlphaState = animateFloatAsState(
         targetValue = if (state.isImmersiveEnabled && !isOverlayVisible) 1f else 0f,
         animationSpec = tween(durationMillis = 500, easing = FastOutSlowInEasing),
         label = "ImmersiveThemeTransition"
     )
+    val immersiveTransitionAlphaProvider = remember(immersiveTransitionAlphaState) {
+        { immersiveTransitionAlphaState.value }
+    }
 
     val carousel = LocalSongCarousel.current
     val coverMorphState = LocalCoverMorphState.current
@@ -164,11 +167,14 @@ fun PlayerBackgroundLayers(
         label = "VibrantGradientColor"
     )
 
-    val glowTransition by animateFloatAsState(
+    val glowTransitionState = animateFloatAsState(
         targetValue = if (state.isAlbumCoverGlowEnabled) 1f else 0f,
         animationSpec = tween(durationMillis = 500, easing = FastOutSlowInEasing),
         label = "GlowInvertedBackgroundTransition"
     )
+    val hasGlowScrim by remember {
+        derivedStateOf { glowTransitionState.value > 0.01f }
+    }
 
     val ambientColors = LocalAmbientColors.current ?: rememberAmbientColors()
     FollowPicture(colors = ambientColors, url = targetUrl.takeIf { effectiveLiveBackground })
@@ -185,23 +191,29 @@ fun PlayerBackgroundLayers(
     val isVideoOrCanvasWanted = (isCanvasActive || isVideoActive) && isFullScreenCanvasBackdrop
     val isVideoOrCanvasReady = isCanvasVideoReady || isVideoActive
 
-    val canvasMirrorVideoAlpha by animateFloatAsState(
+    val canvasMirrorVideoAlphaState = animateFloatAsState(
         targetValue = if (isCanvasBlurMode && isVideoOrCanvasWanted && isVideoOrCanvasReady) 1f else 0f,
         animationSpec = tween(durationMillis = 650),
         label = "CanvasLiveBlurAlpha",
     )
-    val currentCanvasMirrorVideoAlpha by rememberUpdatedState(canvasMirrorVideoAlpha)
-    val mirrorOverlayFraction: () -> Float = {
-        val queueFadeFraction = ((currentQueueProvider() - 0.85f) / 0.10f).coerceIn(0f, 1f)
-        maxOf(currentLyricsProvider(), queueFadeFraction)
+    val currentIsCanvasBlurMode by rememberUpdatedState(isCanvasBlurMode)
+    val currentCanvasGlassState by rememberUpdatedState(canvasGlassState)
+    val mirrorOverlayFraction: () -> Float = remember {
+        {
+            val queueFadeFraction = ((currentQueueProvider() - 0.85f) / 0.10f).coerceIn(0f, 1f)
+            maxOf(currentLyricsProvider(), queueFadeFraction)
+        }
     }
-    val effectiveCanvasMirrorAlpha: () -> Float = {
-        if (!isCanvasBlurMode || !canvasGlassState.hasContent) {
-            0f
-        } else {
-            val sheetFade = canvasSheetFade(currentExpansionProvider())
-            val overlayFade = (1f - mirrorOverlayFraction()).coerceIn(0f, 1f)
-            (currentCanvasMirrorVideoAlpha * sheetFade * overlayFade).coerceIn(0f, 1f)
+    val effectiveCanvasMirrorAlpha: () -> Float = remember {
+        {
+            val glass = currentCanvasGlassState
+            if (!currentIsCanvasBlurMode || glass == null || !glass.hasContent) {
+                0f
+            } else {
+                val sheetFade = canvasSheetFade(currentExpansionProvider())
+                val overlayFade = (1f - mirrorOverlayFraction()).coerceIn(0f, 1f)
+                (canvasMirrorVideoAlphaState.value * sheetFade * overlayFade).coerceIn(0f, 1f)
+            }
         }
     }
 
@@ -215,7 +227,7 @@ fun PlayerBackgroundLayers(
             PlayerGradientBackdrop(
                 carousel = carousel,
                 colorProvider = { animatedBgColorState.value },
-                glowTransition = glowTransition
+                glowTransition = glowTransitionState.value
             )
         }
 
@@ -238,21 +250,23 @@ fun PlayerBackgroundLayers(
                     }
                     .background(Color.Black.copy(alpha = 0.30f))
             )
-            if (glowTransition > 0.01f) {
+            if (hasGlowScrim) {
                 Spacer(
                     modifier = Modifier
                         .fillMaxSize()
                         .drawWithCache {
-                            val currentGlow = glowTransition
                             val glowScrim = Brush.verticalGradient(
-                                0.0f to Color(0xFF080808).copy(alpha = 0.85f * currentGlow),
-                                0.45f to Color(0xFF080808).copy(alpha = 0.65f * currentGlow),
+                                0.0f to Color(0xFF080808).copy(alpha = 0.85f),
+                                0.45f to Color(0xFF080808).copy(alpha = 0.65f),
                                 0.85f to Color.Transparent,
                                 startY = 0f,
                                 endY = size.height,
                             )
                             onDrawBehind {
-                                drawRect(brush = glowScrim)
+                                val currentGlow = glowTransitionState.value
+                                if (currentGlow > 0.01f) {
+                                    drawRect(brush = glowScrim, alpha = currentGlow)
+                                }
                             }
                         }
                 )
@@ -277,17 +291,12 @@ fun PlayerBackgroundLayers(
             }
         }
 
-        val shouldRenderHeavyBackground by remember {
-            derivedStateOf { currentExpansionProvider() > 0.005f }
-        }
-
-        if (!shouldRenderHeavyBackground) {
+        if (!isLayerOnScreen) {
             return@Box
         }
 
-        val currentEffectiveCanvasMirrorAlpha by rememberUpdatedState(effectiveCanvasMirrorAlpha)
         val isBlurBackdropVisible by remember {
-            derivedStateOf { (1f - currentEffectiveCanvasMirrorAlpha()) > 0.005f }
+            derivedStateOf { (1f - effectiveCanvasMirrorAlpha()) > 0.005f }
         }
 
         if (!effectiveLiveBackground && isBlurBackdropVisible) {
@@ -295,7 +304,9 @@ fun PlayerBackgroundLayers(
                 carousel = carousel,
                 targetUrl = targetUrl,
                 needsBlur = needsBlur,
-                blurOverlayAlpha = blurOverlayAlpha,
+                blurOverlayAlphaProvider = remember(blurOverlayAlphaState) {
+                    { blurOverlayAlphaState.value }
+                },
                 modifier = Modifier.graphicsLayer {
                     alpha = (1f - effectiveCanvasMirrorAlpha()).coerceIn(0f, 1f)
                 },
@@ -312,7 +323,9 @@ fun PlayerBackgroundLayers(
                 upright = state.isImmersiveEnabled,
                 coverRectProvider = { coverMorphState?.immersiveRect() },
                 magnifyProvider = { 1f },
-                videoAlphaProvider = { currentCanvasMirrorVideoAlpha },
+                videoAlphaProvider = remember(canvasMirrorVideoAlphaState) {
+                    { canvasMirrorVideoAlphaState.value }
+                },
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -322,7 +335,7 @@ fun PlayerBackgroundLayers(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        alpha = maxOf(blurOverlayAlpha, effectiveCanvasMirrorAlpha()).coerceIn(0f, 1f)
+                        alpha = maxOf(blurOverlayAlphaState.value, effectiveCanvasMirrorAlpha()).coerceIn(0f, 1f)
                     }
                     .background(Color.Black.copy(alpha = 0.35f)),
             )
@@ -333,13 +346,16 @@ fun PlayerBackgroundLayers(
                 (1f - (currentQueueProvider() - 0.45f) / (0.85f - 0.45f)).coerceIn(0f, 1f)
             }
         }
+        val combinedFadeProvider = remember(immersiveTransitionAlphaProvider, queueArtworkFade) {
+            { immersiveTransitionAlphaProvider() * queueArtworkFade }
+        }
 
         if (carousel != null && carousel.slots.isNotEmpty()) {
             PlayerImmersiveCoverCarousel(
                 carousel = carousel,
                 state = state,
                 canvasState = canvasState,
-                immersiveTransitionAlpha = immersiveTransitionAlpha,
+                immersiveTransitionAlphaProvider = immersiveTransitionAlphaProvider,
                 queueArtworkFade = queueArtworkFade,
                 isCanvasActive = isCanvasActive,
                 expansionFractionProvider = expansionFractionProvider,
@@ -357,7 +373,7 @@ fun PlayerBackgroundLayers(
                 expansionFractionProvider = expansionFractionProvider,
                 lyricsFractionProvider = lyricsFractionProvider,
                 queueFractionProvider = queueFractionProvider,
-                immersiveAlphaProvider = { immersiveTransitionAlpha },
+                immersiveAlphaProvider = immersiveTransitionAlphaProvider,
                 queueArtworkFadeProvider = { queueArtworkFade },
             )
         } else {
@@ -380,7 +396,7 @@ fun PlayerBackgroundLayers(
                             val hideForMorph = currentState.isImmersiveEnabled && (coverMorphState?.isMorphActive() == true)
                             alpha = if (hideForMorph) 0f else 1f
                         }
-                        .artworkBottomFade(immersiveTransitionAlpha * queueArtworkFade),
+                        .artworkBottomFade(combinedFadeProvider),
                     contentScale = ContentScale.Crop,
                     alignment = Alignment.TopCenter
                 )
@@ -390,7 +406,7 @@ fun PlayerBackgroundLayers(
                 PlayerCanvasArtworkHost(
                     state = state,
                     canvasState = canvasState,
-                    immersiveTransitionAlpha = immersiveTransitionAlpha * queueArtworkFade,
+                    immersiveTransitionAlphaProvider = combinedFadeProvider,
                     lyricsFractionProvider = lyricsFractionProvider,
                     queueFractionProvider = queueFractionProvider,
                     onReadyChange = { isCanvasReady = it },
@@ -402,7 +418,7 @@ fun PlayerBackgroundLayers(
                             val f = currentExpansionProvider().coerceIn(0f, 1f)
                             alpha = liveMediaMorphFade(f)
                         }
-                        .artworkBottomFade(immersiveTransitionAlpha * queueArtworkFade)
+                        .artworkBottomFade(combinedFadeProvider)
                 )
             }
         }
@@ -412,7 +428,7 @@ fun PlayerBackgroundLayers(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        alpha = immersiveTransitionAlpha * queueArtworkFade
+                        alpha = immersiveTransitionAlphaState.value * queueArtworkFade
                     }
                     .drawWithCache {
                         val topHeightPx = 116.dp.toPx().coerceAtMost(size.height)

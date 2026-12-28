@@ -72,7 +72,7 @@ internal fun PlayerImmersiveCoverCarousel(
     carousel: SongCarousel,
     state: PlayerUiState,
     canvasState: PlayerCanvasState,
-    immersiveTransitionAlpha: Float,
+    immersiveTransitionAlphaProvider: () -> Float,
     queueArtworkFade: Float,
     isCanvasActive: Boolean,
     expansionFractionProvider: () -> Float = { 1f },
@@ -110,13 +110,21 @@ internal fun PlayerImmersiveCoverCarousel(
     )
 
     val currentIsLyricsVisible by rememberUpdatedState(state.isLyricsVisible)
+    val currentIsImmersiveEnabled by rememberUpdatedState(state.isImmersiveEnabled)
     val isOverlayVisible by remember(lyricsFractionProvider) {
         derivedStateOf { currentIsLyricsVisible || lyricsFractionProvider() > 0.5f }
     }
-    val isImmersiveSwipeEnabled = state.isImmersiveEnabled &&
-        !state.isLyricsVisible &&
-        lyricsFractionProvider() < 0.05f &&
-        queueFractionProvider() < 0.05f
+    val isImmersiveSwipeEnabled by remember(lyricsFractionProvider, queueFractionProvider) {
+        derivedStateOf {
+            currentIsImmersiveEnabled &&
+                !currentIsLyricsVisible &&
+                lyricsFractionProvider() < 0.05f &&
+                queueFractionProvider() < 0.05f
+        }
+    }
+    val combinedArtworkFadeProvider = remember(immersiveTransitionAlphaProvider, queueArtworkFade) {
+        { immersiveTransitionAlphaProvider() * queueArtworkFade }
+    }
 
     val omv = resolvedVideo?.omv
     val streams = resolvedVideo?.streams
@@ -189,11 +197,11 @@ internal fun PlayerImmersiveCoverCarousel(
                             .fillMaxSize()
                             .graphicsLayer {
                                 val o = carousel.offsetOf(slot)
-                                alpha = if (abs(o) >= 1f) 0f else immersiveTransitionAlpha * queueArtworkFade
+                                alpha = if (abs(o) >= 1f) 0f else combinedArtworkFadeProvider()
                                 translationX = o * size.width
                                 clip = true
                             }
-                            .artworkBottomFade(immersiveTransitionAlpha * queueArtworkFade)
+                            .artworkBottomFade(combinedArtworkFadeProvider)
                     ) {
                         if (showCover) {
                             Image(
@@ -257,12 +265,12 @@ internal fun PlayerImmersiveCoverCarousel(
                         translationX = o * size.width
                         clip = true
                     }
-                    .artworkBottomFade(immersiveTransitionAlpha * queueArtworkFade)
+                    .artworkBottomFade(combinedArtworkFadeProvider)
             ) {
                 PlayerCanvasArtworkHost(
                     state = state,
                     canvasState = canvasState,
-                    immersiveTransitionAlpha = immersiveTransitionAlpha * queueArtworkFade,
+                    immersiveTransitionAlphaProvider = combinedArtworkFadeProvider,
                     lyricsFractionProvider = lyricsFractionProvider,
                     queueFractionProvider = queueFractionProvider,
                     onReadyChange = { isCanvasReady = it },

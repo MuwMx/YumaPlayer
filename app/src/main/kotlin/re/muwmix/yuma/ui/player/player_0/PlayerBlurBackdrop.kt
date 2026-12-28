@@ -30,7 +30,7 @@ internal fun PlayerBlurBackdrop(
     carousel: SongCarousel?,
     targetUrl: String?,
     needsBlur: Boolean,
-    blurOverlayAlpha: Float,
+    blurOverlayAlphaProvider: () -> Float,
     modifier: Modifier = Modifier,
     playerGlassState: GlassState = rememberGlassState(),
 ) {
@@ -51,7 +51,7 @@ internal fun PlayerBlurBackdrop(
         modifier = modifier
             .fillMaxSize()
             .graphicsLayer {
-                alpha = blurOverlayAlpha
+                alpha = blurOverlayAlphaProvider()
             }
     ) {
         Box(
@@ -59,7 +59,7 @@ internal fun PlayerBlurBackdrop(
                 .fillMaxSize()
                 .glassRoot(
                     state = playerGlassState,
-                    isActive = { blurOverlayAlpha > 0.005f },
+                    isActive = { blurOverlayAlphaProvider() > 0.005f },
                     drawOnScreen = { blurDisabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.S },
                 )
         ) {
@@ -109,7 +109,7 @@ internal fun PlayerBlurBackdrop(
                 tint = Color.Transparent,
                 tileMode = Shader.TileMode.CLAMP,
                 bleed = true,
-                obscured = { blurOverlayAlpha <= 0.005f },
+                obscured = { blurOverlayAlphaProvider() <= 0.005f },
                 modifier = Modifier.fillMaxSize(),
             )
         }

@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -131,7 +132,9 @@ fun PlayerCoverCard(
     }
 
     val painter = rememberAsyncImagePainter(model = request)
-    val state by painter.state.collectAsState()
+    val currentMediaId by rememberUpdatedState(mediaId)
+    val currentOnCoverLoaded by rememberUpdatedState(onCoverLoaded)
+    val currentVibrantColor by rememberUpdatedState(vibrantColor)
 
     var previousPainter by remember { mutableStateOf<Painter?>(null) }
     var lastLoadedMediaId by remember { mutableStateOf(mediaId) }
@@ -152,30 +155,38 @@ fun PlayerCoverCard(
         }
     }
 
-    LaunchedEffect(state, vibrantColor) {
-        when (state) {
-            is AsyncImagePainter.State.Success -> {
-                currentPainter = state.painter
-                activeVibrantColor = vibrantColor
-                if (lastLoadedMediaId != mediaId) {
-                    lastLoadedMediaId = mediaId
-                    onCoverLoaded()
-                    launch {
-                        newArtAlpha.animateTo(
-                            targetValue = 1f,
-                            animationSpec = tween(durationMillis = 240)
-                        )
+    LaunchedEffect(vibrantColor) {
+        if (currentPainter != null) {
+            activeVibrantColor = vibrantColor
+        }
+    }
+
+    LaunchedEffect(painter) {
+        painter.state.collect { painterState ->
+            when (painterState) {
+                is AsyncImagePainter.State.Success -> {
+                    currentPainter = painterState.painter
+                    activeVibrantColor = currentVibrantColor
+                    if (lastLoadedMediaId != currentMediaId) {
+                        lastLoadedMediaId = currentMediaId
+                        currentOnCoverLoaded()
+                        launch {
+                            newArtAlpha.animateTo(
+                                targetValue = 1f,
+                                animationSpec = tween(durationMillis = 240)
+                            )
+                        }
+                    } else {
+                        newArtAlpha.snapTo(1f)
                     }
-                } else {
-                    newArtAlpha.snapTo(1f)
                 }
+                is AsyncImagePainter.State.Error -> {
+                    currentPainter = null
+                    previousPainter = null
+                    activeVibrantColor = Color.Transparent
+                }
+                else -> {}
             }
-            is AsyncImagePainter.State.Error -> {
-                currentPainter = null
-                previousPainter = null
-                activeVibrantColor = Color.Transparent
-            }
-            else -> {}
         }
     }
 
@@ -307,7 +318,7 @@ fun PlayerCoverCard(
                     val isCanvasActive = isCurrent && canvasHostEnabled && canvasState.isCanvasEnabled && canvasState.artwork != null
                     var isSlotCanvasReady by remember(mediaId, slot.uid) { mutableStateOf(false) }
 
-                    val requestHoldOverUrl = remember(slotUrl) {
+                    val requestHoldOverUrl = remember(slotUrl, isCurrent, lastValidCarouselUrl) {
                         if (isCurrent) lastValidCarouselUrl?.takeIf { it != slotUrl } else null
                     }
                     val slotRequest = remember(slotUrl, requestHoldOverUrl, placeholderResId, targetWidthPx, targetHeightPx) {

@@ -28,7 +28,7 @@ internal val LocalCanvasPlaybackController = staticCompositionLocalOf<CanvasPlay
 internal fun PlayerCanvasArtworkHost(
     state: PlayerUiState,
     canvasState: PlayerCanvasState,
-    immersiveTransitionAlpha: Float,
+    immersiveTransitionAlphaProvider: () -> Float,
     lyricsFractionProvider: () -> Float,
     queueFractionProvider: () -> Float,
     modifier: Modifier = Modifier,
@@ -44,14 +44,14 @@ internal fun PlayerCanvasArtworkHost(
         state.isPlaying,
         state.isImmersiveEnabled,
         hasLiveBackdrop,
-        immersiveTransitionAlpha,
+        immersiveTransitionAlphaProvider,
         requireImmersive,
     ) {
         derivedStateOf {
             state.isPlaying &&
                 (hasLiveBackdrop ||
                     (lyricsFractionProvider() < 0.05f && queueFractionProvider() <= 0.80f)) &&
-                (!requireImmersive || (state.isImmersiveEnabled && (hasLiveBackdrop || immersiveTransitionAlpha > 0.05f)))
+                (!requireImmersive || (state.isImmersiveEnabled && (hasLiveBackdrop || immersiveTransitionAlphaProvider() > 0.05f)))
         }
     }
 
