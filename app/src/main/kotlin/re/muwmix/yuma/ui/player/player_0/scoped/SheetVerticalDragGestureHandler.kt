@@ -61,6 +61,7 @@ internal class SheetVerticalDragGestureHandler(
     private var initialLyricsFractionOnDragStart = 0f
     private var initialQueueFractionOnDragStart = 0f
     private var accumulatedDragYSinceStart = 0f
+    private var skipInitialSlopDelta = false
     @Volatile
     internal var isDragging: Boolean = false
         private set
@@ -92,6 +93,7 @@ internal class SheetVerticalDragGestureHandler(
         initialLyricsFractionOnDragStart = lyricsFraction.value
         initialQueueFractionOnDragStart = queueFraction.value
         accumulatedDragYSinceStart = 0f
+        skipInitialSlopDelta = true
 
         val screenWidth = screenWidthPxProvider()
         activeDragSheet = when {
@@ -106,6 +108,10 @@ internal class SheetVerticalDragGestureHandler(
         uptimeMillis: Long,
         dragAmount: Float
     ) {
+        if (skipInitialSlopDelta) {
+            skipInitialSlopDelta = false
+            return
+        }
         accumulatedDragYSinceStart += dragAmount
         velocityTracker.addPosition(uptimeMillis, Offset(0f, accumulatedDragYSinceStart))
 

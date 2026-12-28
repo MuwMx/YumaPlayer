@@ -9,6 +9,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -289,17 +289,8 @@ fun PlayerCoverCard(
     ) {
         val placeholder = painterResource(id = placeholderResId)
 
+        val slotPlaceholderBg = MaterialTheme.colorScheme.surfaceVariant
         if (carousel != null && carousel.slots.isNotEmpty()) {
-            var lastValidCarouselPainter by remember { mutableStateOf<Painter?>(null) }
-            var lastValidCarouselUrl by remember { mutableStateOf<String?>(null) }
-
-            DisposableEffect(Unit) {
-                onDispose {
-                    lastValidCarouselPainter = null
-                    lastValidCarouselUrl = null
-                }
-            }
-
             for (slot in carousel.slots) {
                 key(slot.uid) {
                     val slotUrl = slot.artworkUri?.trim()?.takeIf(String::isNotBlank)
@@ -307,16 +298,12 @@ fun PlayerCoverCard(
                     val isCanvasActive = isCurrent && canvasHostEnabled && canvasState.isCanvasEnabled && canvasState.artwork != null
                     var isSlotCanvasReady by remember(mediaId, slot.uid) { mutableStateOf(false) }
 
-                    val requestHoldOverUrl = remember(slotUrl) {
-                        if (isCurrent) lastValidCarouselUrl?.takeIf { it != slotUrl } else null
-                    }
-                    val slotRequest = remember(slotUrl, requestHoldOverUrl, placeholderResId, targetWidthPx, targetHeightPx) {
+                    val slotRequest = remember(slotUrl, placeholderResId, targetWidthPx, targetHeightPx) {
                         buildCoverImageRequest(
                             context = context,
                             url = slotUrl,
                             targetWidthPx = targetWidthPx,
                             targetHeightPx = targetHeightPx,
-                            holdOverUrl = requestHoldOverUrl,
                             placeholderResId = null,
                             errorResId = placeholderResId,
                         )
@@ -324,34 +311,9 @@ fun PlayerCoverCard(
                     val slotPainter = rememberAsyncImagePainter(model = slotRequest)
                     val slotPainterState by slotPainter.state.collectAsState()
 
-                    LaunchedEffect(slotPainterState, slotUrl, isCurrent, isCanvasActive, isSlotCanvasReady) {
+                    LaunchedEffect(isCanvasActive, isSlotCanvasReady) {
                         if (!isCanvasActive && isSlotCanvasReady) {
                             isSlotCanvasReady = false
-                        }
-                        if (isCurrent && slotUrl == null) {
-                            lastValidCarouselPainter = null
-                            lastValidCarouselUrl = null
-                            return@LaunchedEffect
-                        }
-                        when (val currentState = slotPainterState) {
-                            is AsyncImagePainter.State.Success -> {
-                                if (isCurrent && slotUrl != null) {
-                                    lastValidCarouselPainter = currentState.painter
-                                    lastValidCarouselUrl = slotUrl
-                                }
-                            }
-                            is AsyncImagePainter.State.Error -> {
-                                if (isCurrent) {
-                                    lastValidCarouselPainter = null
-                                    lastValidCarouselUrl = null
-                                }
-                            }
-                            else -> {
-                                if (isCurrent && isCanvasActive && isSlotCanvasReady && lastValidCarouselUrl != slotUrl) {
-                                    lastValidCarouselPainter = null
-                                    lastValidCarouselUrl = null
-                                }
-                            }
                         }
                     }
 
@@ -360,7 +322,7 @@ fun PlayerCoverCard(
                         slotPainterState is AsyncImagePainter.State.Error -> placeholder
                         slotPainterState is AsyncImagePainter.State.Success ->
                             (slotPainterState as AsyncImagePainter.State.Success).painter
-                        else -> if (isCurrent) lastValidCarouselPainter else null
+                        else -> null
                     }
 
                     Box(
@@ -382,6 +344,15 @@ fun PlayerCoverCard(
                                         alpha = if (coverMorphState?.isMorphActive() == true) 0f else 1f
                                     },
                                 contentScale = ContentScale.Crop,
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer {
+                                        alpha = if (coverMorphState?.isMorphActive() == true) 0f else 1f
+                                    }
+                                    .background(slotPlaceholderBg),
                             )
                         }
 
