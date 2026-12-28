@@ -115,19 +115,33 @@ internal fun ImportPlaylistDuplicateDialog(
                                 if (newSongIds.isEmpty()) {
                                     onMessage(context.getString(R.string.playlist_synced))
                                 } else {
+                                    var updated = false
                                     database.transaction {
-                                        var position = playlist.songCount
+                                        val currentPlaylist = getPlaylistByIdBlocking(existingPlaylistId) ?: return@transaction
+                                        val validSongIds =
+                                            newSongIds
+                                                .distinct()
+                                                .chunked(500)
+                                                .flatMapTo(HashSet()) { chunk -> existingSongIds(chunk) }
+                                        var position = currentPlaylist.songCount
                                         newSongIds.forEach { songId ->
-                                            insert(
-                                                PlaylistSongMap(
-                                                    songId = songId,
-                                                    playlistId = playlist.id,
-                                                    position = position++,
-                                                ),
-                                            )
+                                            if (songId in validSongIds) {
+                                                insert(
+                                                    PlaylistSongMap(
+                                                        songId = songId,
+                                                        playlistId = currentPlaylist.id,
+                                                        position = position++,
+                                                    ),
+                                                )
+                                            }
                                         }
+                                        updated = true
                                     }
-                                    onMessage(context.getString(R.string.playlist_synced))
+                                    onMessage(
+                                        context.getString(
+                                            if (updated) R.string.playlist_synced else R.string.import_failed,
+                                        ),
+                                    )
                                 }
                             } else {
                                 onMessage(context.getString(R.string.import_failed))

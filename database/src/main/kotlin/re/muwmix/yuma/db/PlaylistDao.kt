@@ -29,6 +29,8 @@ import java.text.Collator
 import java.time.LocalDateTime
 import java.util.Locale
 
+private const val SONG_ID_QUERY_CHUNK_SIZE = 500
+
 @Dao
 interface PlaylistDao {
     @Transaction
@@ -184,6 +186,9 @@ interface PlaylistDao {
     @Query("SELECT thumbnailUrl FROM song WHERE id = :songId LIMIT 1")
     fun songThumbnailUrlBlocking(songId: String): String?
 
+    @Query("SELECT id FROM song WHERE id IN (:songIds)")
+    fun existingSongIds(songIds: List<String>): List<String>
+
     @Transaction
     fun addSongToPlaylist(
         playlist: Playlist,
@@ -200,31 +205,40 @@ interface PlaylistDao {
         playlist: Playlist,
         songEntries: List<Pair<String, String?>>,
     ) {
-        var position = playlist.songCount
-        songEntries.forEach { (songId, setVideoId) ->
+        if (songEntries.isEmpty()) return
+        val latestPlaylist = getPlaylistByIdBlocking(playlist.id) ?: return
+        val presentSongIds =
+            songEntries
+                .map { it.first }
+                .distinct()
+                .chunked(SONG_ID_QUERY_CHUNK_SIZE)
+                .flatMapTo(HashSet()) { chunk -> existingSongIds(chunk) }
+        val validEntries = songEntries.filter { (songId, _) -> songId in presentSongIds }
+        if (validEntries.isEmpty()) return
+
+        var position = latestPlaylist.songCount
+        validEntries.forEach { (songId, setVideoId) ->
             insert(
                 PlaylistSongMap(
                     songId = songId,
-                    playlistId = playlist.id,
+                    playlistId = latestPlaylist.id,
                     position = position++,
                     setVideoId = setVideoId,
                 ),
             )
         }
-        if (songEntries.isNotEmpty()) {
-            val resolvedThumbnailUrl =
-                playlist.playlist.thumbnailUrl
-                    ?.takeIf(String::isNotBlank)
-                    ?: songEntries.firstNotNullOfOrNull { (songId, _) ->
-                        songThumbnailUrlBlocking(songId)?.takeIf(String::isNotBlank)
-                    }
-            update(
-                playlist.playlist.copy(
-                    thumbnailUrl = resolvedThumbnailUrl,
-                    lastUpdateTime = LocalDateTime.now(),
-                ),
-            )
-        }
+        val resolvedThumbnailUrl =
+            latestPlaylist.playlist.thumbnailUrl
+                ?.takeIf(String::isNotBlank)
+                ?: validEntries.firstNotNullOfOrNull { (songId, _) ->
+                    songThumbnailUrlBlocking(songId)?.takeIf(String::isNotBlank)
+                }
+        update(
+            latestPlaylist.playlist.copy(
+                thumbnailUrl = resolvedThumbnailUrl,
+                lastUpdateTime = LocalDateTime.now(),
+            ),
+        )
     }
 
     @Transaction

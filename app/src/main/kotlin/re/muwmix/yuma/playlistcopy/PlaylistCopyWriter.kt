@@ -265,13 +265,46 @@ class PlaylistCopyWriter
             insertPlaceholderSongs(placeholders)
             matched.forEach { insert(it) }
 
+            val currentPlaylist = getPlaylistByIdBlocking(playlist.id)
+            if (currentPlaylist == null) {
+                Timber.tag(TAG).w("Skipped inserting %d track(s) because playlist %s no longer exists", tracks.size, playlist.id)
+                return
+            }
+
+            val insertedSongIds = (placeholders + matched).mapTo(HashSet()) { it.id }
+            val missingMetadataIds = tracks.map { it.songId }.filterNot { it in insertedSongIds }.distinct()
+            val existingMissingIds =
+                if (missingMetadataIds.isEmpty()) {
+                    emptySet()
+                } else {
+                    missingMetadataIds.chunked(500).flatMapTo(HashSet()) { chunk -> existingSongIds(chunk) }
+                }
+
+            val validEntries =
+                tracks.mapIndexedNotNull { index, track ->
+                    if (track.songId in insertedSongIds || track.songId in existingMissingIds) {
+                        track to setVideoIds.getOrNull(index)
+                    } else {
+                        null
+                    }
+                }
+            val skippedCount = tracks.size - validEntries.size
+            if (skippedCount > 0) {
+                Timber.tag(TAG).w(
+                    "Skipped %d track(s) without song rows when inserting into playlist %s",
+                    skippedCount,
+                    currentPlaylist.id,
+                )
+            }
+            if (validEntries.isEmpty()) return
+
             insertPlaylistSongMaps(
-                tracks.mapIndexed { index, track ->
+                validEntries.mapIndexed { index, (track, setVideoId) ->
                     PlaylistSongMap(
                         songId = track.songId,
-                        playlistId = playlist.id,
-                        position = playlist.songCount + index,
-                        setVideoId = setVideoIds.getOrNull(index),
+                        playlistId = currentPlaylist.id,
+                        position = currentPlaylist.songCount + index,
+                        setVideoId = setVideoId,
                     )
                 },
             )
