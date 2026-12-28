@@ -48,7 +48,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
@@ -69,6 +68,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import re.muwmix.yuma.ui.component.glass.BlurEffectCache
 import re.muwmix.yuma.ui.component.smoothFadingEdge
 import kotlin.math.abs
 import kotlin.math.max
@@ -169,7 +169,9 @@ fun YumaKaraokeView(
             withFrameNanos { }
             val nowNanos = System.nanoTime()
             animFrameState.longValue = nowNanos
-            pruneExpiredScrollAnims(scrollAnims, nowNanos, motion.userScrollDampSec.toDouble())
+            if (pruneExpiredScrollAnims(scrollAnims, nowNanos, motion.userScrollDampSec.toDouble())) {
+                scrollAnimVersion.intValue++
+            }
         }
     }
 
@@ -379,48 +381,47 @@ fun YumaKaraokeView(
                 }
         }
 
+        val totalBgBlockHeightPx = remember(preparedLines) {
+            var sum = 0f
+            for (i in preparedLines.indices) {
+                sum += preparedLines[i].bgBlockHeightPx
+            }
+            sum
+        }
+
         val visibleLineRange by remember(
             lineTops,
             lineHeights,
             preparedLines,
             viewportHeightPx,
             cullMarginPx,
-            motion,
-            tokens,
         ) {
             derivedStateOf {
                 if (lineTops.isEmpty()) {
                     IntRange.EMPTY
                 } else {
                     scrollAnimVersion.intValue
-                    val frameNanos = animFrameState.longValue
-                    val nowNanos = if (frameNanos != 0L) frameNanos else System.nanoTime()
-                    val tSec = positionMsProvider() / 1000.0
+                    var minAnimDy = 0f
+                    var maxAnimDy = 0f
+                    for (i in scrollAnims.indices) {
+                        val d = scrollAnims[i].deltaPx
+                        if (d < 0f) minAnimDy += d else maxAnimDy += d
+                    }
                     val currentScroll = scrollTop
                     val minVisY = -cullMarginPx
                     val maxVisY = viewportHeightPx + cullMarginPx
-                    var bgShiftAbove = 0f
+                    var maxBgShiftAbove = 0f
                     var first = -1
                     var last = -1
                     for (i in lineTops.indices) {
-                        val dy = if (scrollAnims.isEmpty()) {
-                            0f
-                        } else {
-                            computeStaggerDy(i, nowNanos, scrollAnims, motion)
-                        }
-                        val prepared = preparedLines[i]
-                        val bgExpand = if (prepared.bgBlockHeightPx > 0f) {
-                            prepared.bgBlockHeightPx * backgroundPhraseFactor(prepared.words, tSec, tokens)
-                        } else {
-                            0f
-                        }
-                        val visualTop = lineTops[i] - currentScroll + dy + bgShiftAbove
-                        val visualBottom = visualTop + lineHeights[i] + bgExpand
+                        val bgHeight = preparedLines[i].bgBlockHeightPx
+                        val visualTop = lineTops[i] - currentScroll + minAnimDy
+                        val visualBottom = lineTops[i] - currentScroll + lineHeights[i] + maxAnimDy + maxBgShiftAbove + bgHeight
                         if (visualBottom >= minVisY && visualTop <= maxVisY) {
                             if (first == -1) first = i
                             last = i
                         }
-                        bgShiftAbove += bgExpand
+                        maxBgShiftAbove += bgHeight
                     }
                     if (first == -1) IntRange.EMPTY else first..last
                 }
@@ -433,26 +434,21 @@ fun YumaKaraokeView(
             footerHeightPx,
             viewportHeightPx,
             cullMarginPx,
-            preparedLines,
-            motion,
-            tokens,
+            totalBgBlockHeightPx,
         ) {
             derivedStateOf {
                 if (writersText.isEmpty()) {
                     false
                 } else {
                     scrollAnimVersion.intValue
-                    val frameNanos = animFrameState.longValue
-                    val nowNanos = if (frameNanos != 0L) frameNanos else System.nanoTime()
-                    val tSec = positionMsProvider() / 1000.0
-                    val dy = if (scrollAnims.isEmpty()) {
-                        0f
-                    } else {
-                        computeStaggerDy(preparedLines.size, nowNanos, scrollAnims, motion)
+                    var minAnimDy = 0f
+                    var maxAnimDy = 0f
+                    for (i in scrollAnims.indices) {
+                        val d = scrollAnims[i].deltaPx
+                        if (d < 0f) minAnimDy += d else maxAnimDy += d
                     }
-                    val bgShiftAbove = computeBgShiftAbove(preparedLines.size, preparedLines, tSec, tokens)
-                    val visualTop = linesEndTop - scrollTop + dy + bgShiftAbove
-                    val visualBottom = visualTop + footerHeightPx
+                    val visualTop = linesEndTop - scrollTop + minAnimDy
+                    val visualBottom = linesEndTop - scrollTop + footerHeightPx + maxAnimDy + totalBgBlockHeightPx
                     visualBottom >= -cullMarginPx && visualTop <= viewportHeightPx + cullMarginPx
                 }
             }
@@ -486,7 +482,7 @@ fun YumaKaraokeView(
                     } else {
                         0f
                     }
-                    val animatedBlurDp by animateFloatAsState(
+                    val animatedBlurDpState = animateFloatAsState(
                         targetValue = targetBlurDp,
                         animationSpec = tween(
                             durationMillis = (motion.blurTransitionSecs * 1000f).roundToInt(),
@@ -569,13 +565,16 @@ fun YumaKaraokeView(
                                 },
                             )
                             .padding(horizontal = visual.horizontalPaddingDp.dp)
-                            .then(
-                                if (animatedBlurDp > 0.25f) {
-                                    Modifier.blur(animatedBlurDp.dp)
+                            .graphicsLayer {
+                                val blurDp = animatedBlurDpState.value
+                                val effect = if (blurDp > 0.25f) {
+                                    BlurEffectCache.element(blurDp.dp.toPx())
                                 } else {
-                                    Modifier
-                                },
-                            ),
+                                    null
+                                }
+                                renderEffect = effect
+                                clip = effect != null
+                            },
                     ) {
                         YumaLyricsLineCanvas(
                             prepared = prepared,
@@ -690,8 +689,9 @@ private fun pruneExpiredScrollAnims(
     scrollAnims: MutableList<ScrollAnim>,
     nowNanos: Long,
     userScrollDampSec: Double,
-) {
-    if (scrollAnims.isEmpty()) return
+): Boolean {
+    if (scrollAnims.isEmpty()) return false
+    var removed = false
     for (i in scrollAnims.lastIndex downTo 0) {
         val a = scrollAnims[i]
         val expired = if (a.dampStartNanos > 0L) {
@@ -701,8 +701,10 @@ private fun pruneExpiredScrollAnims(
         }
         if (expired) {
             scrollAnims.removeAt(i)
+            removed = true
         }
     }
+    return removed
 }
 
 private fun computeStaggerDy(

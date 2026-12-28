@@ -8,7 +8,9 @@ package re.muwmix.yuma.ui.component
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -16,6 +18,24 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+
+private val TOP_FADE_COLOR_STOPS = arrayOf(
+    0.0f to Color.Transparent,
+    0.3f to Color.Black.copy(alpha = 0.15f),
+    0.5f to Color.Black.copy(alpha = 0.4f),
+    0.7f to Color.Black.copy(alpha = 0.7f),
+    0.85f to Color.Black.copy(alpha = 0.9f),
+    1.0f to Color.Black,
+)
+
+private val BOTTOM_FADE_COLOR_STOPS = arrayOf(
+    0.0f to Color.Black,
+    0.15f to Color.Black.copy(alpha = 0.9f),
+    0.3f to Color.Black.copy(alpha = 0.7f),
+    0.5f to Color.Black.copy(alpha = 0.4f),
+    0.7f to Color.Black.copy(alpha = 0.15f),
+    1.0f to Color.Transparent,
+)
 
 /**
  * Применяет эффект плавного растворения (fading edge) по краям видимой области скролла.
@@ -33,44 +53,61 @@ fun Modifier.horizontalFadingEdge(
             CompositingStrategy.Auto
         }
     }
-    .drawWithContent {
-        drawContent()
+    .drawWithCache {
         val lengthPx = length.toPx()
-        val maxScroll = scrollState.maxValue.toFloat()
-        if (maxScroll <= 0f || lengthPx <= 0f) return@drawWithContent
-
-        val currentScroll = scrollState.value.toFloat()
-
-        // Левый фейд (растворение слева при скролле вправо)
-        val leftAlpha = (currentScroll / lengthPx).coerceIn(0f, 1f)
-        if (leftAlpha > 0f) {
-            drawRect(
-                brush = Brush.horizontalGradient(
-                    colors = listOf(
-                        Color.Black.copy(alpha = 1f - leftAlpha),
-                        Color.Black,
-                    ),
-                    startX = 0f,
-                    endX = lengthPx,
-                ),
-                blendMode = BlendMode.DstIn,
+        val hasFade = lengthPx > 0f && size.width > 0f
+        val leftFadeBrush = if (hasFade) {
+            Brush.horizontalGradient(
+                colors = listOf(Color.Black, Color.Transparent),
+                startX = 0f,
+                endX = lengthPx,
             )
+        } else {
+            null
         }
-
-        // Правый фейд (растворение справа при остатке скролла)
-        val rightAlpha = ((maxScroll - currentScroll) / lengthPx).coerceIn(0f, 1f)
-        if (rightAlpha > 0f) {
-            drawRect(
-                brush = Brush.horizontalGradient(
-                    colors = listOf(
-                        Color.Black,
-                        Color.Black.copy(alpha = 1f - rightAlpha),
-                    ),
-                    startX = size.width - lengthPx,
-                    endX = size.width,
-                ),
-                blendMode = BlendMode.DstIn,
+        val rightStartX = (size.width - lengthPx).coerceAtLeast(0f)
+        val rightFadeBrush = if (hasFade) {
+            Brush.horizontalGradient(
+                colors = listOf(Color.Transparent, Color.Black),
+                startX = size.width - lengthPx,
+                endX = size.width,
             )
+        } else {
+            null
+        }
+        val leftDrawSize = Size(lengthPx.coerceAtMost(size.width), size.height)
+        val rightDrawSize = Size((size.width - rightStartX).coerceAtLeast(0f), size.height)
+
+        onDrawWithContent {
+            drawContent()
+            if (leftFadeBrush == null || rightFadeBrush == null) return@onDrawWithContent
+            val maxScroll = scrollState.maxValue.toFloat()
+            if (maxScroll <= 0f) return@onDrawWithContent
+
+            val currentScroll = scrollState.value.toFloat()
+
+            // DstOut with [Black -> Transparent] scaled by alpha is equivalent to DstIn with [(1 - alpha) -> 1].
+            val leftAlpha = (currentScroll / lengthPx).coerceIn(0f, 1f)
+            if (leftAlpha > 0f) {
+                drawRect(
+                    brush = leftFadeBrush,
+                    topLeft = Offset.Zero,
+                    size = leftDrawSize,
+                    alpha = leftAlpha,
+                    blendMode = BlendMode.DstOut,
+                )
+            }
+
+            val rightAlpha = ((maxScroll - currentScroll) / lengthPx).coerceIn(0f, 1f)
+            if (rightAlpha > 0f) {
+                drawRect(
+                    brush = rightFadeBrush,
+                    topLeft = Offset(rightStartX, 0f),
+                    size = rightDrawSize,
+                    alpha = rightAlpha,
+                    blendMode = BlendMode.DstOut,
+                )
+            }
         }
     }
 
@@ -81,49 +118,48 @@ fun Modifier.smoothFadingEdge(
     val hasTop = top != null && top > 0.dp
     val hasBottom = bottom != null && bottom > 0.dp
     if (!hasTop && !hasBottom) return this
-    return graphicsLayer(alpha = 0.99f)
-        .drawWithContent {
-            drawContent()
-            if (hasTop) {
+    return graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+        .drawWithCache {
+            val topBrush = if (hasTop) {
                 val topPx = top.toPx()
                 if (topPx > 0f) {
+                    Brush.verticalGradient(
+                        colorStops = TOP_FADE_COLOR_STOPS,
+                        startY = 0f,
+                        endY = topPx,
+                    )
+                } else {
+                    null
+                }
+            } else {
+                null
+            }
+            val bottomBrush = if (hasBottom) {
+                val bottomPx = bottom.toPx()
+                if (bottomPx > 0f) {
+                    Brush.verticalGradient(
+                        colorStops = BOTTOM_FADE_COLOR_STOPS,
+                        startY = size.height - bottomPx,
+                        endY = size.height,
+                    )
+                } else {
+                    null
+                }
+            } else {
+                null
+            }
+
+            onDrawWithContent {
+                drawContent()
+                if (topBrush != null) {
                     drawRect(
-                        brush =
-                            Brush.verticalGradient(
-                                colorStops =
-                                    arrayOf(
-                                        0.0f to Color.Transparent,
-                                        0.3f to Color.Black.copy(alpha = 0.15f),
-                                        0.5f to Color.Black.copy(alpha = 0.4f),
-                                        0.7f to Color.Black.copy(alpha = 0.7f),
-                                        0.85f to Color.Black.copy(alpha = 0.9f),
-                                        1.0f to Color.Black,
-                                    ),
-                                startY = 0f,
-                                endY = topPx,
-                            ),
+                        brush = topBrush,
                         blendMode = BlendMode.DstIn,
                     )
                 }
-            }
-            if (hasBottom) {
-                val bottomPx = bottom.toPx()
-                if (bottomPx > 0f) {
+                if (bottomBrush != null) {
                     drawRect(
-                        brush =
-                            Brush.verticalGradient(
-                                colorStops =
-                                    arrayOf(
-                                        0.0f to Color.Black,
-                                        0.15f to Color.Black.copy(alpha = 0.9f),
-                                        0.3f to Color.Black.copy(alpha = 0.7f),
-                                        0.5f to Color.Black.copy(alpha = 0.4f),
-                                        0.7f to Color.Black.copy(alpha = 0.15f),
-                                        1.0f to Color.Transparent,
-                                    ),
-                                startY = size.height - bottomPx,
-                                endY = size.height,
-                            ),
+                        brush = bottomBrush,
                         blendMode = BlendMode.DstIn,
                     )
                 }

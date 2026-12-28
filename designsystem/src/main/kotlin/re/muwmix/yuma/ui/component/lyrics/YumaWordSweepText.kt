@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -72,12 +71,156 @@ internal class AlphaTransState {
     }
 }
 
+internal class WordRunScratch {
+    var wobbleActive: BooleanArray = BooleanArray(0)
+        private set
+    var wobbleCx: FloatArray = FloatArray(0)
+        private set
+    var wobbleTx: FloatArray = FloatArray(0)
+        private set
+    var wobbleSx: FloatArray = FloatArray(0)
+        private set
+
+    private var cachedGlowShadow: Shadow? = null
+    private var lastSweepColor: Color = Color.Unspecified
+    private var lastSweepLtrColors: List<Color>? = null
+    private var lastSweepRtlColors: List<Color>? = null
+    private var cachedWordBrush: Brush? = null
+    private var cachedWordBrushColor: Color = Color.Unspecified
+    private var cachedWordBrushIsRtl: Boolean = false
+    private var cachedWordBrushStartX: Float = Float.NaN
+    private var cachedWordBrushEndX: Float = Float.NaN
+    private var cachedMaskBrush: Brush? = null
+    private var cachedMaskBrushIsRtl: Boolean = false
+    private var cachedMaskBrushStartX: Float = Float.NaN
+    private var cachedMaskBrushEndX: Float = Float.NaN
+    private var cachedCharBrush: Brush? = null
+    private var cachedCharBrushColor: Color = Color.Unspecified
+    private var cachedCharBrushStartX: Float = Float.NaN
+    private var cachedCharBrushEndX: Float = Float.NaN
+
+    fun ensureGroups(count: Int) {
+        if (wobbleActive.size < count) {
+            wobbleActive = BooleanArray(count)
+            wobbleCx = FloatArray(count)
+            wobbleTx = FloatArray(count)
+            wobbleSx = FloatArray(count)
+        }
+    }
+
+    fun hasWobble(groupIndex: Int): Boolean =
+        groupIndex in wobbleActive.indices && wobbleActive[groupIndex]
+
+    fun getGlowShadow(color: Color, blurRadius: Float): Shadow {
+        val prev = cachedGlowShadow
+        if (prev != null && prev.color == color && prev.blurRadius == blurRadius) {
+            return prev
+        }
+        return Shadow(color = color, offset = Offset.Zero, blurRadius = blurRadius).also {
+            cachedGlowShadow = it
+        }
+    }
+
+    private fun sweepColors(color: Color, isRtl: Boolean): List<Color> {
+        if (color != lastSweepColor || lastSweepLtrColors == null || lastSweepRtlColors == null) {
+            val transparent = color.copy(alpha = 0f)
+            lastSweepColor = color
+            lastSweepLtrColors = listOf(color, transparent)
+            lastSweepRtlColors = listOf(transparent, color)
+        }
+        return if (isRtl) lastSweepRtlColors!! else lastSweepLtrColors!!
+    }
+
+    fun getMaskBrush(
+        isRtl: Boolean,
+        startX: Float,
+        endX: Float,
+    ): Brush {
+        val prev = cachedMaskBrush
+        if (prev != null &&
+            cachedMaskBrushIsRtl == isRtl &&
+            cachedMaskBrushStartX == startX &&
+            cachedMaskBrushEndX == endX
+        ) {
+            return prev
+        }
+        val colors = if (isRtl) WHITE_MASK_RTL else WHITE_MASK_LTR
+        return Brush.horizontalGradient(
+            colors = colors,
+            startX = startX,
+            endX = endX,
+        ).also {
+            cachedMaskBrush = it
+            cachedMaskBrushIsRtl = isRtl
+            cachedMaskBrushStartX = startX
+            cachedMaskBrushEndX = endX
+        }
+    }
+
+    fun getWordBrush(
+        color: Color,
+        isRtl: Boolean,
+        startX: Float,
+        endX: Float,
+    ): Brush {
+        val prev = cachedWordBrush
+        if (prev != null &&
+            cachedWordBrushColor == color &&
+            cachedWordBrushIsRtl == isRtl &&
+            cachedWordBrushStartX == startX &&
+            cachedWordBrushEndX == endX
+        ) {
+            return prev
+        }
+        return Brush.horizontalGradient(
+            colors = sweepColors(color, isRtl),
+            startX = startX,
+            endX = endX,
+        ).also {
+            cachedWordBrush = it
+            cachedWordBrushColor = color
+            cachedWordBrushIsRtl = isRtl
+            cachedWordBrushStartX = startX
+            cachedWordBrushEndX = endX
+        }
+    }
+
+    fun getCharSweepBrush(
+        color: Color,
+        startX: Float,
+        endX: Float,
+    ): Brush {
+        val prev = cachedCharBrush
+        if (prev != null &&
+            cachedCharBrushColor == color &&
+            cachedCharBrushStartX == startX &&
+            cachedCharBrushEndX == endX
+        ) {
+            return prev
+        }
+        return Brush.horizontalGradient(
+            colors = sweepColors(color, isRtl = false),
+            startX = startX,
+            endX = endX,
+        ).also {
+            cachedCharBrush = it
+            cachedCharBrushColor = color
+            cachedCharBrushStartX = startX
+            cachedCharBrushEndX = endX
+        }
+    }
+}
+
+private val WHITE_MASK_LTR = listOf(Color.White, Color.Transparent)
+private val WHITE_MASK_RTL = listOf(Color.Transparent, Color.White)
+
 internal class LinePlaybackTracker {
     var selected: Boolean = false
     var exitStartWallSec: Double? = null
     var exitSongSec: Double = 0.0
     var lastLineIndex: Int = -1
     val alphaTrans: AlphaTransState = AlphaTransState()
+    val scratch: WordRunScratch = WordRunScratch()
 }
 
 @Composable
@@ -234,6 +377,7 @@ internal fun YumaLyricsLineCanvas(
             exitSongSec = tracker.exitSongSec,
             style = style,
             layerPaint = layerPaint,
+            scratch = tracker.scratch,
             baseOpacity = lineOpacity,
             activeAlpha = visual.activeAlpha,
             glowFromPx = glowFromPx,
@@ -278,6 +422,7 @@ internal fun YumaLyricsLineCanvas(
                             exitSongSec = tracker.exitSongSec,
                             style = style,
                             layerPaint = layerPaint,
+                            scratch = tracker.scratch,
                             baseOpacity = decoVis,
                             activeAlpha = 1f,
                             glowFromPx = deco.fontSizePx * visual.glowRemRatio,
@@ -307,6 +452,7 @@ private fun DrawScope.drawWordRun(
     exitSongSec: Double,
     style: YumaLyricsStyle,
     layerPaint: Paint,
+    scratch: WordRunScratch,
     baseOpacity: Float,
     activeAlpha: Float,
     glowFromPx: Float,
@@ -318,18 +464,22 @@ private fun DrawScope.drawWordRun(
     val visual = tokens.visual
     val isExiting = exitSinceWallSec != null
 
-    val groupWobbles = ArrayList<Triple<Float, Float, Float>?>(groups.size)
-    for (gr in groups) {
+    scratch.ensureGroups(groups.size)
+    for (i in groups.indices) {
+        val gr = groups[i]
         if (motion.wobble.enabled && gr.wobbles && isLive && !isExiting) {
             val firstWord = words[gr.firstWordIndex]
             val wob = wobble(tSec - firstWord.startSec, motion.wobble, motion.ease, motion.easeInOut)
             if (abs(wob.second - 1f) > 1e-4f || abs(wob.first) > 1e-4f) {
-                groupWobbles.add(Triple(gr.centerX, wob.first * firstWord.fontSizePx, wob.second))
+                scratch.wobbleActive[i] = true
+                scratch.wobbleCx[i] = gr.centerX
+                scratch.wobbleTx[i] = wob.first * firstWord.fontSizePx
+                scratch.wobbleSx[i] = wob.second
             } else {
-                groupWobbles.add(null)
+                scratch.wobbleActive[i] = false
             }
         } else {
-            groupWobbles.add(null)
+            scratch.wobbleActive[i] = false
         }
     }
 
@@ -340,7 +490,6 @@ private fun DrawScope.drawWordRun(
     // Pass 1: dim layer
     for (word in words) {
         if (word.isBackground && bgAlphaFactor <= 0.001f) continue
-        val wobble = groupWobbles.getOrNull(word.groupIndex)
         val bgSlidePx = if (word.isBackground) {
             if (bgBlockHeightPx > 0f) -(1f - bgPhraseFactor) * bgBlockHeightPx else -(1f - bgPhraseFactor) * visual.backgroundSlideEm * word.fontSizePx
         } else {
@@ -349,7 +498,8 @@ private fun DrawScope.drawWordRun(
         val pass1Color = if (word.isBackground) bgDimColor else dimColor
         drawWordPass(
             word = word,
-            wobble = wobble,
+            scratch = scratch,
+            groupIndex = word.groupIndex,
             tSec = tSec,
             isLive = isLive,
             isExiting = isExiting,
@@ -378,7 +528,6 @@ private fun DrawScope.drawWordRun(
         )
         if (look.opacity <= 0f || look.end <= 0f) continue
 
-        val wobble = groupWobbles.getOrNull(word.groupIndex)
         val bgSlidePx = if (word.isBackground) {
             if (bgBlockHeightPx > 0f) -(1f - bgPhraseFactor) * bgBlockHeightPx else -(1f - bgPhraseFactor) * visual.backgroundSlideEm * word.fontSizePx
         } else {
@@ -393,9 +542,10 @@ private fun DrawScope.drawWordRun(
         if (shouldDrawGlow) {
             val glowAlpha = (look.glowAlpha * look.opacity * baseOpacity * (if (word.isBackground) bgAlphaFactor else 1f)).coerceIn(0f, 1f)
             val glowColor = style.textColor.copy(alpha = glowAlpha)
+            val glowShadow = scratch.getGlowShadow(glowColor, look.glowRadiusPx)
             val sigma = look.glowRadiusPx * 0.5f
             val pad = 3f * sigma
-            val rawBox = transformedWordRect(word, wobble)
+            val rawBox = transformedWordRect(word, scratch, word.groupIndex)
             val wordBox = if (bgSlidePx != 0f) rawBox.translate(0f, bgSlidePx) else rawBox
             val layerRect = Rect(
                 left = wordBox.left - pad,
@@ -406,36 +556,38 @@ private fun DrawScope.drawWordRun(
             if (isFullyLit) {
                 drawWordPass(
                     word = word,
-                    wobble = wobble,
+                    scratch = scratch,
+                    groupIndex = word.groupIndex,
                     tSec = tSec,
                     isLive = isLive,
                     isExiting = isExiting,
                     tokens = tokens,
                     color = glowColor,
                     brush = null,
-                    shadow = Shadow(color = glowColor, offset = Offset.Zero, blurRadius = look.glowRadiusPx),
+                    shadow = glowShadow,
                     translateY = bgSlidePx,
                 )
             } else {
                 drawContext.canvas.saveLayer(layerRect, layerPaint)
                 drawWordPass(
                     word = word,
-                    wobble = wobble,
+                    scratch = scratch,
+                    groupIndex = word.groupIndex,
                     tSec = tSec,
                     isLive = isLive,
                     isExiting = isExiting,
                     tokens = tokens,
                     color = glowColor,
                     brush = null,
-                    shadow = Shadow(color = glowColor, offset = Offset.Zero, blurRadius = look.glowRadiusPx),
+                    shadow = glowShadow,
                     translateY = bgSlidePx,
                 )
-                val maskBrush = buildWordSweepBrush(
+                val maskBrush = buildWordMaskBrush(
                     word = word,
                     wordBox = wordBox,
                     startFrac = look.start,
                     endFrac = look.end,
-                    color = Color.White,
+                    scratch = scratch,
                     originX = wordBox.left,
                 )
                 if (maskBrush != null) {
@@ -453,7 +605,8 @@ private fun DrawScope.drawWordRun(
         if (isFullyLit) {
             drawWordPass(
                 word = word,
-                wobble = wobble,
+                scratch = scratch,
+                groupIndex = word.groupIndex,
                 tSec = tSec,
                 isLive = isLive,
                 isExiting = isExiting,
@@ -466,7 +619,8 @@ private fun DrawScope.drawWordRun(
         } else {
             drawWordSweepPass(
                 word = word,
-                wobble = wobble,
+                scratch = scratch,
+                groupIndex = word.groupIndex,
                 tSec = tSec,
                 isLive = isLive,
                 isExiting = isExiting,
@@ -539,15 +693,17 @@ private fun DrawScope.drawInstrumentalBreak(
     val dim = visual.dimAlpha * lineOpacity
     val periodSec = visual.instrumentalDotWavePeriodSec.toDouble().coerceAtLeast(0.1)
     val leadSec = timing.instrumentalCollapseLeadSec.toDouble().coerceAtLeast(0.001)
-    val collapsePair = if (d > leadSec && e > d - leadSec) {
+    val collapseScale: Float
+    val collapseAlpha: Float
+    if (d > leadSec && e > d - leadSec) {
         val cp = ((e - (d - leadSec)) / leadSec).toFloat().coerceIn(0f, 1f)
         val c = motion.easeIn.at(cp)
-        (1f - c).coerceAtLeast(0f) to (1f - c).coerceIn(0f, 1f)
+        collapseScale = (1f - c).coerceAtLeast(0f)
+        collapseAlpha = (1f - c).coerceIn(0f, 1f)
     } else {
-        1f to 1f
+        collapseScale = 1f
+        collapseAlpha = 1f
     }
-    val collapseScale = collapsePair.first
-    val collapseAlpha = collapsePair.second
 
     for (i in 0 until 3) {
         val phase = 2.0 * PI * max(e, 0.0) / periodSec + i * visual.instrumentalDotPhaseOffsetRad
@@ -571,12 +727,15 @@ private fun DrawScope.drawInstrumentalBreak(
 
 private fun transformedWordRect(
     word: PreparedWord,
-    wobble: Triple<Float, Float, Float>?,
+    scratch: WordRunScratch,
+    groupIndex: Int,
 ): Rect {
-    if (wobble == null) {
+    if (!scratch.hasWobble(groupIndex)) {
         return Rect(word.x, word.y, word.x + word.width, word.y + word.height)
     }
-    val (cx, tx, sx) = wobble
+    val cx = scratch.wobbleCx[groupIndex]
+    val tx = scratch.wobbleTx[groupIndex]
+    val sx = scratch.wobbleSx[groupIndex]
     val left = cx + (word.x - cx) * sx + tx
     val right = cx + (word.x + word.width - cx) * sx + tx
     return Rect(minOf(left, right), word.y, maxOf(left, right), word.y + word.height)
@@ -609,12 +768,12 @@ internal fun computeSweepGradientBounds(
     }
 }
 
-private fun buildWordSweepBrush(
+private fun buildWordMaskBrush(
     word: PreparedWord,
     wordBox: Rect,
     startFrac: Float,
     endFrac: Float,
-    color: Color,
+    scratch: WordRunScratch,
     originX: Float,
 ): Brush? {
     val bounds = computeSweepGradientBounds(
@@ -624,9 +783,32 @@ private fun buildWordSweepBrush(
         endFrac = endFrac,
         originX = originX,
     ) ?: return null
-    val transparent = color.copy(alpha = 0f)
-    return Brush.horizontalGradient(
-        colors = if (bounds.isRtl) listOf(transparent, color) else listOf(color, transparent),
+    return scratch.getMaskBrush(
+        isRtl = bounds.isRtl,
+        startX = bounds.startX,
+        endX = bounds.endX,
+    )
+}
+
+private fun buildWordSweepBrush(
+    word: PreparedWord,
+    wordBox: Rect,
+    startFrac: Float,
+    endFrac: Float,
+    color: Color,
+    scratch: WordRunScratch,
+    originX: Float,
+): Brush? {
+    val bounds = computeSweepGradientBounds(
+        width = wordBox.width,
+        isRtl = word.isRtl,
+        startFrac = startFrac,
+        endFrac = endFrac,
+        originX = originX,
+    ) ?: return null
+    return scratch.getWordBrush(
+        color = color,
+        isRtl = bounds.isRtl,
         startX = bounds.startX,
         endX = bounds.endX,
     )
@@ -634,7 +816,8 @@ private fun buildWordSweepBrush(
 
 private fun DrawScope.drawWordPass(
     word: PreparedWord,
-    wobble: Triple<Float, Float, Float>?,
+    scratch: WordRunScratch,
+    groupIndex: Int,
     tSec: Double,
     isLive: Boolean,
     isExiting: Boolean,
@@ -650,10 +833,13 @@ private fun DrawScope.drawWordPass(
 
     val canUseLetters = word.useLetters && word.letterLayouts.size == word.text.length
     val effectiveShadow = shadow ?: Shadow.None
-    val effectiveBrush = brush ?: SolidColor(color)
-    withWobbleAndBounce(word, wobble, bounce, translateY) {
+    withWobbleAndBounce(word, scratch, groupIndex, bounce, translateY) {
         if (!canUseLetters) {
-            drawText(word.textLayout, brush = effectiveBrush, topLeft = Offset(word.x, word.y), shadow = effectiveShadow)
+            if (brush != null) {
+                drawText(word.textLayout, brush = brush, topLeft = Offset(word.x, word.y), shadow = effectiveShadow)
+            } else {
+                drawText(word.textLayout, color = color, topLeft = Offset(word.x, word.y), shadow = effectiveShadow)
+            }
         } else {
             val animateLetters = isLive && !isExiting
             val waves = if (animateLetters) {
@@ -690,10 +876,18 @@ private fun DrawScope.drawWordPass(
                         if (liftPx != 0f) translate(top = liftPx)
                         if (abs(scale - 1f) > 1e-4f) scale(scale, scale, pivot = pivot)
                     }) {
-                        drawText(charLayout, brush = effectiveBrush, topLeft = Offset(charX, charY), shadow = effectiveShadow)
+                        if (brush != null) {
+                            drawText(charLayout, brush = brush, topLeft = Offset(charX, charY), shadow = effectiveShadow)
+                        } else {
+                            drawText(charLayout, color = color, topLeft = Offset(charX, charY), shadow = effectiveShadow)
+                        }
                     }
                 } else {
-                    drawText(charLayout, brush = effectiveBrush, topLeft = Offset(charX, charY), shadow = effectiveShadow)
+                    if (brush != null) {
+                        drawText(charLayout, brush = brush, topLeft = Offset(charX, charY), shadow = effectiveShadow)
+                    } else {
+                        drawText(charLayout, color = color, topLeft = Offset(charX, charY), shadow = effectiveShadow)
+                    }
                 }
             }
         }
@@ -702,7 +896,8 @@ private fun DrawScope.drawWordPass(
 
 private fun DrawScope.drawWordSweepPass(
     word: PreparedWord,
-    wobble: Triple<Float, Float, Float>?,
+    scratch: WordRunScratch,
+    groupIndex: Int,
     tSec: Double,
     isLive: Boolean,
     isExiting: Boolean,
@@ -717,9 +912,9 @@ private fun DrawScope.drawWordSweepPass(
 
     val canUseLetters = word.useLetters && word.letterLayouts.size == word.text.length
     if (!canUseLetters) {
-        val wordBox = transformedWordRect(word, wobble)
-        val brush = buildWordSweepBrush(word, wordBox, look.start, look.end, litColor, originX = 0f) ?: return
-        withWobbleAndBounce(word, wobble, bounce, translateY) {
+        val wordBox = transformedWordRect(word, scratch, groupIndex)
+        val brush = buildWordSweepBrush(word, wordBox, look.start, look.end, litColor, scratch, originX = 0f) ?: return
+        withWobbleAndBounce(word, scratch, groupIndex, bounce, translateY) {
             drawText(word.textLayout, brush = brush, topLeft = Offset(word.x, word.y), shadow = Shadow.None)
         }
         return
@@ -739,9 +934,8 @@ private fun DrawScope.drawWordSweepPass(
     }
     val n = word.text.length.coerceAtLeast(1).toFloat()
     val elapsed = tSec - word.startSec
-    val transparent = litColor.copy(alpha = 0f)
 
-    withWobbleAndBounce(word, wobble, bounce, translateY) {
+    withWobbleAndBounce(word, scratch, groupIndex, bounce, translateY) {
         for (idx in word.text.indices) {
             val charLayout = word.letterLayouts[idx]
             val charX = word.x + word.letterStartXs[idx]
@@ -773,10 +967,10 @@ private fun DrawScope.drawWordSweepPass(
                 if (abs(scale - 1f) > 1e-4f) scale(scale, scale, pivot = pivot)
             }) {
                 if (xs >= charW) {
-                    drawText(charLayout, brush = SolidColor(litColor), topLeft = Offset(charX, charY), shadow = Shadow.None)
+                    drawText(charLayout, color = litColor, topLeft = Offset(charX, charY), shadow = Shadow.None)
                 } else {
-                    val brush = Brush.horizontalGradient(
-                        colors = listOf(litColor, transparent),
+                    val brush = scratch.getCharSweepBrush(
+                        color = litColor,
                         startX = xs,
                         endX = xe,
                     )
@@ -789,19 +983,23 @@ private fun DrawScope.drawWordSweepPass(
 
 private inline fun DrawScope.withWobbleAndBounce(
     word: PreparedWord,
-    wobble: Triple<Float, Float, Float>?,
+    scratch: WordRunScratch,
+    groupIndex: Int,
     bounce: Pair<Float, Float>?,
     translateY: Float = 0f,
     block: DrawScope.() -> Unit,
 ) {
-    if (wobble == null && bounce == null && translateY == 0f) {
+    val hasWobble = scratch.hasWobble(groupIndex)
+    if (!hasWobble && bounce == null && translateY == 0f) {
         block()
         return
     }
     withTransform({
         if (translateY != 0f) translate(top = translateY)
-        if (wobble != null) {
-            val (cx, tx, sx) = wobble
+        if (hasWobble) {
+            val cx = scratch.wobbleCx[groupIndex]
+            val tx = scratch.wobbleTx[groupIndex]
+            val sx = scratch.wobbleSx[groupIndex]
             if (tx != 0f) translate(left = tx)
             if (abs(sx - 1f) > 1e-4f) scale(sx, 1f, pivot = Offset(cx, word.y + word.height * 0.5f))
         }
