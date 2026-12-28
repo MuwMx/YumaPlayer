@@ -29,6 +29,12 @@ kotlin {
     jvmToolchain(21)
 }
 
+composeCompiler {
+    stabilityConfigurationFiles.add(
+        rootProject.layout.projectDirectory.file("compose_compiler_config.conf")
+    )
+}
+
 dependencies {
     implementation(libs.compose.runtime)
     implementation(libs.compose.foundation)

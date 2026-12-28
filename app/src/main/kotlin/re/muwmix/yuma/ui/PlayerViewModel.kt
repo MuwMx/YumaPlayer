@@ -22,6 +22,7 @@ import re.muwmix.yuma.models.ParsedIntentAction
 import re.muwmix.yuma.repository.LyricsRepository
 import re.muwmix.yuma.search.AddSearchHistoryUseCase
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.player.video.TrackVideoKey
 import re.muwmix.yuma.ui.state.PlayerEvent
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.state.QueueUiState
@@ -34,6 +35,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -45,6 +47,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -102,6 +105,29 @@ class PlayerViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(PlayerUiState())
     val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
+
+    val trackVideoKey: StateFlow<TrackVideoKey> = uiState
+        .map { state ->
+            TrackVideoKey(
+                trackUrl = state.trackUrl,
+                title = state.title,
+                artist = state.artist,
+                durationMs = state.durationMs,
+            )
+        }
+        .distinctUntilChanged()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = uiState.value.let { state ->
+                TrackVideoKey(
+                    trackUrl = state.trackUrl,
+                    title = state.title,
+                    artist = state.artist,
+                    durationMs = state.durationMs,
+                )
+            },
+        )
 
     val appearanceStateHolder = AppearanceStateHolder(
         coroutineScope = viewModelScope,

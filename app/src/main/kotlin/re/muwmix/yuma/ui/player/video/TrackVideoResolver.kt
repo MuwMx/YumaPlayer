@@ -31,6 +31,14 @@ private const val TRACK_SWITCH_DEBOUNCE_MS = 500L
 private val videoLookupMutex = Mutex()
 
 @Immutable
+data class TrackVideoKey(
+    val trackUrl: String = "",
+    val title: String = "",
+    val artist: String = "",
+    val durationMs: Long = 0L,
+)
+
+@Immutable
 internal data class ResolvedTrackVideo(
     val omv: ResolvedMusicVideoCounterpart? = null,
     val streams: VideoStreams? = null,
@@ -45,39 +53,53 @@ internal val LocalResolvedTrackVideo = staticCompositionLocalOf<ResolvedTrackVid
 internal fun rememberResolvedTrackVideo(
     state: PlayerUiState,
     forceTrackEnabled: Boolean = false,
+): ResolvedTrackVideo = rememberResolvedTrackVideo(
+    key = TrackVideoKey(
+        trackUrl = state.trackUrl,
+        title = state.title,
+        artist = state.artist,
+        durationMs = state.durationMs,
+    ),
+    forceTrackEnabled = forceTrackEnabled,
+)
+
+@Composable
+internal fun rememberResolvedTrackVideo(
+    key: TrackVideoKey,
+    forceTrackEnabled: Boolean = false,
 ): ResolvedTrackVideo {
     val (youtubeVideoEnabled) = rememberPreference(YouTubeVideoEnabledKey, defaultValue = true)
     val (autoPlayVideoMode) = rememberPreference(AutoPlayVideoModeKey, defaultValue = true)
 
-    val isTrackVideoEnabled = forceTrackEnabled || YouTubeVideoModeState.isVideoEnabledForTrack(state.trackUrl, autoPlayVideoMode)
+    val isTrackVideoEnabled = forceTrackEnabled || YouTubeVideoModeState.isVideoEnabledForTrack(key.trackUrl, autoPlayVideoMode)
 
-    var resolvedOmv by remember(state.trackUrl) { mutableStateOf<ResolvedMusicVideoCounterpart?>(null) }
-    var resolvedStreams by remember(state.trackUrl) { mutableStateOf<VideoStreams?>(null) }
+    var resolvedOmv by remember(key.trackUrl) { mutableStateOf<ResolvedMusicVideoCounterpart?>(null) }
+    var resolvedStreams by remember(key.trackUrl) { mutableStateOf<VideoStreams?>(null) }
 
-    LaunchedEffect(state.trackUrl, youtubeVideoEnabled) {
+    LaunchedEffect(key.trackUrl, youtubeVideoEnabled) {
         resolvedOmv = null
         resolvedStreams = null
-        if (!youtubeVideoEnabled || state.trackUrl.isBlank()) {
+        if (!youtubeVideoEnabled || key.trackUrl.isBlank()) {
             return@LaunchedEffect
         }
         delay(TRACK_SWITCH_DEBOUNCE_MS)
-        val videoLookupId = SpotifyPlaceholders.youtubeIdFor(state.trackUrl)
+        val videoLookupId = SpotifyPlaceholders.youtubeIdFor(key.trackUrl)
         if (videoLookupId.isBlank() || videoLookupId.startsWith("spotify:")) {
             return@LaunchedEffect
         }
-        val durationSec = (state.durationMs / 1000L).toInt().takeIf { it > 0 }
-        val artists = state.artist.split(',', '&').map { it.trim() }.filter { it.isNotBlank() }
-        Timber.tag("YumaVideo").d("resolveOmv start track=${state.trackUrl} lookup=$videoLookupId")
+        val durationSec = (key.durationMs / 1000L).toInt().takeIf { it > 0 }
+        val artists = key.artist.split(',', '&').map { it.trim() }.filter { it.isNotBlank() }
+        Timber.tag("YumaVideo").d("resolveOmv start track=${key.trackUrl} lookup=$videoLookupId")
         val counterpart = videoLookupMutex.withLock {
             MusicVideoResolver.resolveMusicVideo(
                 songId = videoLookupId,
-                title = state.title,
+                title = key.title,
                 artists = artists,
                 durationSec = durationSec,
             )
         }
-        Timber.tag("YumaVideo").d("resolveOmv done track=${state.trackUrl} target=${counterpart?.targetVideoId}")
-        YouTubeVideoModeState.setOmvAvailable(state.trackUrl, counterpart != null)
+        Timber.tag("YumaVideo").d("resolveOmv done track=${key.trackUrl} target=${counterpart?.targetVideoId}")
+        YouTubeVideoModeState.setOmvAvailable(key.trackUrl, counterpart != null)
         resolvedOmv = counterpart
     }
 

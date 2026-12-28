@@ -497,9 +497,9 @@ private fun PlayerOverlayScope(
     scrollVisibilityFactor: Float,
     modifier: Modifier = Modifier,
 ) {
-    val playerUiState by playerViewModel.uiState.collectAsStateWithLifecycle()
+    val trackVideoKey by playerViewModel.trackVideoKey.collectAsStateWithLifecycle()
     val resolvedVideo = rememberResolvedTrackVideo(
-        playerUiState,
+        key = trackVideoKey,
         forceTrackEnabled = YouTubeVideoModeState.isFullscreen,
     )
     CompositionLocalProvider(LocalResolvedTrackVideo provides resolvedVideo) {

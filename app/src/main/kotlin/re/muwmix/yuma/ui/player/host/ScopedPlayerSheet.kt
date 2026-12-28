@@ -7,6 +7,7 @@ package re.muwmix.yuma.ui.player.host
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,11 +54,6 @@ internal fun ScopedPlayerSheet(
     val database = playerConnection?.database
 
     var showArtistChoiceSheet by rememberSaveable { mutableStateOf(false) }
-    val currentMetadata by playerConnection?.mediaMetadata?.collectAsStateWithLifecycle()
-        ?: remember { mutableStateOf(playerConnection?.service?.currentMediaMetadata?.value) }
-    val artists = remember(currentMetadata?.artists) {
-        currentMetadata?.artists.orEmpty().filter { !it.id.isNullOrBlank() }
-    }
 
     CompositionLocalProvider(LocalParsedLyrics provides playerViewModel.parsedLyrics) {
         UnifiedPlayerSheetV2(
@@ -71,6 +67,9 @@ internal fun ScopedPlayerSheet(
                     playerConnection?.startRadioSeamlessly()
                 }
                 is PlayerAction.OpenArtist -> {
+                    val currentMetadata = playerConnection?.mediaMetadata?.value
+                        ?: playerConnection?.service?.currentMediaMetadata?.value
+                    val artists = currentMetadata?.artists.orEmpty().filter { !it.id.isNullOrBlank() }
                     if (artists.size > 1) {
                         showArtistChoiceSheet = true
                     } else {
@@ -100,6 +99,9 @@ internal fun ScopedPlayerSheet(
                     }
                 }
                 is PlayerAction.OpenAlbum -> {
+                    val currentMetadata = playerConnection?.mediaMetadata?.value
+                        ?: playerConnection?.service?.currentMediaMetadata?.value
+                    val artists = currentMetadata?.artists.orEmpty().filter { !it.id.isNullOrBlank() }
                     val album =
                         playerConnection?.service?.currentMediaMetadata?.value?.album
                             ?: currentMetadata?.album
@@ -158,10 +160,48 @@ internal fun ScopedPlayerSheet(
         )
     }
 
-    PlayerArtistChoiceSheet(
+    ScopedArtistChoiceSheet(
         isVisible = showArtistChoiceSheet,
+        playerConnection = playerConnection,
+        playerViewModel = playerViewModel,
+        navController = navController,
+        onDismiss = { showArtistChoiceSheet = false },
+    )
+}
+
+@Composable
+private fun ScopedArtistChoiceSheet(
+    isVisible: Boolean,
+    playerConnection: PlayerConnection?,
+    playerViewModel: PlayerViewModel,
+    navController: NavController,
+    onDismiss: () -> Unit,
+) {
+    val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val database = playerConnection?.database
+    var lastMetadata by remember {
+        mutableStateOf(
+            playerConnection?.mediaMetadata?.value
+                ?: playerConnection?.service?.currentMediaMetadata?.value,
+        )
+    }
+    if (isVisible) {
+        val collectedMetadata by playerConnection?.mediaMetadata?.collectAsStateWithLifecycle()
+            ?: remember { mutableStateOf(playerConnection?.service?.currentMediaMetadata?.value) }
+        LaunchedEffect(collectedMetadata) {
+            lastMetadata = collectedMetadata
+        }
+    }
+    val artists = remember(lastMetadata?.artists) {
+        lastMetadata?.artists.orEmpty().filter { !it.id.isNullOrBlank() }
+    }
+
+    PlayerArtistChoiceSheet(
+        isVisible = isVisible,
         artists = artists,
         onArtistSelect = { id ->
+            val currentMetadata = lastMetadata
             val selectedArtist = artists.firstOrNull { it.id == id }
             if (SpotifyPageTargets.isYouTubeArtistId(id)) {
                 playerViewModel.requestSheetCollapse()
@@ -184,6 +224,6 @@ internal fun ScopedPlayerSheet(
                 }
             }
         },
-        onDismiss = { showArtistChoiceSheet = false },
+        onDismiss = onDismiss,
     )
 }
