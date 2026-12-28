@@ -29,10 +29,21 @@ import re.muwmix.yuma.utils.resolver.PinnedStreamFormat
 import re.muwmix.yuma.utils.resolver.PlaybackClientSelector
 import re.muwmix.yuma.utils.resolver.PlaybackStreamUrlDecipher
 import timber.log.Timber
+import java.util.Locale
 
 internal object PlaybackFallbackLadderResolver {
     private const val TAG = "PlaybackFallbackLadderResolver"
     private const val DISABLE_VISIONOS_FAST_START = false
+
+    private fun isContentOrAgeCheckStatus(status: String): Boolean {
+        val upper = status.uppercase(Locale.US)
+        return upper == "CONTENT_CHECK_REQUIRED" || upper == "AGE_CHECK_REQUIRED"
+    }
+
+    private fun formatStatusFailureMessage(failure: PlaybackErrorMapper.PlaybackGateFailure): String {
+        val reason = failure.reason?.takeIf { it.isNotBlank() }
+        return if (reason != null) "${failure.status}: $reason" else failure.status
+    }
 
     suspend fun resolve(
         videoId: String,
@@ -168,6 +179,7 @@ internal object PlaybackFallbackLadderResolver {
 
         val botDetectedClients = mutableSetOf<String>()
         var gateFailure: PlaybackErrorMapper.PlaybackGateFailure? = null
+        var contentOrAgeCheckFailure: PlaybackErrorMapper.PlaybackGateFailure? = null
 
         fun authMode(): String =
             when {
@@ -349,6 +361,13 @@ internal object PlaybackFallbackLadderResolver {
                             )
                     } else if (isBotDetection) {
                         botDetectedClients.add(PlaybackClientSelector.describeClient(client))
+                    } else if (isContentOrAgeCheckStatus(playabilityStatus.status)) {
+                        contentOrAgeCheckFailure =
+                            PlaybackErrorMapper.PlaybackGateFailure(
+                                clientName = PlaybackClientSelector.describeClient(client),
+                                status = playabilityStatus.status,
+                                reason = playabilityStatus.reason,
+                            )
                     }
                     if (re.muwmix.yuma.BuildConfig.DEBUG) {
                         re.muwmix.yuma.playback.PlaybackTiming.log(
@@ -403,6 +422,20 @@ internal object PlaybackFallbackLadderResolver {
                 throw BotDetectionPlaybackException(
                     videoId = videoId,
                     clients = botDetectedClients.toSet(),
+                )
+            }
+            contentOrAgeCheckFailure?.let { failure ->
+                val message = formatStatusFailureMessage(failure)
+                Timber.tag(TAG).w(
+                    "Playback blocked for %s via %s (%s); not masking with earlier login gate",
+                    videoId,
+                    failure.clientName,
+                    message,
+                )
+                throw PlaybackException(
+                    message,
+                    null,
+                    PlaybackException.ERROR_CODE_REMOTE_ERROR,
                 )
             }
             gateFailure?.let { failure ->
@@ -461,6 +494,21 @@ internal object PlaybackFallbackLadderResolver {
                 throw BotDetectionPlaybackException(
                     videoId = videoId,
                     clients = botDetectedClients.toSet(),
+                )
+            }
+
+            contentOrAgeCheckFailure?.let { failure ->
+                val message = formatStatusFailureMessage(failure)
+                Timber.tag(TAG).w(
+                    "Playback blocked for %s via %s (%s); not masking with earlier login gate",
+                    videoId,
+                    failure.clientName,
+                    message,
+                )
+                throw PlaybackException(
+                    message,
+                    null,
+                    PlaybackException.ERROR_CODE_REMOTE_ERROR,
                 )
             }
 
