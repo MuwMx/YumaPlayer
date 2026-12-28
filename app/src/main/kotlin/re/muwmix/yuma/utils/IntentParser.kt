@@ -98,6 +98,7 @@ object IntentParser {
 
     private fun parseDeepLink(intent: Intent): ParsedIntentAction? {
         val uri = intent.data ?: intent.extras?.getString(Intent.EXTRA_TEXT)?.let { Uri.parse(it) } ?: return null
+        if (!uri.isHierarchical) return null
 
         val authority = uri.authority?.lowercase()
         if (uri.scheme.equals("yuma", ignoreCase = true) && authority == "together") {
@@ -143,6 +144,7 @@ object IntentParser {
     }
 
     private fun Uri.requestsShuffledPlayback(): Boolean {
+        if (!isHierarchical) return false
         val value = getQueryParameter("shuffle")?.trim()?.lowercase(Locale.US) ?: return false
         return value == "1" || value == "true"
     }
