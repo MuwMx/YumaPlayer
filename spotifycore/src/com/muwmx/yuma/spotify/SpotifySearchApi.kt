@@ -201,17 +201,17 @@ object SpotifySearchApi {
         entity: SpotifyProto,
         vararg fallbackMessages: SpotifyProto?,
     ): String? {
-        SpotifySpclientMetadata.spotifyArtwork(entity.text(3))?.let { return it }
-        entity.texts(3).firstNotNullOfOrNull(SpotifySpclientMetadata::spotifyArtwork)?.let { return it }
-
-        val candidates = buildList {
-            add(entity)
-            fallbackMessages.filterNotNull().forEach(::add)
-        }
-        for (candidate in candidates) {
-            extractArtworkFromProto(candidate, depth = 0)?.let { return it }
-        }
-        return null
+        val raw =
+            SpotifySpclientMetadata.spotifyArtwork(entity.text(3))
+                ?: entity.texts(3).firstNotNullOfOrNull(SpotifySpclientMetadata::spotifyArtwork)
+                ?: run {
+                    val candidates = buildList {
+                        add(entity)
+                        fallbackMessages.filterNotNull().forEach(::add)
+                    }
+                    candidates.firstNotNullOfOrNull { extractArtworkFromProto(it, depth = 0) }
+                }
+        return SpotifySpclientMetadata.largestSpotifyImage(raw)
     }
 
     private fun extractArtworkFromProto(

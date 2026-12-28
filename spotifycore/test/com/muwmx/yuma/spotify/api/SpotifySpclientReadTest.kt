@@ -748,6 +748,26 @@ class SpotifySpclientReadTest {
     }
 
     @Test
+    fun `resolveSearchArtworkUrl upgrades small scdn sizes and preserves non-cdn urls`() {
+        val hash = "a".repeat(24)
+        val mediumAlbumEntity = SpotifyProto(proto { writeString(3, "spotify:image:ab67616d00001e02$hash") })
+        assertEquals(
+            "https://i.scdn.co/image/ab67616d0000b273$hash",
+            SpotifySearchApi.resolveSearchArtworkUrl(mediumAlbumEntity),
+        )
+
+        val smallAlbumEntity = SpotifyProto(proto { writeString(3, "https://i.scdn.co/image/ab67616d00004851$hash") })
+        assertEquals(
+            "https://i.scdn.co/image/ab67616d0000b273$hash",
+            SpotifySearchApi.resolveSearchArtworkUrl(smallAlbumEntity),
+        )
+
+        val nonCdnUrl = "https://example.com/images/ab67616d00004851$hash.jpg"
+        val nonCdnEntity = SpotifyProto(proto { writeString(3, nonCdnUrl) })
+        assertEquals(nonCdnUrl, SpotifySearchApi.resolveSearchArtworkUrl(nonCdnEntity))
+    }
+
+    @Test
     fun `sanitizeLogMessage redacts bearer tokens client-token headers and long token strings`() {
         val raw =
             "HTTP 403 Authorization: Bearer BQD1234567890abcdefghijklmnopqrstuvwxyz " +
