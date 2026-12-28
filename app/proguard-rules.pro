@@ -102,8 +102,12 @@
 # Keep queue-related classes to prevent serialization issues in release builds
 -keep class re.muwmix.yuma.models.PersistQueue { *; }
 -keep class re.muwmix.yuma.models.PersistPlayerState { *; }
+-keep class re.muwmix.yuma.models.MediaMetadata { *; }
+-keep class re.muwmix.yuma.models.MediaMetadata$* { *; }
 -keep class re.muwmix.yuma.models.QueueData { *; }
+-keep class re.muwmix.yuma.models.QueueData$* { *; }
 -keep class re.muwmix.yuma.models.QueueType { *; }
+-keep class re.muwmix.yuma.models.QueueType$* { *; }
 -keep class re.muwmix.yuma.playback.queues.** { *; }
 
 # Keep serialization methods for queue persistence
