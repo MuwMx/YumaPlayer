@@ -1813,7 +1813,6 @@
     <string name="monochrome_streaming_notice">Monochrome поддерживает только стриминг FLAC. Для скачивания файлов FLAC необходимо настроить Qobuz.</string>
     <string name="monochrome_captcha_title">Проверка соединения</string>
     <string name="monochrome_captcha_subtitle">Пройдите проверку, чтобы продолжить воспроизведение lossless.</string>
-
     <!-- Audio Pass -->
     <string name="audiopass_hub_title">Audio Pass</string>
     <string name="audiopass_title_first">ЦАП и</string>
@@ -1933,7 +1932,6 @@
     <string name="audiopass_offer_title">Некоторые функции мешают</string>
     <string name="audiopass_offer_body">Passthrough работает только когда звук не изменяется эффектами. Сейчас включены:</string>
     <string name="audiopass_offer_keep">Оставить как есть</string>
-
     <string name="audio_lab_transitions_title">Переходы</string>
     <string name="transitions_title">Переходы</string>
     <string name="transitions_enabled_title">Включить переходы</string>
@@ -2033,7 +2031,6 @@
     <string name="screen_orientation_auto">Авто</string>
     <string name="screen_orientation_portrait">Портретная</string>
     <string name="screen_orientation_landscape">Альбомная</string>
-
     <!-- Spotify Transfer -->
     <string name="spotify_transfer_title">Перенос из Spotify</string>
     <string name="spotify_transfer_desc">Импорт в YouTube Music</string>

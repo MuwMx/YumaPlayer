@@ -1386,8 +1386,8 @@
     <string name="set_first_lyrics_provider">Provedor de letras preferido</string>
     <string name="audio_quality_max">Máxima (beta)</string>
     <string name="percentage_format">%d%%</string>
-    <string name="import_online">Importar playlists "m3u"</string>
-    <string name="import_csv">Importar playlists "csv"</string>
+    <string name="import_online">Importar playlists m3u</string>
+    <string name="import_csv">Importar playlists csv</string>
     <string name="playlist_add_local_to_synced_note">Observação: adicionar músicas locais a playlists sincronizadas/remotas não é compatível. Qualquer outra combinação é válida</string>
     <string name="auto_download_on_like">Baixar automaticamente ao curtir</string>
     <string name="auto_download_on_like_desc">Baixar músicas automaticamente quando você as curtir</string>
@@ -1416,9 +1416,9 @@
     <string name="storage_cache_clear_warning">Mantenha o Yuma aberto enquanto os arquivos de cache são removidos.</string>
     <string name="storage_size_ratio">%1$s / %2$s</string>
     <string name="sensitivity_percentage">%1$d%%</string>
-    <string name="clear_song_cache_dialog">  Tem certeza de que deseja limpar todas as músicas em cache?</string>
-    <string name="clear_image_cache_dialog">  Tem certeza de que deseja limpar todas as imagens em cache?</string>
-    <string name="clear_downloads_dialog">  Tem certeza de que deseja limpar todos os downloads?</string>
+    <string name="clear_song_cache_dialog">Tem certeza de que deseja limpar todas as músicas em cache?</string>
+    <string name="clear_image_cache_dialog">Tem certeza de que deseja limpar todas as imagens em cache?</string>
+    <string name="clear_downloads_dialog">Tem certeza de que deseja limpar todos os downloads?</string>
     <string name="canvas_cache">Cache de canvas</string>
     <string name="clear_canvas_cache">Limpar cache de canvas</string>
     <string name="clear_canvas_cache_dialog">Tem certeza de que deseja limpar todo o canvas em cache?</string>

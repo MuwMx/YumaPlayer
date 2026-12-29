@@ -1573,9 +1573,9 @@
     <string name="storage_cache_clear_warning">キャッシュファイルの削除中はYumaを開いたままにしてね。</string>
     <string name="storage_size_ratio">%1$s / %2$s</string>
     <string name="sensitivity_percentage">%1$d%%</string>
-    <string name="clear_song_cache_dialog">  キャッシュ済みの曲をすべてクリアする？</string>
-    <string name="clear_image_cache_dialog">  キャッシュ済み画像をすべてクリアする？</string>
-    <string name="clear_downloads_dialog">  すべてのダウンロードをクリアする？</string>
+    <string name="clear_song_cache_dialog">キャッシュ済みの曲をすべてクリアする？</string>
+    <string name="clear_image_cache_dialog">キャッシュ済み画像をすべてクリアする？</string>
+    <string name="clear_downloads_dialog">すべてのダウンロードをクリアする？</string>
     <string name="canvas_cache">Canvasキャッシュ</string>
     <string name="clear_canvas_cache">Canvasキャッシュをクリア</string>
     <string name="clear_canvas_cache_dialog">キャッシュ済みCanvasをすべてクリアする？</string>
