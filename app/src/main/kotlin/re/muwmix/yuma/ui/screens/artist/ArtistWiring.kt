@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Icon
@@ -48,6 +49,8 @@ import re.muwmix.yuma.ui.screens.artist.ArtistAction
 import re.muwmix.yuma.ui.screens.artist.ArtistBlockState
 import re.muwmix.yuma.ui.screens.artist.ArtistEvent
 import re.muwmix.yuma.ui.screens.artist.ArtistViewModel
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 
 @Composable
 fun rememberArtistUiState(
@@ -196,21 +199,33 @@ fun LazyListScope.artistShimmerItem(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 24.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                            .padding(horizontal = 20.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    val actionButtonShape =
+                        rememberYumaCardShape(LocalYumaDesignTokens.current, radiusOverrideDp = 24f)
                     ButtonPlaceholder(
                         modifier =
                             Modifier
-                                .weight(1f)
-                                .height(48.dp),
+                                .size(48.dp),
+                        shape = actionButtonShape,
                     )
                     ButtonPlaceholder(
                         modifier =
                             Modifier
                                 .weight(1f)
                                 .height(48.dp),
+                        shape = actionButtonShape,
                     )
+                    repeat(2) {
+                        ButtonPlaceholder(
+                            modifier =
+                                Modifier
+                                    .size(48.dp),
+                            shape = actionButtonShape,
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(32.dp))
