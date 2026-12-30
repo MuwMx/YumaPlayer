@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -50,6 +51,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImagePainter
 import coil3.compose.rememberAsyncImagePainter
 import kotlinx.coroutines.delay
 import kotlin.math.abs
@@ -89,6 +91,7 @@ internal fun PlayerImmersiveCoverCarousel(
     val resolvedVideo = LocalResolvedTrackVideo.current
     val canvasGlassState = LocalCanvasGlassState.current
     val autoCap = remember(context) { YouTubeVideoModeState.computeAutoCap(context) }
+    val placeholder = painterResource(id = state.placeholderResId)
 
     val configuration = LocalConfiguration.current
     val fallbackScreenWidthPx = with(density) { configuration.screenWidthDp.dp.roundToPx() }
@@ -174,6 +177,9 @@ internal fun PlayerImmersiveCoverCarousel(
                     )
                 }
                 val slotPainter = rememberAsyncImagePainter(model = slotRequest)
+                val slotPainterState by slotPainter.state.collectAsState()
+                val isPlaceholderFallback =
+                    slotUrl == null || slotPainterState is AsyncImagePainter.State.Error
                 val isCurrent = slot.step == carousel.step
                 val isVideoActive = isCurrent && isCurrentVideoActive
                 val isVideoReady = isVideoActive && hasValidVideoFrame
@@ -190,7 +196,9 @@ internal fun PlayerImmersiveCoverCarousel(
                 )
 
                 val showCover = !hideCoverBehindLiveMedia
-                val showVideo = isVideoActive && omv != null && streams != null
+                val videoOmv = if (isVideoActive) omv else null
+                val videoStreams = if (isVideoActive) streams else null
+                val showVideo = videoOmv != null && videoStreams != null
                 if (showCover || showVideo) {
                     Box(
                         modifier = Modifier
@@ -204,26 +212,47 @@ internal fun PlayerImmersiveCoverCarousel(
                             .artworkBottomFade(combinedArtworkFadeProvider)
                     ) {
                         if (showCover) {
-                            Image(
-                                painter = slotPainter,
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .graphicsLayer {
-                                        val o = carousel.offsetOf(slot)
-                                        val hideForMorph = isCurrent && state.isImmersiveEnabled && (coverMorphState?.isMorphActive() == true)
-                                        alpha = if (hideForMorph) 0f else 1f
-                                        translationX = -o * size.width * CoverParallax
-                                    },
-                                contentScale = ContentScale.Crop,
-                                alignment = Alignment.TopCenter
-                            )
+                            if (isPlaceholderFallback) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .graphicsLayer {
+                                            val o = carousel.offsetOf(slot)
+                                            val hideForMorph = isCurrent && state.isImmersiveEnabled && (coverMorphState?.isMorphActive() == true)
+                                            alpha = if (hideForMorph) 0f else 1f
+                                            translationX = -o * size.width * CoverParallax
+                                        },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Image(
+                                        painter = placeholder,
+                                        contentDescription = null,
+                                        modifier = Modifier.fillMaxSize(0.5f),
+                                        contentScale = ContentScale.Fit,
+                                    )
+                                }
+                            } else {
+                                Image(
+                                    painter = slotPainter,
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .graphicsLayer {
+                                            val o = carousel.offsetOf(slot)
+                                            val hideForMorph = isCurrent && state.isImmersiveEnabled && (coverMorphState?.isMorphActive() == true)
+                                            alpha = if (hideForMorph) 0f else 1f
+                                            translationX = -o * size.width * CoverParallax
+                                        },
+                                    contentScale = ContentScale.Crop,
+                                    alignment = Alignment.TopCenter
+                                )
+                            }
                         }
                         if (showVideo) {
                             YouTubeVideoSurface(
-                                videoId = omv.targetVideoId,
-                                streams = streams,
-                                positionMap = omv.positionMap,
+                                videoId = videoOmv.targetVideoId,
+                                streams = videoStreams,
+                                positionMap = videoOmv.positionMap,
                                 lyricsOffsetMs = state.lyricsSyncOffset.toLong(),
                                 isPlaying = state.isPlaying,
                                 isOverlayVisible = isOverlayVisible,

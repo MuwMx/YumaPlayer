@@ -317,9 +317,10 @@ fun PlayerCoverCard(
                         }
                     }
 
+                    val isPlaceholderFallback =
+                        slotUrl == null || slotPainterState is AsyncImagePainter.State.Error
                     val displayPainter: Painter? = when {
-                        slotUrl == null -> placeholder
-                        slotPainterState is AsyncImagePainter.State.Error -> placeholder
+                        isPlaceholderFallback -> null
                         slotPainterState is AsyncImagePainter.State.Success ->
                             (slotPainterState as AsyncImagePainter.State.Success).painter
                         else -> null
@@ -334,7 +335,24 @@ fun PlayerCoverCard(
                                 alpha = (1f - abs(o) * 0.5f).coerceIn(0f, 1f)
                             }
                     ) {
-                        if (displayPainter != null) {
+                        if (isPlaceholderFallback) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer {
+                                        alpha = if (coverMorphState?.isMorphActive() == true) 0f else 1f
+                                    }
+                                    .background(slotPlaceholderBg),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Image(
+                                    painter = placeholder,
+                                    contentDescription = if (isCurrent) stringResource(R.string.album_art_large) else null,
+                                    modifier = Modifier.fillMaxSize(0.5f),
+                                    contentScale = ContentScale.Fit,
+                                )
+                            }
+                        } else if (displayPainter != null) {
                             Image(
                                 painter = displayPainter,
                                 contentDescription = if (isCurrent) stringResource(R.string.album_art_large) else null,
@@ -397,17 +415,35 @@ fun PlayerCoverCard(
             }
         } else {
             val isCanvasActive = canvasHostEnabled && canvasState.isCanvasEnabled && canvasState.artwork != null
-            val bgPainter = previousPainter ?: currentPainter ?: placeholder
-            Image(
-                painter = bgPainter,
-                contentDescription = null,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        alpha = if (coverMorphState?.isMorphActive() == true) 0f else 1f
-                    },
-                contentScale = ContentScale.Crop,
-            )
+            val bgPainter = previousPainter ?: currentPainter
+            if (bgPainter != null) {
+                Image(
+                    painter = bgPainter,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            alpha = if (coverMorphState?.isMorphActive() == true) 0f else 1f
+                        },
+                    contentScale = ContentScale.Crop,
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            alpha = if (coverMorphState?.isMorphActive() == true) 0f else 1f
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(
+                        painter = placeholder,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(0.5f),
+                        contentScale = ContentScale.Fit,
+                    )
+                }
+            }
 
             if (currentPainter != null && currentPainter != previousPainter) {
                 Image(
