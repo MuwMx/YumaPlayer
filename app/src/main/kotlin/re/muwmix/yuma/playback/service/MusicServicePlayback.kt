@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import re.muwmix.yuma.MainActivity
 import re.muwmix.yuma.constants.AutoSkipNextOnErrorKey
 import re.muwmix.yuma.constants.LosslessOnlyModeKey
+import re.muwmix.yuma.constants.LosslessWifiOnlyKey
 import re.muwmix.yuma.constants.MaxSongCacheSizeKey
 import re.muwmix.yuma.constants.PlaybackSource
 import re.muwmix.yuma.constants.SongCacheQuality
@@ -65,6 +66,7 @@ import re.muwmix.yuma.storage.StorageLocationRepository
 import re.muwmix.yuma.utils.AuthScopedCacheValue
 import re.muwmix.yuma.utils.StreamUrlCache
 import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.isLowDataModeActive
 import timber.log.Timber
 import java.io.IOException
 import java.io.InterruptedIOException
@@ -214,6 +216,8 @@ internal fun MusicService.resolvePlaybackDataSpec(
             songCacheQuality = songCacheQuality,
         )
     val effectiveSource = sourcePlan.effectiveSource
+    val skipLosslessForNetwork = effectiveSource == PlaybackSource.FLAC &&
+        isLowDataModeActive(dataStore.get(LosslessWifiOnlyKey, false))
     val cacheFlacOverride = sourcePlan.flacQualityOverride
     val cacheYtOverride = sourcePlan.ytQualityOverride
 
@@ -228,7 +232,7 @@ internal fun MusicService.resolvePlaybackDataSpec(
     val primaryVersionedKey = streamCacheKey(mediaId, effectiveSource)
     val knownContentLength = getOrResolveContentLength(targetKey = primaryVersionedKey, mediaId = mediaId, storedFormat = null)
 
-    if (effectiveSource == PlaybackSource.FLAC) {
+    if (effectiveSource == PlaybackSource.FLAC && !skipLosslessForNetwork) {
         val flacStart = android.os.SystemClock.elapsedRealtime()
         val flacDataSpec = resolveFlacPlaybackDataSpec(
             dataSpec = dataSpec,
@@ -248,7 +252,7 @@ internal fun MusicService.resolvePlaybackDataSpec(
         }
     }
 
-    if (effectiveSource == PlaybackSource.FLAC && dataStore.get(LosslessOnlyModeKey, false)) {
+    if (effectiveSource == PlaybackSource.FLAC && !skipLosslessForNetwork && dataStore.get(LosslessOnlyModeKey, false)) {
         throw IOException("Lossless stream unavailable (FLAC-only mode)")
     }
 

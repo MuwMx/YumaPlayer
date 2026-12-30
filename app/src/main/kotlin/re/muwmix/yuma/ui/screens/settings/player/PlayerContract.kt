@@ -24,6 +24,7 @@ import re.muwmix.yuma.constants.FlacDownloadQualityKey
 import re.muwmix.yuma.constants.FlacQuality
 import re.muwmix.yuma.constants.FlacStreamingQualityKey
 import re.muwmix.yuma.constants.LosslessOnlyModeKey
+import re.muwmix.yuma.constants.LosslessWifiOnlyKey
 import re.muwmix.yuma.constants.LowDataModeKey
 import re.muwmix.yuma.constants.MemoryCacheToggleKey
 import re.muwmix.yuma.constants.PauseOnDeviceMuteKey
@@ -64,6 +65,7 @@ internal object PlayerContract {
     val AutomixTransitionDuration = AutomixTransitionDurationKey
     val EnableLossless = EnableLosslessKey
     val LosslessOnlyMode = LosslessOnlyModeKey
+    val LosslessWifiOnly = LosslessWifiOnlyKey
     val MemoryCacheToggle = MemoryCacheToggleKey
     val DownloadLocationUri = DownloadLocationUriKey
     val QobuzAppId = QobuzAppIdKey
@@ -76,6 +78,7 @@ internal object PlayerContract {
 data class PlayerSettingsUiState(
     val playbackSource: PlaybackSource = PlaybackSource.YT_MUSIC,
     val losslessOnlyMode: Boolean = false,
+    val losslessWifiOnly: Boolean = false,
     val flacStreamingQuality: FlacQuality = FlacQuality.CD,
     val flacDownloadQuality: FlacQuality = FlacQuality.HI_RES,
     val audioQuality: AudioQuality = AudioQuality.AUTO,
@@ -115,6 +118,7 @@ data class PlayerSettingsUiActions(
     val onPlaybackSourceChange: (PlaybackSource) -> Unit = {},
     val onEnableLosslessChange: (Boolean) -> Unit = {},
     val onLosslessOnlyModeChange: (Boolean) -> Unit = {},
+    val onLosslessWifiOnlyChange: (Boolean) -> Unit = {},
     val onFlacStreamingQualityChange: (FlacQuality) -> Unit = {},
     val onFlacDownloadQualityChange: (FlacQuality) -> Unit = {},
     val onAudioQualityChange: (AudioQuality) -> Unit = {},

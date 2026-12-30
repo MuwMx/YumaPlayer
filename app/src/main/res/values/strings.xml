@@ -1346,6 +1346,8 @@
     <string name="enable_lossless">Enable Lossless</string>
     <string name="lossless_only_mode">FLAC only</string>
     <string name="lossless_only_mode_desc">Skip lossy fallback</string>
+    <string name="lossless_wifi_only">Wi-Fi only</string>
+    <string name="lossless_wifi_only_desc">Use Opus on mobile data</string>
     <string name="qobuz_app_id">Qobuz App ID</string>
     <string name="qobuz_app_secret">Qobuz App Secret</string>
     <string name="qobuz_user_auth_token">Qobuz User Auth Token</string>

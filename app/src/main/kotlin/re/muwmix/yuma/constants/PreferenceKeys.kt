@@ -865,6 +865,7 @@ val DeletedSpotifyCopyIdsKey = stringSetPreferencesKey("deleted_spotify_copy_ids
 val HideYtmLikedSongsKey = booleanPreferencesKey("hide_ytm_liked_songs")
 val EnableLosslessKey = booleanPreferencesKey("enable_lossless")
 val LosslessOnlyModeKey = booleanPreferencesKey("losslessOnlyMode")
+val LosslessWifiOnlyKey = booleanPreferencesKey("losslessWifiOnly")
 val EnableMonochromeKey = booleanPreferencesKey("enable_monochrome")
 val EnableQobuzKey = booleanPreferencesKey("enable_qobuz")
 val MonochromeServersKey = stringPreferencesKey("monochrome_servers")

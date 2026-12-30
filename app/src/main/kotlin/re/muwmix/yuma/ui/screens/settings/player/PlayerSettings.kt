@@ -59,6 +59,7 @@ import re.muwmix.yuma.constants.FlacDownloadQualityKey
 import re.muwmix.yuma.constants.FlacQuality
 import re.muwmix.yuma.constants.FlacStreamingQualityKey
 import re.muwmix.yuma.constants.LosslessOnlyModeKey
+import re.muwmix.yuma.constants.LosslessWifiOnlyKey
 import re.muwmix.yuma.constants.LowDataModeKey
 import re.muwmix.yuma.constants.MemoryCacheToggleKey
 import re.muwmix.yuma.constants.PauseOnDeviceMuteKey
@@ -170,6 +171,7 @@ fun PlayerSettings(navController: NavController) {
 
     val (_, onEnableLosslessChange) = rememberPreference(EnableLosslessKey, false)
     val (losslessOnlyMode, onLosslessOnlyModeChange) = rememberPreference(LosslessOnlyModeKey, false)
+    val (losslessWifiOnly, onLosslessWifiOnlyChange) = rememberPreference(LosslessWifiOnlyKey, false)
     val (memoryCacheToggle, onMemoryCacheToggleChange) = rememberPreference(MemoryCacheToggleKey, false)
     val (youtubeVideoEnabled, onYoutubeVideoEnabledChange) = rememberPreference(YouTubeVideoEnabledKey, defaultValue = true)
     val (videoQuality, onVideoQualityChange) = rememberEnumPreference(VideoQualityKey, defaultValue = VideoQuality.AUTO)
@@ -221,6 +223,7 @@ fun PlayerSettings(navController: NavController) {
     val state = PlayerSettingsUiState(
         playbackSource = playbackSource,
         losslessOnlyMode = losslessOnlyMode,
+        losslessWifiOnly = losslessWifiOnly,
         flacStreamingQuality = flacStreamingQuality,
         flacDownloadQuality = flacDownloadQuality,
         audioQuality = audioQuality,
@@ -266,6 +269,7 @@ fun PlayerSettings(navController: NavController) {
             onPlaybackSourceChange = onPlaybackSourceChange,
             onEnableLosslessChange = onEnableLosslessChange,
             onLosslessOnlyModeChange = onLosslessOnlyModeChange,
+            onLosslessWifiOnlyChange = onLosslessWifiOnlyChange,
             onFlacStreamingQualityChange = onFlacStreamingQualityChange,
             onFlacDownloadQualityChange = onFlacDownloadQualityChange,
             onAudioQualityChange = onAudioQualityChange,

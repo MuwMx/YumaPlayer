@@ -667,6 +667,15 @@ internal fun PlayerLosslessSection(
                 )
             }
             item {
+                SwitchPreference(
+                    title = { Text(stringResource(R.string.lossless_wifi_only)) },
+                    description = stringResource(R.string.lossless_wifi_only_desc),
+                    icon = { Icon(painterResource(R.drawable.wifi_proxy), null) },
+                    checked = state.losslessWifiOnly,
+                    onCheckedChange = actions.onLosslessWifiOnlyChange,
+                )
+            }
+            item {
                 EnumListPreference(
                     title = { Text(stringResource(R.string.flac_streaming_quality)) },
                     icon = { Icon(painterResource(R.drawable.graphic_eq), null) },

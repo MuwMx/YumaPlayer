@@ -51,6 +51,7 @@ import re.muwmix.yuma.utils.YTPlayerUtils
 import re.muwmix.yuma.utils.resolver.PinnedStreamFormat
 import re.muwmix.yuma.utils.get
 import re.muwmix.yuma.utils.isLocalMediaId
+import re.muwmix.yuma.utils.isLowDataModeActive
 import re.muwmix.yuma.utils.retryWithoutPlaybackLoginContext
 import okhttp3.OkHttpClient
 import timber.log.Timber
@@ -256,6 +257,8 @@ internal class StreamPrefetcher(
         val isMetered = netState.isMetered
         val bypassFlac = netState.bypassFlac
         val effectiveSource = netState.effectiveSource
+        val skipLosslessForNetwork = effectiveSource == PlaybackSource.FLAC &&
+            delegate.context.isLowDataModeActive(delegate.dataStore.get(LosslessWifiOnlyKey, false))
         val metadata = mediaItem.metadata
         val cacheKey = "${mediaId}_${effectiveSource.name}"
 
@@ -274,7 +277,7 @@ internal class StreamPrefetcher(
             downloadClient = dataSourceFactories.extractorMediaOkHttpClient
         } else {
             var resolvedFlac = false
-            if (!bypassFlac && effectiveSource == PlaybackSource.FLAC) {
+            if (!bypassFlac && effectiveSource == PlaybackSource.FLAC && !skipLosslessForNetwork) {
                 val flacQuality = delegate.dataStore.get(FlacStreamingQualityKey, FlacQuality.CD.name).toEnum(FlacQuality.CD)
                 val song = delegate.database.song(mediaId).firstOrNull() ?: metadata?.let { delegate.createTransientSong(it) }
                 if (song != null) {
@@ -324,7 +327,7 @@ internal class StreamPrefetcher(
                     }
                 }
             }
-            if (!resolvedFlac && effectiveSource == PlaybackSource.FLAC &&
+            if (!resolvedFlac && effectiveSource == PlaybackSource.FLAC && !skipLosslessForNetwork &&
                 delegate.dataStore.get(LosslessOnlyModeKey, false)
             ) {
                 return

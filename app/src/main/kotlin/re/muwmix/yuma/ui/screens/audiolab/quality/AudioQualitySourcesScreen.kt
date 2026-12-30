@@ -44,6 +44,7 @@ import re.muwmix.yuma.constants.FlacQuality
 import re.muwmix.yuma.constants.FlacStreamingQualityKey
 import re.muwmix.yuma.constants.LosslessOnlyModeKey
 import re.muwmix.yuma.constants.LosslessProviderOrderKey
+import re.muwmix.yuma.constants.LosslessWifiOnlyKey
 import re.muwmix.yuma.constants.MemoryCacheToggleKey
 import re.muwmix.yuma.constants.MonochromeServersKey
 import re.muwmix.yuma.constants.MonochromeSessionExpiresKey
@@ -76,6 +77,7 @@ fun AudioQualitySourcesScreen(
     val qobuzAccountState by qobuzAccountViewModel.uiState.collectAsStateWithLifecycle()
     val (enableLossless, onEnableLosslessChange) = rememberPreference(EnableLosslessKey, false)
     val (losslessOnlyMode, onLosslessOnlyModeChange) = rememberPreference(LosslessOnlyModeKey, false)
+    val (losslessWifiOnly, onLosslessWifiOnlyChange) = rememberPreference(LosslessWifiOnlyKey, false)
     val (playbackSource, onPlaybackSourceChange) = rememberEnumPreference(PlaybackSourceKey, PlaybackSource.YT_MUSIC)
     val (enableMonochrome, onEnableMonochromeChange) = rememberPreference(EnableMonochromeKey, true)
     val (monochromeServers, onMonochromeServersChange) = rememberPreference(MonochromeServersKey, "")
@@ -202,6 +204,15 @@ fun AudioQualitySourcesScreen(
                         icon = { Icon(painterResource(R.drawable.album), null) },
                         checked = losslessOnlyMode,
                         onCheckedChange = onLosslessOnlyModeChange,
+                    )
+                }
+                item {
+                    SwitchPreference(
+                        title = { Text(stringResource(R.string.lossless_wifi_only)) },
+                        description = stringResource(R.string.lossless_wifi_only_desc),
+                        icon = { Icon(painterResource(R.drawable.wifi_proxy), null) },
+                        checked = losslessWifiOnly,
+                        onCheckedChange = onLosslessWifiOnlyChange,
                     )
                 }
                 item {
