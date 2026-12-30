@@ -183,7 +183,6 @@ internal fun LocalSongScanSheet(
     YumaPopupSheet(
         visible = visible,
         onDismiss = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -287,7 +286,7 @@ internal fun LocalSongScanSheet(
                             Box(
                                 modifier =
                                     Modifier
-                                        .clip(cardShape)
+                                        .clip(pillShape)
                                         .background(
                                             if (hasStoragePermission) {
                                                 MaterialTheme.colorScheme.primaryContainer

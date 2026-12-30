@@ -16,6 +16,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,9 +30,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.SearchBar
-import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -46,6 +44,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -67,6 +66,8 @@ import re.muwmix.yuma.localmedia.SupportedLocalAudio
 import re.muwmix.yuma.playback.queues.ListQueue
 import re.muwmix.yuma.ui.component.LibraryEmptyState
 import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.TopSearch
+import re.muwmix.yuma.ui.component.YumaIconButton
 import re.muwmix.yuma.ui.component.YumaTrackRow
 import re.muwmix.yuma.ui.component.YumaCollapsingScaffold
 import re.muwmix.yuma.ui.component.rememberCollapseProgress
@@ -105,7 +106,9 @@ fun LocalSongScreen(
     val collapseProgressState = rememberCollapseProgress(listState)
     var showScanSheet by rememberSaveable { mutableStateOf(false) }
     var isSearchActive by rememberSaveable { mutableStateOf(false) }
-    var query by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue())
+    }
     val (sortDescending, onSortDescendingChange) = rememberPreference(LocalSongsSortDescendingKey, true)
     val (sortTypeName, onSortTypeNameChange) = rememberPreference(LocalSongsSortTypeKey, LocalSongSortType.MODIFIED.name)
     val (minimumDurationSeconds, onMinimumDurationSecondsChange) =
@@ -194,9 +197,9 @@ fun LocalSongScreen(
             }
         }
 
-    val visibleSongs by remember(songs, query, sortType, sortDescending, collator) {
+    val visibleSongs by remember(songs, query.text, sortType, sortDescending, collator) {
         derivedStateOf {
-            val normalizedQuery = query.trim()
+            val normalizedQuery = query.text.trim()
             val supportedSongs =
                 songs.filter { song ->
                     SupportedLocalAudio.isSupportedMimeType(song.format?.mimeType)
@@ -254,13 +257,13 @@ fun LocalSongScreen(
             onBack = navController::navigateUp,
             progressProvider = { collapseProgressState.value },
             actions = {
-                IconButton(onClick = { isSearchActive = true }) {
+                YumaIconButton(onClick = { isSearchActive = true }) {
                     Icon(
                         painter = painterResource(R.drawable.ic_search),
                         contentDescription = stringResource(R.string.search),
                     )
                 }
-                IconButton(onClick = { showScanSheet = true }) {
+                YumaIconButton(onClick = { showScanSheet = true }) {
                     Icon(
                         painter = painterResource(R.drawable.ic_settings),
                         contentDescription = stringResource(R.string.settings),
@@ -270,53 +273,51 @@ fun LocalSongScreen(
             searchBar =
                 if (isSearchActive) {
                     {
-                        SearchBar(
-                            inputField = {
-                                SearchBarDefaults.InputField(
-                                    query = query,
-                                    onQueryChange = { query = it },
-                                    onSearch = { isSearchActive = false },
-                                    expanded = false,
-                                    onExpandedChange = {},
-                                    placeholder = {
-                                        Text(text = stringResource(R.string.search_library))
-                                    },
-                                    leadingIcon = {
-                                        IconButton(
-                                            onClick = {
-                                                query = ""
-                                                isSearchActive = false
-                                            },
-                                        ) {
-                                            Icon(
-                                                painter = painterResource(R.drawable.ic_arrow_right),
-                                                contentDescription = stringResource(R.string.back_button_desc),
-                                                modifier = Modifier.graphicsLayer(scaleX = -1f),
-                                            )
-                                        }
-                                    },
-                                    trailingIcon =
-                                        if (query.isNotEmpty()) {
-                                            {
-                                                IconButton(onClick = { query = "" }) {
-                                                    Icon(
-                                                        painter = painterResource(R.drawable.close),
-                                                        contentDescription = stringResource(R.string.close),
-                                                    )
-                                                }
-                                            }
-                                        } else {
-                                            null
-                                        },
-                                )
-                            },
-                            expanded = false,
-                            onExpandedChange = {},
+                        TopSearch(
+                            query = query,
+                            onQueryChange = { query = it },
+                            onSearch = { isSearchActive = false },
+                            active = false,
+                            onActiveChange = {},
+                            searchContentDescription = stringResource(R.string.search),
+                            suggestionsAvailableDescription =
+                                stringResource(R.string.content_desc_suggestions_available),
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp)
-                                    .padding(top = 8.dp, bottom = 4.dp),
+                                    .padding(horizontal = SettingsDimensions.SpaceXS)
+                                    .padding(bottom = SettingsDimensions.SpaceXS),
+                            windowInsets = WindowInsets(0, 0, 0, 0),
+                            placeholder = {
+                                Text(text = stringResource(R.string.search_library))
+                            },
+                            leadingIcon = {
+                                YumaIconButton(
+                                    onClick = {
+                                        query = TextFieldValue()
+                                        isSearchActive = false
+                                    },
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_arrow_right),
+                                        contentDescription = stringResource(R.string.back_button_desc),
+                                        modifier = Modifier.graphicsLayer(scaleX = -1f),
+                                    )
+                                }
+                            },
+                            trailingIcon =
+                                if (query.text.isNotEmpty()) {
+                                    {
+                                        YumaIconButton(onClick = { query = TextFieldValue() }) {
+                                            Icon(
+                                                painter = painterResource(R.drawable.close),
+                                                contentDescription = stringResource(R.string.close),
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    null
+                                },
                         ) {}
                     }
                 } else {
@@ -352,7 +353,7 @@ fun LocalSongScreen(
                             playerConnection.playQueue(
                                 ListQueue(
                                     title =
-                                        if (query.isBlank()) {
+                                        if (query.text.isBlank()) {
                                             context.getString(R.string.local_history)
                                             } else {
                                             context.getString(R.string.queue_searched_songs)
@@ -371,9 +372,9 @@ fun LocalSongScreen(
                     contentType = CONTENT_TYPE_HEADER,
                 ) {
                     LibraryEmptyState(
-                        iconRes = if (query.isBlank()) R.drawable.music_note else R.drawable.ic_search,
-                        titleRes = if (query.isBlank()) R.string.local_songs_empty_title else R.string.local_songs_no_matches_title,
-                        subtitleRes = if (query.isBlank()) R.string.local_songs_empty_desc else R.string.local_songs_no_matches_desc,
+                        iconRes = if (query.text.isBlank()) R.drawable.music_note else R.drawable.ic_search,
+                        titleRes = if (query.text.isBlank()) R.string.local_songs_empty_title else R.string.local_songs_no_matches_title,
+                        subtitleRes = if (query.text.isBlank()) R.string.local_songs_empty_desc else R.string.local_songs_no_matches_desc,
                         modifier = Modifier.padding(horizontal = SettingsDimensions.ScreenHorizontalPadding, vertical = 24.dp),
                     )
                 }
@@ -393,7 +394,7 @@ fun LocalSongScreen(
                                 playerConnection.playQueue(
                                     ListQueue(
                                         title =
-                                            if (query.isBlank()) {
+                                            if (query.text.isBlank()) {
                                                 context.getString(R.string.local_history)
                                             } else {
                                                 context.getString(R.string.queue_searched_songs)

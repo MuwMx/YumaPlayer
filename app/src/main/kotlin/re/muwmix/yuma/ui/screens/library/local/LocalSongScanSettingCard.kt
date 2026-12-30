@@ -47,6 +47,8 @@ internal fun LocalSongScanSettingCard(
     val tokens = LocalYumaDesignTokens.current
     val cardRadius = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
     val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = cardRadius)
+    val actionRadius = (tokens.cornerRadiusDp * (SettingsDimensions.ButtonCornerRadius.value / 16f)).coerceAtMost(32f)
+    val actionShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = actionRadius)
     val iconRadius = (tokens.cornerRadiusDp * (SettingsDimensions.LibrarySmallRadius.value / 16f)).coerceAtMost(32f)
     val iconShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = iconRadius)
     Column(
@@ -107,12 +109,12 @@ internal fun LocalSongScanSettingCard(
                                     pressedScale = SettingsAnimations.PressScale,
                                     onClick = onActionClick,
                                 )
-                                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
+                                .yumaHardShadow(shape = actionShape, enabled = tokens.hardShadowEnabled)
                                 .yumaGlassCard(
-                                    shape = cardShape,
+                                    shape = actionShape,
                                     backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
                                 )
-                                .clip(cardShape),
+                                .clip(actionShape),
                         contentAlignment = Alignment.Center,
                     ) {
                         Row(
