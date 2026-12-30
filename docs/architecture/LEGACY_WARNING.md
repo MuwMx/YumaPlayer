@@ -12,10 +12,10 @@ All paths below were verified by direct directory and file reads. Cross-referenc
 
 ## 1. Tech-Debt Reporting Format (Mandatory)
 
-When an agent finds an issue inside a frozen zone, it must not fix it. It must append a single-line record:
+When an agent finds an issue inside a frozen zone, it must not fix it. It must append one single-line record using the canonical format (no multi-line entries):
 
 ```text
-[TECH-DEBT] <module/file>: <issue> | trigger: <conditions> | risk: <failure_mode> | do_not_touch_until: <condition>
+[TECH-DEBT] <path>: <issue> | trigger: <conditions> | risk: <failure_mode> | do_not_touch_until: <condition>
 ```
 
 Example:

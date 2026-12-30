@@ -96,7 +96,7 @@ Network DTOs, Database Entities, Domain Models, and UI States **must be distinct
 
 ### 6.4 Explicit Lazy Layout Keys, Content Types & Prefetch
 
-All `LazyColumn`, `LazyRow`, and `LazyVerticalGrid` items **MUST specify an explicit, unique `key` and `contentType`**. Horizontal carousels (`LazyRow`) must configure `LazyLayoutPrefetchStrategy(nestedPrefetchItemCount = 4)` (and `6` for grids) via `rememberLazyListState` / `rememberLazyGridState` to prevent frame drops during fast vertical scrolling (see `YUMA_RULES.md` §10):
+Lazy layout policy (explicit `key`, `contentType`, and `LazyLayoutPrefetchStrategy`) is defined in [YUMA_RULES.md](YUMA_RULES.md) §10. Implementation idiom:
 
 ```kotlin
 val rowState = rememberLazyListState(
@@ -126,10 +126,14 @@ val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
 ## 7. Concurrency & Coroutines
 
-- **Dispatcher Assignment:**
-  - `Dispatchers.IO` — Network calls, File I/O, and Database queries.
-  - `Dispatchers.Default` — Heavy CPU calculations, palette extraction, and complex parsing.
-  - `Dispatchers.Main` — UI updates and light state changes.
+Dispatcher assignment (`Dispatchers.IO` for network/disk/database, `Dispatchers.Default` for CPU-heavy parsing and palette extraction, no `runBlocking` on the main thread) is defined in [YUMA_RULES.md](YUMA_RULES.md) §5.
+
+```kotlin
+suspend fun loadSongs(): List<Song> = withContext(Dispatchers.IO) {
+    repository.getSongs()
+}
+```
+
 - **No Async Work in Composables:** Never launch long-running background tasks directly inside Composable lifecycle blocks (`LaunchedEffect`). Delegate work to ViewModels.
 - **Structured Concurrency:** Always execute coroutines within established scopes (`viewModelScope`, `coroutineScope`).
 

@@ -1,6 +1,6 @@
 # Yuma Design System — Tokenized & Pixel Art Theme (`YDS_PIXEL`)
 
-**Status:** Active (branch `feat/ui-tokens-customizer`)  
+**Status:** Active  
 **Companion to:** [YDS.md](YDS.md)
 
 YumaPlayer supports runtime visual customization through `YumaDesignTokens` (`LocalYumaDesignTokens`), enabling three distinct material modes on top of the shared YDS component library.

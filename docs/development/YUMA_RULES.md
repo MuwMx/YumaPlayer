@@ -17,6 +17,7 @@ If a rule conflicts with an implementation, the rule takes precedence.
 - **No Duplicate Implementations:** Reuse existing abstractions, helpers, and components before creating new ones.
 - **Fail Gracefully:** Errors must be mapped to structured UI states (`Error`), never swallowed silently or causing unhandled crashes.
 - **File Length Limit:** Production source files should generally target under 250 lines. Large or multi-responsibility files must be decomposed into SRP-compliant subcomponents, coordinators, and state holders without compromising architecture (see §1.1 for split vs cohesion criteria).
+- **New Responsibility = New File First (No Dump-Then-Split):** New responsibilities (screen, parser, provider, auth handler, animation driver, cache store, test suite) start in their own dedicated file/module from the first commit. Existing files receive only minimal wiring. Do not grow an existing file with a new responsibility and split it later.
 
 ### 1.1 Split Criteria (SRP, not line count)
 - Split by reasons to change, not by ruler. Monolith = mixes auth, cache, parsing, UI-state or different lifecycles.
@@ -94,6 +95,7 @@ If a rule conflicts with an implementation, the rule takes precedence.
 - **No Hidden Conventions:** Do not introduce undocumented conventions.
 - **Centralized Decisions:** Long-term project decisions belong in `docs/`, not in pull request discussions or commit messages.
 - **Doc Hygiene (Keep Entry Docs Lean):** Keep overview and onboarding docs concise with short pointers; place detailed rules, thresholds, and examples in topic docs under `docs/` and avoid duplicating rules across files.
+- **Tried & Reverted:** When an approach is tried and reverted (for example due to lag, visual regression, or broken invariants), add a short note in the relevant doc stating what was tried, why it failed, and what replaced it, so agents do not retry dead ends.
 
 ---
 
@@ -152,63 +154,71 @@ If a rule conflicts with an implementation, the rule takes precedence.
   - When a test fails, determine whether the implementation or the test violates the intended contract. Update or remove a test only when its expected behavior is demonstrably obsolete. Never weaken or delete a valid regression test merely to make the suite pass.
   - Do not re-run expensive Gradle tasks if the underlying source code was not modified.
   - Always report explicitly: what was verified via CLI, what was skipped, and what requires physical device testing.
----
-
-## 10. Runtime, GPU & Media Performance Guardrails
-
-- **Hardware-Tiered Blur & Downscaling:** Runtime blur must be routed through the unified `BlurEffectCache` / `GlassBlurQuality` pipeline (`designsystem/src/main/kotlin/re/muwmix/yuma/ui/component/glass/BlurEffectCache.kt`, `GlassKit.kt`) and respect device GPU capability (`BlurQuality.LOW` / `GlassBlurQuality.LOW` by default on mid-range SoCs, `HIGH` restricted to flagship SoCs or `MEDIA_PERFORMANCE_CLASS >= S`). In `LOW` mode, downscale render buffers early (`>= 2f` radius → `2x`, `>= 32f` → `4x`) and disable multi-pass progressive/bleed effects. When blur is disabled (`disableBlur == true`, `radius <= 0.5f`, or API < S), `BlurEffectCache.get(...)` returns `null` so callers skip offscreen blur layers with zero active blur passes.
-- **Scoped `Offscreen` & Redraw Isolation:** Never keep `CompositingStrategy.Offscreen` permanently enabled on `HorizontalPager`, carousels, or lists at rest. Enable `Offscreen` strictly during active swipe/wipe transitions (`fraction > 0f`) and use `CompositingStrategy.ModulateAlpha` for item fades. Isolate continuously animating nodes (equalizers, canvas visualizers, active covers) inside clipped `RenderNode` / `graphicsLayer` boundaries so they do not invalidate sibling glass surfaces.
-- **Content Occlusion & Refresh Rate Gating:** Expose a global `LocalAppContentObscured` state (`derivedStateOf { playerSheetProgress > 0.001f }`). While obscured or in background (`Lifecycle.State < STARTED`), pause all underlying background animations, shaders, and high-refresh-rate (`120Hz`) requests. Background ambient shaders must tick at `<= 30Hz` (`33ms`).
-- **Zero-Recomposition Top-Level State & Insets:** Never read rapidly changing playback states (`isPlaying`, `mediaMetadata`, `currentPosition`) or `currentBackStackEntryAsState()` directly inside top-level screen bodies (`HomeScreen`). Pass state down as stable lambda providers (`() -> T`). Use `systemBarsIgnoringVisibility` / `statusBarsIgnoringVisibility` with `@NonRestartableComposable` for layout padding instead of live animating `WindowInsets.systemBars`.
-- **Lazy List Prefetch & Typing:** In addition to explicit `key`, every `LazyColumn`, `LazyRow`, and `LazyVerticalGrid` must specify `contentType`. Horizontal carousels (`LazyRow`) must configure `LazyLayoutPrefetchStrategy(nestedPrefetchItemCount = 4)` (and `6` for grids) to prevent frame drops during fast vertical scrolling.
-- **Zero-Allocation Draw & Monotonic Playback Clock:** Never allocate `Paint`, `Path`, `Brush`, or `Shader` inside `onDraw` — cache them in `drawWithCache` or quantized caches. Extrapolate seekbar and synced lyrics positions from monotonic clock deltas (`elapsedRealtime` / `currentAnimationTimeMillis * speed`) rather than polling `player.currentPosition` every frame.
-- **Image Sizing & Tiered Memory Trim:** Configure Coil `ImageLoader` with an explicit `MemoryCache` cap (`<= 0.30` of RAM), `Precision.INEXACT`, and explicit target `size(...)` matching container bounds (never decode full-size 1200px bitmaps into 52dp list rows). Use `allowHardware(false)` for bitmap transformations. Implement tiered cleanup in `Application.onTrimMemory`: `TRIM_MEMORY_BACKGROUND` → clear memory cache, `UI_HIDDEN` → trim to `1/4`, `RUNNING_LOW` → trim to `1/2`.
 
 ---
+## 10. Performance, GPU & Media Guardrails
 
-## 11. 120Hz Rendering, Memory & Lifecycle Rules (Target Standard)
+> Canonical source for Lazy layout (`key` + `contentType` + `LazyLayoutPrefetchStrategy`), thread dispatch (§5: `Dispatchers.IO` / `Dispatchers.Default`, no `runBlocking`), and 120fps/GPU rules. Other documents reference this section instead of duplicating it.
 
-> **Target Standard (for new code & upcoming refactors):** The rules in this section define target engineering standards rather than already-implemented mechanisms in `main` (such as `compose_compiler_config.conf`, `LocalAppContentObscured`, `AppMemory`, `WindowRecomposer` `durationScale`, or adaptive `settle-omega`). They supplement `§8` and `§10` without overriding `§8` Agent Freeze Policy (`LEGACY_WARNING.md` C4/C5/C6) or `§9` (no unit tests on spring physics or subjective timings).
-
-- **Obscured-Gating of Background Content:** Infinite tickers, motion covers, background animations, and obscured chrome must suspend work when covered by the player or a sheet (target pattern: `LocalAppContentObscured` / `chromeObscured` at thresholds `progress > 0.001f` and `>= 0.6f`).
-- **`glassRoot` `RenderNode` Freeze During Transitions:** During player sheet movement or active `SharedTransitionLayout` transitions, disable new backdrop frame captures (`isActive = false`) and reuse the last captured `RenderNode`.
-- **Conditional Placement Instead of `alpha = 0f`:** Gate heavy hidden branches and alternative player modes or overlays via `derivedStateOf` and skip `placeable.place(...)` below the visibility threshold (`0.01f`).
-- **Targeted `CompositingStrategy`:** Enable `CompositingStrategy.Offscreen` only within the active transition or fade window (`0.001f < p < 0.999f`); use `CompositingStrategy.ModulateAlpha` for simple alpha fades, and omit `Offscreen` when a solid `fadeColor` overlay can be used.
-- **Draw-Phase State Reads:** Read all 60/120Hz continuous progress values (scroll, swipes, seekbar, accent color blending) strictly via lambdas (`() -> Float` / `() -> Color`) inside `graphicsLayer {}`, `drawBehind`, or `Canvas` — never during Composition.
-- **Compiler-Level Stability:** Pin stability for standard collections (`List`/`Map`/`Set`), `MediaItem`, `ImageRequest`, and domain/DB models via `compose_compiler_config.conf` (target).
-- **`inFlight` Deduplication & `onTrimMemory`:** Shared caches (artwork palettes, `BlurEffectCache`, `RuntimeShader`) must deduplicate concurrent in-flight requests and shrink or clear centrally on `onTrimMemory` (target centralized `AppMemory` pattern).
-- **Adaptive Coil RAM Profile:** Scale image memory cache ratio by `memoryClass` / `isLowRamDevice` (`0.08–0.15`, within `§10` `<= 0.30` ceiling), enable `allowRgb565(true)`, and initialize `diskCache` lazily.
-- **Unified `durationScale` & Clock Suspension:** Compose animations and custom frame loops (`withFrameNanos`, tickers) must respect system `ANIMATOR_DURATION_SCALE` (target `WindowRecomposer` `durationScale`) and stop completely when paused or off-screen.
-- **Quantization & Pre-Allocation of Expensive Objects:** Quantize `RenderEffect` blur radii into buckets (`0.5 / 1 / 2 / 4 px`), cache `RuntimeShader` instances per surface, and pre-allocate or cache animated `RoundedCornerShape` instances instead of allocating per frame.
-
----
-
-## 12. Performance & Architecture Guardrails (YumaPlayer)
-
-### 1. Memory, Assets & Buffers
+### 10.1 Memory, Assets & Buffers
 - **Large `nodpi` Sprites & Assets:** Do not preload all PNGs via `remember { mapOf(...) }` as `ARGB_8888`. Decode lazily with `inSampleSize` sized to the slot's actual `dp * density` behind a bounded LRU cache (e.g. `YumaGlobalMascotOverlay.kt`: ~`46 MiB -> 1.4-6.6 MiB`).
 - **ExoPlayer `DefaultLoadControl`:** Always set `setTargetBufferBytes(...)` explicitly for both primary and crossfade players (guideline: `8 MB` / `12 MB`); do not rely on default time limits without a byte cap.
 - **Heavy Dictionaries & Caches (`kuromoji`):** Release in `App.onTrimMemory` on `TRIM_MEMORY_UI_HIDDEN`, `TRIM_MEMORY_BACKGROUND`, and low-RAM signals, before any early return on `memoryCache ?: return`.
 - **Notification & `MediaSession` `BitmapLoader`:** Set `.memoryCachePolicy(CachePolicy.DISABLED)`, omit a separate `memoryCacheKey("notification:...")`, and copy to immutable `ARGB_8888` only when `config != ARGB_8888 || isMutable`. Set a shared `diskCacheKey` for HTTP/HTTPS URLs.
+- **Image Sizing & Tiered Memory Trim:** Configure Coil `ImageLoader` with `Precision.INEXACT`, `allowRgb565(true)`, and an explicit target `size(...)` matching container bounds (never decode full-size 1200px bitmaps into 52dp list rows). Use `allowHardware(false)` for bitmap transformations. Memory cache scaling follows `AppImageLoaderFactory.resolveImageMemoryCachePercent()`: `0.08` on TV or low-RAM devices, `0.12` when `memoryClass <= 256`, `0.15` by default. Implement tiered cleanup in `Application.onTrimMemory`: `TRIM_MEMORY_BACKGROUND` → clear memory cache, `UI_HIDDEN` → trim to `1/4`, `RUNNING_LOW` → trim to `1/2`.
 
-### 2. GPU, Offscreen Layers & Compose Tree
-- **`CompositingStrategy.Offscreen`:** Do not keep enabled at rest for occasional transitions or masks (e.g. `CoverMorphLayer`, `FadingEdge`, `MarqueeText`). Do not disable `Offscreen` for `BlendMode.DstIn` (such as `PlayerArtworkFade`), or the gradient renders as a black rectangle.
+### 10.2 GPU, Offscreen Layers & Compose Tree
+- **Hardware-Tiered Blur & Downscaling:** Runtime blur must be routed through the unified `BlurEffectCache` / `GlassBlurQuality` pipeline (`designsystem/src/main/kotlin/re/muwmix/yuma/ui/component/glass/BlurEffectCache.kt`, `GlassKit.kt`) and respect device GPU capability (`BlurQuality.LOW` / `GlassBlurQuality.LOW` by default on mid-range SoCs, `HIGH` restricted to flagship SoCs or `MEDIA_PERFORMANCE_CLASS >= S`). In `LOW` mode, downscale render buffers early (`>= 2f` radius → `2x`, `>= 32f` → `4x`) and disable multi-pass progressive/bleed effects. When blur is disabled (`disableBlur == true`, `radius <= 0.5f`, or API < S), `BlurEffectCache.get(...)` returns `null` so callers skip offscreen blur layers with zero active blur passes.
+- **`CompositingStrategy.Offscreen`:** Do not keep enabled at rest for occasional transitions or masks (`HorizontalPager`, carousels, lists, `CoverMorphLayer`, `FadingEdge`, `MarqueeText`). Enable `Offscreen` strictly during active swipe/wipe transitions (`fraction > 0f`) and use `CompositingStrategy.ModulateAlpha` for item fades. Do not disable `Offscreen` for `BlendMode.DstIn` (such as `PlayerArtworkFade`), or the gradient renders as a black rectangle. Isolate continuously animating nodes (equalizers, canvas visualizers, active covers) inside clipped `RenderNode` / `graphicsLayer` boundaries so they do not invalidate sibling glass surfaces.
 - **Full-Screen Blurs & `glassRoot`:** Always pass `isActive = { ... }` to every `Modifier.glassRoot(...)`. Do not render static `PlayerBlurBackdrop` beneath a fully opaque `CanvasLiveBlurLayer` (`alpha >= 0.995f`), and do not draw a sharp image beneath an opaque `GlassPillBackground` (keep `blurDisabled` / `API < 31` as the fallback).
+- **Content Occlusion & Refresh Rate Gating:** Expose a global `LocalAppContentObscured` state (`derivedStateOf { playerSheetProgress > 0.001f }`). While obscured or in background (`Lifecycle.State < STARTED`), pause all underlying background animations, shaders, and high-refresh-rate (`120Hz`) requests. Background ambient shaders must tick at `<= 30Hz` (`33ms`).
 - **Hidden Tree Beneath Full Player:** Never read high-frequency states (`playerUiState`, `playbackState`, `isPlaying`, `error`) at the top of `ScaffoldShell`; push subscriptions down into leaf scopes (`PlayerOverlayScope`, `MascotOverlayScope`). When `LocalAppContentObscured == true`, apply `Modifier.clearAndSetSemantics {}` to the background `NavigationHost` and obscured toolbar.
+- **Zero-Recomposition Top-Level State & Insets:** Never read rapidly changing playback states (`isPlaying`, `mediaMetadata`, `currentPosition`) or `currentBackStackEntryAsState()` directly inside top-level screen bodies (`HomeScreen`). Pass state down as stable lambda providers (`() -> T`). Use `systemBarsIgnoringVisibility` / `statusBarsIgnoringVisibility` with `@NonRestartableComposable` for layout padding instead of live animating `WindowInsets.systemBars`.
+- **Zero-Allocation Draw & Monotonic Playback Clock:** Never allocate `Paint`, `Path`, `Brush`, or `Shader` inside `onDraw` — cache them in `drawWithCache` or quantized caches. Extrapolate seekbar and synced lyrics positions from monotonic clock deltas (`elapsedRealtime` / `currentAnimationTimeMillis * speed`) rather than polling `player.currentPosition` every frame.
 
-### 3. Player Lifecycle, Skips & Visual Transitions
+### 10.3 Player Lifecycle, Skips & Visual Transitions
 - **Canvas `ExoPlayer`:** Do not wrap `rememberCanvasPlaybackController(...)` in an `if` gated on sheet open/close (`>= 0.995f` / `<= 0.005f`). Keep the controller at a stable scope with immediate pause/`stop()`/`clearVideoSurface()` on collapse and deferred `release()` after an idle timeout (`45s`).
 - **No Quality Downgrades as Quick Fixes:** Do not lower Canvas video resolution or bitrate (`setMaxVideoSize` / `setMaxVideoBitrate`) or degrade mascot/artwork sharpness to bypass architectural slowdowns; remove unnecessary recreations, GC churn, and offscreen layers first.
 - **Rapid Skips:** Defer heavy side effects (`YouTubeVideoSession`, video decoder, `Crossmix` analysis, full-screen blur, and theme recomputation) behind a settle debounce or carousel scroll-end signal so intermediate tracks do not trigger a `c2.qti.avc.decoder` storm or GC pauses.
 - **Frame & Artwork Retention:** Keep displaying the current artwork or last valid frame until `onRenderedFirstFrame` (video/Canvas) or the next cover finishes loading, without flashing the mascot placeholder. Show the placeholder only when no URL exists or loading actually fails.
 
-### 4. Network, Resolvers & Logging
+### 10.4 Network, Resolvers & Logging
 - **Expected Network Errors & Misses:** Do not route expected misses (`Could not find format url`, `BetterLyricsTransientException` with `401`/`429`/`5xx`, `get_transcript`) through `reportException()` or `printStackTrace()` to `System.err`. Log via `Timber.d` while preserving `TransientFailure` classification so temporary failures are not stored in the long `negativeCache`.
 - **Request Deduplication:** Cache and deduplicate in-flight `base.js` requests (`PlayerScriptClient`) and repeated `albumId` / empty misses in `AppleMusicProvider` within a single search and session.
 - **Lyrics Providers:** Always filter through `provider.isEnabled(context)` in `orderedProviders()`.
 
-### 5. Baseline Profile & Measurement Protocol
+### 10.5 Lazy Layouts, Compose Stability & Draw Phase
+- **Lazy List Prefetch & Typing:** Every `LazyColumn`, `LazyRow`, and `LazyVerticalGrid` must define an explicit unique `key` per item and a `contentType`. Horizontal carousels (`LazyRow`) must configure `LazyLayoutPrefetchStrategy(nestedPrefetchItemCount = 4)` (and `6` for grids) to prevent frame drops during fast vertical scrolling.
+- **Compiler-Level Stability:** `compose_compiler_config.conf` (repo root, wired into `app/build.gradle.kts` and `designsystem/build.gradle.kts`) pins stability for standard collections (`List`/`Map`/`Set`/`Collection`), `MediaItem`, `ImageRequest`, and domain/DB models. Extend the config when stable models cross composition boundaries instead of scattering `@Stable`.
+- **Draw-Phase State Reads:** Read continuous 60/120Hz progress values (scroll, swipes, seekbar, accent color blending) strictly via lambdas (`() -> Float` / `() -> Color`) inside `graphicsLayer {}`, `drawBehind`, or `Canvas` — never during Composition.
+
+### 10.6 Baseline Profile
 - **Generated Profiles:** Keep `app/src/fossMobileArm64{Profile,Release}/generated/baselineProfiles/{baseline-prof,startup-prof}.txt` committed in git (with `automaticGenerationDuringBuild = false` and `saveInSrc = true`, builds lose AOT rules for Compose/Media3/Coil without them). Regenerate after major library upgrades or substantial player/startup changes.
-- **Measurement Protocol (`gfxinfo` / `meminfo` / `logcat`):** Strictly follow `logcat -c` + `dumpsys gfxinfo ... reset` -> scenario (manual swipes and rapid Next/Prev taps in separate runs) -> capture all 3 outputs. Do not count a swipe-evaluation run if `logcat` shows no track changes.
-- **Peer-Repository Comparisons:** Do not rely on index signatures alone (such as XERJ without function bodies); inspect actual files on disk (`path:line`).
-- **Diagnose Before Editing:** Localize the root cause from dumps/logs and `file:line` first, then modify code in separate, single-topic logical commits.
+
+---
+
+## 11. Target Standard (NOT IMPLEMENTED — TODO)
+
+> None of the APIs or mechanisms in this section exist in the codebase yet. Do not reference them in implementation, specs, or reviews; treat them as future direction only.
+
+- **Centralized `AppMemory`:** Shared caches (artwork palettes, `BlurEffectCache`, `RuntimeShader`) deduplicate concurrent in-flight requests and shrink or clear centrally on `onTrimMemory`.
+- **Unified `WindowRecomposer` `durationScale`:** Compose animations and custom frame loops (`withFrameNanos`, tickers) respect system `ANIMATOR_DURATION_SCALE` and stop completely when paused or off-screen.
+- **Adaptive `settle-omega` Kinematics:** Accumulate sub-threshold high-refresh drag deltas and derive release stiffness from velocity in the player sheet.
+- **Conditional Placement Instead of `alpha = 0f`:** Gate heavy hidden branches via `derivedStateOf` and skip `placeable.place(...)` below the visibility threshold (`0.01f`).
+- **Quantization & Pre-Allocation of Expensive Objects:** Bucket `RenderEffect` blur radii (`0.5 / 1 / 2 / 4 px`), cache `RuntimeShader` instances per surface, and pre-allocate or cache animated `RoundedCornerShape` instances.
+
+---
+
+## 12. Logging & Live Verification
+
+### 12.1 Log Severity Levels (`Timber` / `Log` / `logcat`)
+
+| Level | Use for |
+| :--- | :--- |
+| **`ERROR`** | Flow-breaking or UI-surfaced failures: decoder/audio errors, unhandled stream failure, fatal crashes. |
+| **`WARN`** | Recoverable anomalies: retry/fallback trigger, stale prefetch dropped, unexpected response shape. |
+| **`INFO`** | Lifecycle milestones: screen/home/search loaded, stream resolved, source/fallback switch. |
+| **`DEBUG`** | Expected non-blocking misses (missing cover/lyrics, expected `401`/`429`/`5xx` prior to fallback) so `ERROR` logs stay clean. |
+
+### 12.2 Live Run Verification Discipline
+A live device/playback/network check counts as verified only when the target event appears in a fresh `logcat` tail captured after a clean marker or reset timestamp (e.g. `logcat -c` or a recorded start marker), plus a screenshot for visual changes. Never extrapolate from stale logs or compile-only checks.

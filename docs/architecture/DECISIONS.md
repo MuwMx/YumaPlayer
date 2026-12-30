@@ -3,6 +3,8 @@
 This document records the major architectural, design, and technical decisions made for YumaPlayer. 
 Each record captures the context, decision, rationale, and consequences of a key architectural choice.
 
+> All new ADR entries (`ADR-016` onward) use the compact 3-field format: `Decision`, `Rejected`, `Reason`.
+
 ---
 
 ## Index of Decisions

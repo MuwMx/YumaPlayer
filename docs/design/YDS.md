@@ -240,6 +240,8 @@ Dropdowns, context dialogs, and single-choice selectors follow **YDS 2.3 segment
 - **Sheet Surfaces & Top-Glow:**
   - `YumaPopupSheetCard` (`YumaPopupSheetLayout.kt`) defaults to `LocalYumaColors.current.sheetBackground` for the outer sheet container and overrides `LocalYumaColors` inside the sheet so nested cards (`glassBackground` / `cardBackgroundOpaque`) resolve to `sheetSurfaceElevated`.
   - A subtle primary-tinted top-glow (`topGlowAlpha = 0.14f` in dark theme, `0.09f` in light theme) accents the top edge of the sheet card.
+- **Synchronous Drag Offset (do not regress):** Active drag and nested scroll deltas write synchronously to `dragOffsetFraction` (`mutableFloatStateOf`) with `isDragActive = true`, instead of calling `Animatable.snapTo` on every drag event. `offsetAnimatable` handles enter, exit, settle, and predictive back.
+- **Caller-Owned Visibility & Stacked Height:** Visibility is controlled by the caller (`visible`, `onDismiss`, `onDismissFinished`; there is no public close handle). Stacked sheets do not inherit a 1:1 `minHeightPx`; each sheet uses a fixed `120.dp` floor and aligns shorter covered sheets in the draw phase via `heightAlignmentPx`.
 - **Active vs. Removed Sheet APIs:**
   - `BottomSheetMenu` (`LocalMenuState` / `MenuState`) delegates directly to `YumaPopupSheet`.
   - `BottomSheetState` (`BottomSheet.kt`) remains active for the player sheet.
@@ -271,14 +273,14 @@ Dropdowns, context dialogs, and single-choice selectors follow **YDS 2.3 segment
   - `AnimationLevel.OFF` sets `disableAnimations = true` (`LocalAnimationsDisabled` / `LocalDisableAnimations`), causing sheets (`YumaPopupSheet`, `YumaPopupSheetHost`), backdrop recession (`yumaSheetBackdropRecession`), press feedback (`yumaClickable` / `yumaToggleable`), and `NavigationTransitions` to snap immediately without motion.
   - `AnimationLevel.REDUCED` currently behaves like `AnimationLevel.FULL` across most surfaces (with localized handling in components such as `YumaRollingText`, `SettingsScreen` tab transitions, and `AppearanceLivePreviews`).
 
-### 6.6 Motion Physics & 120Hz Engineering Principles (Target Standard)
-
-> **Target Standard (for new code & upcoming refactors):** These principles define the target motion engineering standard and do not imply that unimplemented mechanisms (such as adaptive `settle-omega` or unified `durationScale` hooks) are already live in `main`.
+### 6.6 Motion Physics & 120Hz Engineering Principles
 
 - **Centralized Spring Tokens:** Prefer a centralized spring token table over scattered inline `tween()` calls for interruptible gestures and transitions.
-- **120Hz Player Sheet Kinematics (Target):** Accumulate sub-threshold high-refresh drag deltas (`dragSum` for `< 2px` events), drive adaptive release stiffness via release velocity (`settle-omega`), and start sheet enter animations after the first frame (`withFrameNanos`).
-- **Alignment with `YUMA_RULES.md` `§11`:** Maintain zero recompositions during motion (draw-phase state reads), freeze backdrop `RenderNode` captures during active transitions, and route animation speed scaling through a unified `durationScale`.
 - **Predictive Back Invariant:** **Predictive Back** remains mandatory for `YumaPopupSheet` and the player sheet.
+- **120fps, GPU & Draw-Phase Rules:** Follow [YUMA_RULES.md](../development/YUMA_RULES.md) §10 (canonical source for 120Hz rendering, offscreen layers, draw-phase reads, and baseline profile rules). Do not duplicate those rules here.
+- **NOT IMPLEMENTED — TODO:** The following target mechanisms do not exist in the codebase yet; do not reference them as available APIs:
+  - Unified `WindowRecomposer` `durationScale` (see [YUMA_RULES.md](../development/YUMA_RULES.md) §11).
+  - Adaptive `settle-omega` release stiffness and sub-threshold drag accumulation for player sheet kinematics (see [YUMA_RULES.md](../development/YUMA_RULES.md) §11).
 
 ---
 

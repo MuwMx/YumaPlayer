@@ -58,7 +58,7 @@ fun YumaSegmentedItem(
 ```
 
 ### Step 2: Integrate YDS Motion, Group Lighting, & Modifier Chain
-Always chain `.yumaClickable(...)` **before** `.yumaGlassCard(...)` so the entire card structure scales as a single cohesive unit, and supply `position = yumaSegmentPosition(index, count)` for seamless group lighting:
+Follow the modifier chain and group lighting rules in [YDS.md](YDS.md) (§5.1 Modifier Chaining Order, §8 Do / Don't), and supply `position = yumaSegmentPosition(index, count)` for seamless group lighting:
 ```kotlin
 val shape = remember(index, count) { segmentedPreferenceItemShape(index, count) }
 val position = remember(index, count) { yumaSegmentPosition(index, count) }
@@ -125,7 +125,7 @@ Reuse them before creating a new component.
 ## 4. Anti-Patterns Checklist
 
 - ❌ Hardcoding `Color(0xFF121212)` or `dp` values outside `SettingsDimensions`.
-- ❌ Placing `.yumaClickable(...)` after `.yumaGlassCard(...)` or inside inner layout containers (causes disconnected text-only scaling).
+- ❌ Breaking YDS modifier chain order or visual invariants (see [YDS.md](YDS.md) §5.1 and §8).
 - ❌ Omitting `YumaSegmentPosition` when building grouped segmented rows (causes bright blinding joint lines).
 - ❌ Putting ViewModel calls, Room DB operations, or Coroutine launches inside Composables.
-- ❌ Missing `key` in `LazyColumn`/`LazyRow` items inside list components.
+- ❌ Breaking Lazy layout key/contentType/prefetch rules (see [YUMA_RULES.md](../development/YUMA_RULES.md) §10) or 120fps/GPU rules in the same section.
