@@ -32,11 +32,13 @@ import re.muwmix.yuma.BuildConfig
 import re.muwmix.yuma.cast.CastMediaItemResolver
 import re.muwmix.yuma.cast.CastPlaybackRepositoryLocator
 import re.muwmix.yuma.constants.AudioOffload
+import re.muwmix.yuma.constants.CrossfadeEnabledKey
 import re.muwmix.yuma.constants.DiscordTokenKey
 import re.muwmix.yuma.constants.EnableDiscordRPCKey
 import re.muwmix.yuma.constants.ListenBrainzEnabledKey
 import re.muwmix.yuma.constants.ListenBrainzTokenKey
 import re.muwmix.yuma.constants.SkipSilenceKey
+import re.muwmix.yuma.constants.TransitionModeKey
 import re.muwmix.yuma.extensions.currentMetadata
 import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.playback.audio.applyEqSettingsToEffects
@@ -48,6 +50,8 @@ import re.muwmix.yuma.playback.discord.DiscordPresenceApplier
 import re.muwmix.yuma.playback.discord.DiscordSyncOrchestrator
 import re.muwmix.yuma.playback.discord.DiscordSyncRequest
 import re.muwmix.yuma.playback.PlaybackTiming
+import re.muwmix.yuma.playback.isOffloadBlockedByTransition
+import re.muwmix.yuma.playback.parseTransitionMode
 import re.muwmix.yuma.playback.engine.createMediaSourceFactory
 import re.muwmix.yuma.playback.engine.resolveMediaItemForCast
 import re.muwmix.yuma.playback.history.PlaybackHistoryStore
@@ -242,8 +246,8 @@ internal fun MusicService.initializePlaybackCore(timingStartNanos: Long) {
         playerEngineHolder.initializeLocalPlayer(
             context = this,
             mediaSourceFactory = createMediaSourceFactory(),
-            renderersFactoryProvider = { djFilter, crossmixProcessor ->
-                createRenderersFactory(djFilter, crossmixProcessor, localInspector)
+            renderersFactoryProvider = { djFilter, crossmixProcessor, varispeed ->
+                createRenderersFactory(djFilter, crossmixProcessor, localInspector, varispeed)
             },
             loadControl = createPrimaryLoadControl(),
             audioAttributes = playbackAudioAttributes(),
@@ -353,7 +357,10 @@ internal fun MusicService.initializeMediaSessionAndConnectivity(
         equalizerService.isActiveFlow.collect {
             val offloadEnabled = dataStore.get(AudioOffload, false)
             val skipSilenceEnabled = dataStore.get(SkipSilenceKey, false)
-            updateAudioOffload(offloadEnabled && !skipSilenceEnabled)
+            val transitionMode = parseTransitionMode(dataStore.get(TransitionModeKey))
+            val crossfadeEnabled = dataStore.get(CrossfadeEnabledKey, false)
+            val transitionBlocked = isOffloadBlockedByTransition(transitionMode, crossfadeEnabled)
+            updateAudioOffload(offloadEnabled && !skipSilenceEnabled && !transitionBlocked)
             applyEqSettingsToEffects(desiredEqSettings.value)
         }
     }

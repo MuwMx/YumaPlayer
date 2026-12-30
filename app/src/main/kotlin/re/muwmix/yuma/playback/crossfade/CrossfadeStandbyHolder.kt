@@ -27,6 +27,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import re.muwmix.yuma.audiodsp.CrossfadeTarget
 import re.muwmix.yuma.audiodsp.DjFilterAudioProcessor
+import re.muwmix.yuma.audiodsp.VarispeedEffectsAudioProcessor
 import re.muwmix.yuma.extensions.setOffloadEnabled
 import re.muwmix.yuma.playback.MusicService
 import re.muwmix.yuma.playback.audio.applyEffectiveVolumeImmediately
@@ -56,12 +57,13 @@ internal fun MusicService.prepareSecondaryCrossfadePlayer(
 internal fun MusicService.createSecondaryCrossfadePlayer(): ExoPlayer {
     val djFilter = DjFilterAudioProcessor()
     val crossmixProcessor = CrossmixTransitionAudioProcessor()
+    val varispeed = VarispeedEffectsAudioProcessor()
     val inspector = createDeckStreamInspector()
     val activeSessionId = if (isPlayerInitialized()) localPlayer.audioSessionId else C.AUDIO_SESSION_ID_UNSET
     return ExoPlayer
         .Builder(applicationContext)
         .setMediaSourceFactory(createMediaSourceFactory())
-        .setRenderersFactory(createRenderersFactory(djFilter, streamInspector = inspector, crossmixProcessor = crossmixProcessor))
+        .setRenderersFactory(createRenderersFactory(djFilter, streamInspector = inspector, crossmixProcessor = crossmixProcessor, varispeed = varispeed))
         .setLoadControl(createCrossfadeLoadControl())
         .setTrackSelector(DefaultTrackSelector(this, SafeTrackSelectionFactory()))
         .setHandleAudioBecomingNoisy(false)
@@ -77,6 +79,7 @@ internal fun MusicService.createSecondaryCrossfadePlayer(): ExoPlayer {
             registerStreamInspector(this, inspector)
             playerEngineHolder.djFilterByPlayer[this] = djFilter
             crossmixProcessorByPlayer[this] = crossmixProcessor
+            playerEngineHolder.varispeedByPlayer[this] = varispeed
             addListener(secondaryCrossfadeListener)
             setOffloadEnabled(false)
             skipSilenceEnabled = localPlayer.skipSilenceEnabled

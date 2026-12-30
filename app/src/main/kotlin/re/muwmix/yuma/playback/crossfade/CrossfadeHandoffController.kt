@@ -25,6 +25,8 @@ import kotlinx.coroutines.isActive
 import re.muwmix.yuma.audiodsp.AutomixPlan
 import re.muwmix.yuma.audiodsp.CrossfadeTarget
 import re.muwmix.yuma.audiodsp.TransitionTier
+import re.muwmix.yuma.audiodsp.VarispeedEffectsState
+import re.muwmix.yuma.extensions.currentMetadata
 import re.muwmix.yuma.extensions.metadata
 import re.muwmix.yuma.playback.MusicService
 import re.muwmix.yuma.playback.engine.ExoDeckController
@@ -50,6 +52,9 @@ internal suspend fun MusicService.finishCrossfade(
         val userPlaybackSpeed = localPlayer.playbackParameters.takeIf { it != PlaybackParameters.DEFAULT }
 
         playerEngineHolder.controller.completeHandoff()
+        VarispeedEffectsState.onTrackChanged(
+            incomingPlayer.currentMediaItem?.mediaId ?: incomingPlayer.currentMetadata?.id,
+        )
 
         if (plan?.tier == TransitionTier.SMART_BEATMATCH) {
             localPlayer.playbackParameters = userPlaybackSpeed ?: PlaybackParameters.DEFAULT

@@ -13,6 +13,8 @@ import re.muwmix.yuma.playback.PlaybackConstants
 import re.muwmix.yuma.playback.session.MusicServiceNotification
 
 import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.isOffloadBlockedByTransition
+import re.muwmix.yuma.playback.parseTransitionMode
 
 import android.app.Service
 import android.bluetooth.BluetoothClass
@@ -413,11 +415,13 @@ class MusicServiceLifecycle(
             val repeatMode = prefs[RepeatModeKey] ?: REPEAT_MODE_OFF
             val volume = (prefs[PlayerVolumeKey] ?: 1f).coerceIn(0f, 1f)
             val offload = prefs[AudioOffload] ?: false
-            val crossfadePrefEnabled = prefs[CrossfadeEnabledKey] ?: false
+            val skipSilence = prefs[SkipSilenceKey] ?: false
+            val transitionMode = parseTransitionMode(prefs[TransitionModeKey])
+            val transitionBlocked = isOffloadBlockedByTransition(transitionMode, prefs[CrossfadeEnabledKey] ?: false)
             withContext(Dispatchers.Main) {
                 delegate.player.repeatMode = repeatMode
                 delegate.playerVolume.value = volume
-                delegate.updateAudioOffload(offload && !crossfadePrefEnabled)
+                delegate.updateAudioOffload(offload && !skipSilence && !transitionBlocked)
             }
         }
 
@@ -540,18 +544,20 @@ class MusicServiceLifecycle(
 
         combine(
             delegate.dataStore.data.map { it[AudioOffload] ?: false },
-            delegate.dataStore.data.map { it[CrossfadeEnabledKey] ?: false },
+            delegate.dataStore.data.map {
+                isOffloadBlockedByTransition(parseTransitionMode(it[TransitionModeKey]), it[CrossfadeEnabledKey] ?: false)
+            },
             delegate.dataStore.data.map { it[SkipSilenceKey] ?: false },
-        ) { offloadEnabled, crossfadeEnabled, skipSilenceEnabled ->
-            Triple(offloadEnabled, crossfadeEnabled, skipSilenceEnabled)
+        ) { offloadEnabled, transitionBlocked, skipSilenceEnabled ->
+            Triple(offloadEnabled, transitionBlocked, skipSilenceEnabled)
         }.distinctUntilChanged()
-            .collectLatest(scope) { (offloadEnabled, crossfadeEnabled, skipSilenceEnabled) ->
-                val effectiveOffload = offloadEnabled && !crossfadeEnabled && !skipSilenceEnabled
+            .collectLatest(scope) { (offloadEnabled, transitionBlocked, skipSilenceEnabled) ->
+                val effectiveOffload = offloadEnabled && !transitionBlocked && !skipSilenceEnabled
                 delegate.updateAudioOffload(effectiveOffload)
             }
 
         combine(delegate.dataStore.data, delegate.togetherSessionState) { prefs, togetherState ->
-            val transitionMode = prefs[TransitionModeKey]?.let { runCatching { TransitionMode.valueOf(it) }.getOrNull() }
+            val transitionMode = parseTransitionMode(prefs[TransitionModeKey])
             val enabled = when (transitionMode) {
                 TransitionMode.CROSSFADE, TransitionMode.AUTOMIX -> true
                 TransitionMode.CROSSMIX, TransitionMode.OFF -> false

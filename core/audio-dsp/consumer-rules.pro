@@ -2,3 +2,6 @@
     *** player;
     *** listeners;
 }
+-keep class re.muwmix.yuma.audiodsp.VarispeedEffectsAudioProcessor {
+    native <methods>;
+}

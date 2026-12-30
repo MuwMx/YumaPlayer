@@ -94,6 +94,7 @@ class ExoDeckController(
                     p.setOffloadEnabled(false)
                     p.skipSilenceEnabled = activeDeck.player.skipSilenceEnabled
                     p.pauseAtEndOfMediaItems = true
+                    runCatching { service.playerEngineHolder.varispeedFor(p)?.pinnedEffect = null }
                     reserveDeck = null
                     p to it.djFilter
                 } ?: run {
@@ -279,6 +280,8 @@ class ExoDeckController(
         service.unregisterStreamInspector(playerToRelease)
         service.playerEngineHolder.djFilterByPlayer.remove(playerToRelease)
         service.crossmixProcessorByPlayer.remove(playerToRelease)
+        service.playerEngineHolder.varispeedFor(playerToRelease)?.pinnedEffect = null
+        service.playerEngineHolder.varispeedByPlayer.remove(playerToRelease)
     }
 
     fun releaseReserveDeck() {
@@ -289,6 +292,8 @@ class ExoDeckController(
         runCatching { service.unregisterStreamInspector(player) }
         runCatching { service.playerEngineHolder.djFilterByPlayer.remove(player) }
         runCatching { service.crossmixProcessorByPlayer.remove(player) }
+        runCatching { service.playerEngineHolder.varispeedFor(player)?.pinnedEffect = null }
+        runCatching { service.playerEngineHolder.varispeedByPlayer.remove(player) }
         runCatching { player.release() }
     }
 }

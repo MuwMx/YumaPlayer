@@ -8,7 +8,11 @@ add_library(yuma_analysis SHARED
         analyzer/tempo_analysis.cpp
         analyzer/resampler.cpp
         analyzer/dj_filter.cpp
+        analyzer/varispeed_resampler.cpp
+        analyzer/fdn_reverb.cpp
+        analyzer/true_peak_limiter.cpp
         jni/analysis_jni.cpp
+        jni/varispeed_fx_jni.cpp
 )
 
 target_include_directories(yuma_analysis PRIVATE analyzer)

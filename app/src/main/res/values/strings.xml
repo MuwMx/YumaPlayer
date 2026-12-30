@@ -294,6 +294,17 @@
     <string name="pitch">Pitch</string>
     <string name="pitch_mode_semitones_short">st</string>
     <string name="pitch_mode_multiplier_short">x</string>
+    <string name="varispeed_presets_title">Presets</string>
+    <string name="varispeed_speed_and_pitch">Speed &amp; pitch</string>
+    <string name="varispeed_reverb">Reverb</string>
+    <string name="varispeed_preset_original">Original</string>
+    <string name="varispeed_preset_reverb_only">Reverb only</string>
+    <string name="varispeed_preset_sped_up">Sped up</string>
+    <string name="varispeed_preset_sped_up_reverb">Sped up + reverb</string>
+    <string name="varispeed_preset_slowed">Slowed</string>
+    <string name="varispeed_preset_slowed_reverb">Slowed + reverb</string>
+    <string name="varispeed_this_track_only">This track only</string>
+    <string name="varispeed_this_track_only_desc">Resets on next track</string>
     <string name="sort_by_create_date">Date added</string>
     <string name="sort_by_name">Name</string>
     <string name="sort_by_artist">Artist</string>

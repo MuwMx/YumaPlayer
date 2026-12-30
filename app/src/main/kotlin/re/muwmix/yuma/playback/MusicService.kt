@@ -46,10 +46,12 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.audiodsp.AudioDeck
 import re.muwmix.yuma.audiodsp.DjFilterAudioProcessor
+import re.muwmix.yuma.audiodsp.VarispeedEffectsAudioProcessor
 import re.muwmix.yuma.cast.CastPlaybackRepository
 import re.muwmix.yuma.constants.HiFiResamplerKey
 import re.muwmix.yuma.constants.PlaybackSource
 import re.muwmix.yuma.constants.PreferUsbDacKey
+import re.muwmix.yuma.constants.SkipSilenceKey
 import re.muwmix.yuma.constants.StopMusicOnTaskClearKey
 import re.muwmix.yuma.constants.TransitionMode
 import re.muwmix.yuma.constants.UsbPassthroughKey
@@ -649,7 +651,14 @@ class MusicService : MediaLibraryService() {
 
     internal fun updateAudioOffload(enabled: Boolean) {
         val passEngaged = audioPass.engaged
-        playerEngineHolder.updateAudioOffload(enabled, crossfadeState.crossfadeEnabled, passEngaged, isEqualizerServiceActive)
+        val transitionBlocked = crossfadeState.crossfadeEnabled || transitionMode == TransitionMode.CROSSMIX
+        val skipSilenceEnabled = dataStore.get(SkipSilenceKey, false)
+        playerEngineHolder.updateAudioOffload(
+            enabled = enabled && !skipSilenceEnabled,
+            crossfadeEnabled = transitionBlocked,
+            passEngaged = passEngaged,
+            dspEqActive = isEqualizerServiceActive,
+        )
     }
 
     internal fun updateWakeLock() = serviceLifecycle.updateWakeLock()
@@ -662,6 +671,7 @@ class MusicService : MediaLibraryService() {
         djFilter: DjFilterAudioProcessor,
         crossmixProcessor: CrossmixTransitionAudioProcessor? = null,
         streamInspector: StreamInspector? = null,
+        varispeed: VarispeedEffectsAudioProcessor = VarispeedEffectsAudioProcessor(),
     ): androidx.media3.exoplayer.DefaultRenderersFactory =
         playerEngineHolder.createRenderersFactory(
             context = this,
@@ -671,6 +681,7 @@ class MusicService : MediaLibraryService() {
             audioOutputs = audioOutputs,
             audioPass = audioPass,
             crossmixProcessor = crossmixProcessor,
+            varispeed = varispeed,
             streamInspector = streamInspector,
             isEqualizerActive = { isEqualizerServiceActive },
         )

@@ -30,8 +30,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.util.Locale
+import kotlin.math.abs
 import kotlinx.coroutines.flow.MutableStateFlow
 import re.muwmix.yuma.R
+import re.muwmix.yuma.audiodsp.VarispeedEffectsState
 import re.muwmix.yuma.constants.SpeedDialSongIdsKey
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.main.LocalSnackbarHostState
@@ -91,6 +93,7 @@ fun SettingsMenuContent(
     val dislikedTrackText = stringResource(R.string.disliked_track)
     val undoText = stringResource(R.string.undo)
     val mediaMetadata by (playerConnection?.mediaMetadata ?: remember { MutableStateFlow(null) }).collectAsStateWithLifecycle()
+    val varispeedEffect by VarispeedEffectsState.state.collectAsStateWithLifecycle()
     val markedAiArtists by (playerConnection?.markedAiArtists ?: remember { MutableStateFlow(emptyList()) }).collectAsStateWithLifecycle()
     val primaryArtist = remember(mediaMetadata, state.artist, songId) {
         val fromMeta = mediaMetadata?.artists?.firstOrNull { it.name.isNotBlank() }
@@ -125,12 +128,12 @@ fun SettingsMenuContent(
         }
         val vibrantColor = Color(state.vibrantColor)
         val isSleepTimerActive = sleepTimerText != null
-        val currentSpeed = playerConnection?.player?.playbackParameters?.speed ?: 1f
-        val speedStatusText = remember(currentSpeed) {
-            if (currentSpeed == 1f) {
-                "1.0x"
+        val isVarispeedActive = abs(varispeedEffect.speed - 1f) >= 0.005f || varispeedEffect.reverb > 0f
+        val speedStatusText = remember(varispeedEffect.speed) {
+            if (abs(varispeedEffect.speed - 1f) < 0.005f) {
+                "1x"
             } else {
-                String.format(Locale.US, "%.2gx", currentSpeed)
+                String.format(Locale.US, "%.2fx", varispeedEffect.speed)
             }
         }
 
@@ -211,6 +214,8 @@ fun SettingsMenuContent(
                     title = stringResource(R.string.playback_speed_label),
                     statusLabel = speedStatusText,
                     onClick = onOpenPlaybackSpeed,
+                    isActive = isVarispeedActive,
+                    activeColor = vibrantColor,
                     modifier = Modifier.weight(1f),
                 )
                 MiniBentoTile(

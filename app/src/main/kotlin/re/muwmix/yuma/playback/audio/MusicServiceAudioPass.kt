@@ -22,8 +22,11 @@ import re.muwmix.yuma.constants.AudioPassFixedVolumeKey
 import re.muwmix.yuma.constants.AudioPassMode
 import re.muwmix.yuma.constants.AudioPassModeKey
 import re.muwmix.yuma.constants.AudioPassRestoreKey
+import re.muwmix.yuma.constants.CrossfadeEnabledKey
 import re.muwmix.yuma.constants.HiFiResamplerKey
 import re.muwmix.yuma.constants.PreferUsbDacKey
+import re.muwmix.yuma.constants.SkipSilenceKey
+import re.muwmix.yuma.constants.TransitionModeKey
 import re.muwmix.yuma.constants.UsbPassthroughKey
 import re.muwmix.yuma.extensions.collect
 import re.muwmix.yuma.extensions.toEnum
@@ -34,6 +37,8 @@ import re.muwmix.yuma.playback.audio.pass.PassBlockersBefore
 import re.muwmix.yuma.playback.audio.pass.clearPassBlockers
 import re.muwmix.yuma.playback.audio.pass.passBlockersOf
 import re.muwmix.yuma.playback.audio.pass.restorePassBlockers
+import re.muwmix.yuma.playback.isOffloadBlockedByTransition
+import re.muwmix.yuma.playback.parseTransitionMode
 import re.muwmix.yuma.utils.get
 
 internal class MusicServiceAudioPass(
@@ -100,7 +105,12 @@ internal class MusicServiceAudioPass(
             )
         }.distinctUntilChanged().collect(scope) {
             audioPass.update(it.enabled, it.mode, it.blocked, it.fixedVolume)
-            onUpdateAudioOffload(dataStore.get(AudioOffload, false))
+            val offloadEnabled = dataStore.get(AudioOffload, false)
+            val skipSilenceEnabled = dataStore.get(SkipSilenceKey, false)
+            val transitionMode = parseTransitionMode(dataStore.get(TransitionModeKey))
+            val crossfadeEnabled = dataStore.get(CrossfadeEnabledKey, false)
+            val transitionBlocked = isOffloadBlockedByTransition(transitionMode, crossfadeEnabled)
+            onUpdateAudioOffload(offloadEnabled && !skipSilenceEnabled && !transitionBlocked)
             onReapplyEq()
         }
 

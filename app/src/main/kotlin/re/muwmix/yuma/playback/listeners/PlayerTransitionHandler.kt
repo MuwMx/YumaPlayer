@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import re.muwmix.yuma.audiodsp.VarispeedEffectsState
 import re.muwmix.yuma.constants.AutoLoadMoreKey
 import re.muwmix.yuma.constants.HideExplicitKey
 import re.muwmix.yuma.constants.HideVideoKey
@@ -252,6 +253,7 @@ internal class PlayerTransitionHandler(
         previousTransitionIndex = player.currentMediaItemIndex
 
         val transitionedMediaId = mediaItem?.mediaId
+        VarispeedEffectsState.onTrackChanged(transitionedMediaId)
         val isDisliked = queueDelegate.isDisliked(mediaItem)
         val isMarkedAi = queueDelegate.isArtistMarkedAsAi(mediaItem)
         if (isDisliked || isMarkedAi) {

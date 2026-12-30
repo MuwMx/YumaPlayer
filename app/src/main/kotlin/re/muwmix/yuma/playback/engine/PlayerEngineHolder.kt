@@ -52,6 +52,7 @@ import re.muwmix.yuma.audiodsp.LoudnessAudioProcessor
 import re.muwmix.yuma.audiodsp.ReverbAudioProcessor
 import re.muwmix.yuma.audiodsp.SpatialAudioProcessor
 import re.muwmix.yuma.audiodsp.StageAudioProcessor
+import re.muwmix.yuma.audiodsp.VarispeedEffectsAudioProcessor
 import re.muwmix.yuma.extensions.setOffloadEnabled
 import re.muwmix.yuma.innertube.YouTube
 import re.muwmix.yuma.playback.MusicService
@@ -108,6 +109,7 @@ class PlayerEngineHolder {
 
     val djFilterByPlayer = ConcurrentHashMap<ExoPlayer, DjFilterAudioProcessor>()
     val crossmixProcessorByPlayer = ConcurrentHashMap<ExoPlayer, CrossmixTransitionAudioProcessor>()
+    val varispeedByPlayer = ConcurrentHashMap<ExoPlayer, VarispeedEffectsAudioProcessor>()
 
     val mediaOkHttpClient: OkHttpClient by lazy {
         OkHttpClient
@@ -196,6 +198,8 @@ class PlayerEngineHolder {
 
     fun crossmixProcessorFor(player: Player?): CrossmixTransitionAudioProcessor? = player?.let { crossmixProcessorByPlayer[it] }
 
+    fun varispeedFor(player: ExoPlayer?): VarispeedEffectsAudioProcessor? = player?.let { varispeedByPlayer[it] }
+
     fun resetDjFilters(vararg players: ExoPlayer?) {
         for (player in players) {
             djFilterFor(player)?.clearAutomation()
@@ -204,6 +208,7 @@ class PlayerEngineHolder {
 
     fun removeDjFilterFromLocalPlayer() {
         runCatching { djFilterByPlayer.remove(localPlayer) }
+        runCatching { varispeedByPlayer.remove(localPlayer)?.pinnedEffect = null }
     }
 
     fun transferAudioEffects(to: ExoPlayer, listener: Player.Listener) {
@@ -212,6 +217,7 @@ class PlayerEngineHolder {
     }
 
     private var lastEffectiveOffloadEnabled: Boolean? = null
+    private var lastOffloadPlayer: ExoPlayer? = null
 
     fun updateAudioOffload(
         enabled: Boolean,
@@ -220,8 +226,9 @@ class PlayerEngineHolder {
         dspEqActive: Boolean = false,
     ) {
         val effectiveEnabled = enabled && !crossfadeEnabled && !passEngaged && !dspEqActive
-        if (lastEffectiveOffloadEnabled == effectiveEnabled) return
+        if (lastOffloadPlayer === localPlayer && lastEffectiveOffloadEnabled == effectiveEnabled) return
         lastEffectiveOffloadEnabled = effectiveEnabled
+        lastOffloadPlayer = localPlayer
         runCatching {
             val builder = localPlayer.trackSelectionParameters.buildUpon()
             val audioOffloadPrefsClass = Class.forName("androidx.media3.common.AudioOffloadPreferences")
@@ -280,6 +287,7 @@ class PlayerEngineHolder {
         audioOutputs: AudioOutputs?,
         audioPass: AudioPass?,
         crossmixProcessor: CrossmixTransitionAudioProcessor? = null,
+        varispeed: VarispeedEffectsAudioProcessor = VarispeedEffectsAudioProcessor(),
         streamInspector: StreamInspector? = null,
         isEqualizerActive: () -> Boolean,
     ): DefaultRenderersFactory {
@@ -299,6 +307,7 @@ class PlayerEngineHolder {
             reverb = reverb,
             loudness = loudness,
             eightD = eightD,
+            varispeed = varispeed,
             audioOutputs = audioOutputs,
             audioPass = audioPass,
             crossmixProcessor = crossmixProcessor,
@@ -316,6 +325,7 @@ class PlayerEngineHolder {
         reverb: ReverbAudioProcessor? = null,
         loudness: LoudnessAudioProcessor? = null,
         eightD: EightDAudioProcessor? = null,
+        varispeed: VarispeedEffectsAudioProcessor = VarispeedEffectsAudioProcessor(),
         audioOutputs: AudioOutputs? = null,
         audioPass: AudioPass? = null,
         crossmixProcessor: CrossmixTransitionAudioProcessor? = null,
@@ -350,6 +360,7 @@ class PlayerEngineHolder {
                                 reverb,
                                 loudness,
                                 eightD,
+                                varispeed,
                                 crossmixProcessor,
                             ).toTypedArray(),
                         ),
@@ -525,7 +536,7 @@ class PlayerEngineHolder {
     fun initializeLocalPlayer(
         context: Context,
         mediaSourceFactory: MediaSource.Factory,
-        renderersFactoryProvider: (DjFilterAudioProcessor, CrossmixTransitionAudioProcessor) -> DefaultRenderersFactory,
+        renderersFactoryProvider: (DjFilterAudioProcessor, CrossmixTransitionAudioProcessor, VarispeedEffectsAudioProcessor) -> DefaultRenderersFactory,
         loadControl: DefaultLoadControl,
         audioAttributes: AudioAttributes,
         analyticsListener: AnalyticsListener,
@@ -533,11 +544,12 @@ class PlayerEngineHolder {
     ): DjFilterAudioProcessor {
         val localDjFilter = DjFilterAudioProcessor()
         val localCrossmixProcessor = CrossmixTransitionAudioProcessor()
+        val localVarispeed = VarispeedEffectsAudioProcessor()
         val createdPlayer =
             ExoPlayer
                 .Builder(context.applicationContext)
                 .setMediaSourceFactory(mediaSourceFactory)
-                .setRenderersFactory(renderersFactoryProvider(localDjFilter, localCrossmixProcessor))
+                .setRenderersFactory(renderersFactoryProvider(localDjFilter, localCrossmixProcessor, localVarispeed))
                 .setLoadControl(loadControl)
                 .setTrackSelector(DefaultTrackSelector(context, SafeTrackSelectionFactory()))
                 .setHandleAudioBecomingNoisy(false)
@@ -556,6 +568,7 @@ class PlayerEngineHolder {
         localPlayer = createdPlayer
         djFilterByPlayer[createdPlayer] = localDjFilter
         crossmixProcessorByPlayer[createdPlayer] = localCrossmixProcessor
+        varispeedByPlayer[createdPlayer] = localVarispeed
         return localDjFilter
     }
 
@@ -584,6 +597,9 @@ class PlayerEngineHolder {
 
     fun releasePlayer() {
         crossmixProcessorByPlayer.remove(player)
+        if (isLocalPlayerInitialized) {
+            varispeedByPlayer.remove(localPlayer)?.pinnedEffect = null
+        }
         player.release()
     }
 }

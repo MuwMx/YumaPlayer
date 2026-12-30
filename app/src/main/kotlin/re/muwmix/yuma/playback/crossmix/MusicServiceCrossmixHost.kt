@@ -17,7 +17,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import re.muwmix.yuma.audiodsp.DjFilterAudioProcessor
+import re.muwmix.yuma.audiodsp.VarispeedEffectsAudioProcessor
+import re.muwmix.yuma.audiodsp.VarispeedEffectsState
 import re.muwmix.yuma.cast.CastScreenState
+import re.muwmix.yuma.constants.AudioOffload
 import re.muwmix.yuma.constants.CrossmixAlwaysMixKey
 import re.muwmix.yuma.constants.CrossmixLength
 import re.muwmix.yuma.constants.CrossmixLengthKey
@@ -48,6 +51,7 @@ import re.muwmix.yuma.playback.engine.ExoDeckController
 import re.muwmix.yuma.playback.engine.SafeTrackSelectionFactory
 import re.muwmix.yuma.playback.engine.createMediaSourceFactory
 import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
 import timber.log.Timber
 
 @OptIn(UnstableApi::class)
@@ -151,6 +155,7 @@ internal class MusicServiceCrossmixHost(
                         service.cancelCrossfade(resetVolume = true, resetPauseAtEnd = true)
                     }
                 }
+                service.updateAudioOffload(service.dataStore.get(AudioOffload, false))
             }
     }
 
@@ -160,11 +165,12 @@ internal class MusicServiceCrossmixHost(
     override fun createIncoming(index: Int, positionMs: Long, parameters: PlaybackParameters): ExoPlayer {
         val incomingDjFilter = DjFilterAudioProcessor()
         val incomingCrossmixProcessor = CrossmixTransitionAudioProcessor()
+        val incomingVarispeed = VarispeedEffectsAudioProcessor()
         val incomingInspector = service.createDeckStreamInspector()
         val incoming = ExoPlayer
             .Builder(service.applicationContext)
             .setMediaSourceFactory(service.createMediaSourceFactory())
-            .setRenderersFactory(service.createRenderersFactory(incomingDjFilter, incomingCrossmixProcessor, incomingInspector))
+            .setRenderersFactory(service.createRenderersFactory(incomingDjFilter, incomingCrossmixProcessor, incomingInspector, incomingVarispeed))
             .setLoadControl(service.createPrimaryLoadControl())
             .setTrackSelector(DefaultTrackSelector(service, SafeTrackSelectionFactory()))
             .setHandleAudioBecomingNoisy(false)
@@ -179,6 +185,7 @@ internal class MusicServiceCrossmixHost(
         service.registerStreamInspector(incoming, incomingInspector)
         service.playerEngineHolder.djFilterByPlayer[incoming] = incomingDjFilter
         service.crossmixProcessorByPlayer[incoming] = incomingCrossmixProcessor
+        service.playerEngineHolder.varispeedByPlayer[incoming] = incomingVarispeed
 
         val queueItems = (0 until service.player.mediaItemCount).mapNotNull {
             runCatching { service.player.getMediaItemAt(it) }.getOrNull()
@@ -213,6 +220,10 @@ internal class MusicServiceCrossmixHost(
         runCatching { incoming.setShuffleOrder(outgoing.shuffleOrder) }
 
         service.localPlayer = incoming
+        service.playerEngineHolder.varispeedFor(outgoing)?.pinnedEffect = VarispeedEffectsState.current
+        service.playerEngineHolder.varispeedFor(incoming)?.pinnedEffect = null
+        VarispeedEffectsState.onTrackChanged(incoming.currentMediaItem?.mediaId ?: incoming.currentMetadata?.id)
+        service.updateAudioOffload(service.dataStore.get(AudioOffload, false))
         service.reconcileAudioEffectSession()
         service.publishStreamTelemetry(incoming)
         service.playerEngineHolder.dualForwardingPlayer.attachPlayer(incoming)
@@ -255,6 +266,8 @@ internal class MusicServiceCrossmixHost(
             outgoing.clearMediaItems()
             outgoing.release()
         }
+        service.playerEngineHolder.varispeedFor(outgoing)?.pinnedEffect = null
+        service.playerEngineHolder.varispeedByPlayer.remove(outgoing)
         service.crossmixProcessorByPlayer.remove(outgoing)
         service.playerEngineHolder.djFilterByPlayer.remove(outgoing)
     }
@@ -265,6 +278,8 @@ internal class MusicServiceCrossmixHost(
             incoming.clearMediaItems()
             incoming.release()
         }
+        service.playerEngineHolder.varispeedFor(incoming)?.pinnedEffect = null
+        service.playerEngineHolder.varispeedByPlayer.remove(incoming)
         service.crossmixProcessorByPlayer.remove(incoming)
         service.playerEngineHolder.djFilterByPlayer.remove(incoming)
     }
