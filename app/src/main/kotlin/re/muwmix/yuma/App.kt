@@ -153,10 +153,17 @@ class App :
 
         val locale = Locale.getDefault()
         val languageTag = locale.toLanguageTag().replace("-Hant", "")
+        val normalizedLanguage = when (locale.language) {
+            "in" -> "id"
+            "iw" -> "he"
+            "ji" -> "yi"
+            else -> locale.language
+        }
         YouTube.locale = YouTubeLocale(
             gl = locale.country.takeIf { it in CountryCodeToName } ?: "US",
-            hl = locale.language.takeIf { it in LanguageCodeToName }
+            hl = normalizedLanguage.takeIf { it in LanguageCodeToName }
                 ?: languageTag.takeIf { it in LanguageCodeToName }
+                ?: languageTag.substringBefore('-').takeIf { it in LanguageCodeToName }
                 ?: "en",
         )
         if (languageTag == "zh-TW") KuGou.useTraditionalChinese = true
