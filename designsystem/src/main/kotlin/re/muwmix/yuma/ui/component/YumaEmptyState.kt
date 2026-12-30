@@ -35,6 +35,7 @@ fun YumaEmptyState(
     mood: YumaMood = YumaMood.Oops,
     subtitle: String? = null,
     action: (@Composable () -> Unit)? = null,
+    useAnimatedMascot: Boolean = false,
 ) {
     val tokens = LocalYumaDesignTokens.current
     val pixelCorners = tokens.pixelCornersEnabled
@@ -74,21 +75,34 @@ fun YumaEmptyState(
                         )
                         .padding(12.dp),
                 ) {
-                    YumaMascot(
-                        mood = mood,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .aspectRatio(1f),
-                    )
+                    if (useAnimatedMascot) {
+                        YumaEmptyMascot(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .aspectRatio(1f),
+                        )
+                    } else {
+                        YumaMascot(
+                            mood = mood,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .aspectRatio(1f),
+                        )
+                    }
                 }
             } else {
-                YumaMascot(
-                    mood = mood,
-                    modifier = Modifier
-                        .fillMaxWidth(0.42f)
-                        .widthIn(min = 130.dp, max = 180.dp)
-                        .aspectRatio(1f),
-                )
+                val mascotModifier = Modifier
+                    .fillMaxWidth(0.42f)
+                    .widthIn(min = 130.dp, max = 180.dp)
+                    .aspectRatio(1f)
+                if (useAnimatedMascot) {
+                    YumaEmptyMascot(modifier = mascotModifier)
+                } else {
+                    YumaMascot(
+                        mood = mood,
+                        modifier = mascotModifier,
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))

@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -60,10 +62,8 @@ import re.muwmix.yuma.spotify.models.SpotifyAlbum
 import re.muwmix.yuma.spotify.models.SpotifyArtist
 import re.muwmix.yuma.spotify.models.SpotifyPlaylist
 import re.muwmix.yuma.spotify.models.SpotifyTrack
-import re.muwmix.yuma.ui.component.EmptyPlaceholder
 import re.muwmix.yuma.ui.component.LocalMenuState
-import re.muwmix.yuma.ui.component.shimmer.ListItemPlaceHolder
-import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
+import re.muwmix.yuma.ui.component.YumaMascotLoadingState
 import re.muwmix.yuma.ui.menu.SpotifyAlbumMenu
 import re.muwmix.yuma.ui.menu.SpotifyArtistMenu
 import re.muwmix.yuma.ui.menu.SpotifyPlaylistMenu
@@ -560,11 +560,10 @@ fun OnlineSearchResult(
 
                 if (isSpotifyLoading && !hasAnySpotifyResults && spotifyError == null) {
                     item(key = "initial_loading_spotify", contentType = "loading") {
-                        ShimmerHost {
-                            repeat(8) {
-                                ListItemPlaceHolder()
-                            }
-                        }
+                        YumaMascotLoadingState(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
+                            size = 120.dp,
+                        )
                     }
                 }
             } else {
@@ -680,11 +679,10 @@ fun OnlineSearchResult(
                     (searchFilter != null && itemsPage == null && activeFilterError == null)
                 ) {
                     item(key = "initial_loading", contentType = "loading") {
-                        ShimmerHost {
-                            repeat(8) {
-                                ListItemPlaceHolder()
-                            }
-                        }
+                        YumaMascotLoadingState(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
+                            size = 120.dp,
+                        )
                     }
                 }
             }

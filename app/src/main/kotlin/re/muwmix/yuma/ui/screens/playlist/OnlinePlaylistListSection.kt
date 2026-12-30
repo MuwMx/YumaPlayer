@@ -8,8 +8,6 @@
 
 package re.muwmix.yuma.ui.screens.playlist
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,18 +15,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,16 +29,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAny
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.valentinilk.shimmer.shimmer
 import re.muwmix.yuma.R
-import re.muwmix.yuma.constants.AppBarHeight
 import re.muwmix.yuma.constants.SwipeToSongKey
 import re.muwmix.yuma.extensions.toMediaItem
 import re.muwmix.yuma.innertube.models.PlaylistItem
@@ -53,18 +42,14 @@ import re.muwmix.yuma.innertube.models.SongItem
 import re.muwmix.yuma.ui.component.DraggableScrollbar
 import re.muwmix.yuma.ui.component.SwipeToSongBox
 import re.muwmix.yuma.ui.component.YumaEmptyState
+import re.muwmix.yuma.ui.component.YumaLoadingMascot
+import re.muwmix.yuma.ui.component.YumaMascotLoadingState
 import re.muwmix.yuma.ui.component.YumaTrackRow
 import re.muwmix.yuma.ui.component.rememberEffectiveLiked
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.rememberPreference
 import re.muwmix.yuma.ui.component.YumaMood
-import re.muwmix.yuma.ui.component.shimmer.ButtonPlaceholder
-import re.muwmix.yuma.ui.component.shimmer.ListItemPlaceHolder
-import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
-import re.muwmix.yuma.ui.component.shimmer.TextPlaceholder
 import re.muwmix.yuma.ui.main.LocalDatabase
-import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
-import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.utils.HeaderDownloadState
 import re.muwmix.yuma.ui.utils.formatCompactCount
 
@@ -85,75 +70,10 @@ fun filterPlaylistSongs(
 
 fun LazyListScope.onlinePlaylistShimmerItem() {
     item(key = ONLINE_PLAYLIST_KEY_SHIMMER, contentType = CONTENT_TYPE_ONLINE_PLAYLIST_SHIMMER) {
-        val tokens = LocalYumaDesignTokens.current
-        val actionShape = rememberYumaCardShape(tokens, radiusOverrideDp = 24f)
-        ShimmerHost {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(top = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                TextPlaceholder(
-                    height = 28.dp,
-                    modifier =
-                        Modifier.fillMaxWidth(0.6f).padding(horizontal = 32.dp),
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                TextPlaceholder(
-                    height = 20.dp,
-                    modifier = Modifier.fillMaxWidth(0.4f),
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 48.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                ) {
-                    repeat(2) {
-                        TextPlaceholder(
-                            height = 32.dp,
-                            modifier = Modifier.width(80.dp),
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
-                    horizontalArrangement =
-                        Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(48.dp)
-                                .shimmer()
-                                .clip(actionShape)
-                                .background(MaterialTheme.colorScheme.onSurface),
-                    )
-                    ButtonPlaceholder(modifier = Modifier.weight(1f).height(48.dp))
-                    ButtonPlaceholder(modifier = Modifier.weight(1f).height(48.dp))
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(48.dp)
-                                .shimmer()
-                                .clip(actionShape)
-                                .background(MaterialTheme.colorScheme.onSurface),
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-            }
-
-            repeat(6) { ListItemPlaceHolder() }
-        }
+        YumaMascotLoadingState(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
+            size = 120.dp,
+        )
     }
 }
 
@@ -190,6 +110,7 @@ fun LazyListScope.onlinePlaylistEmptyItem() {
             title = stringResource(R.string.empty_playlist),
             subtitle = stringResource(R.string.empty_playlist_desc),
             mood = YumaMood.Oops,
+            useAnimatedMascot = true,
         )
     }
 }
@@ -284,7 +205,12 @@ fun LazyItemScope.OnlinePlaylistSongRow(
 
 fun LazyListScope.onlinePlaylistLoadingMoreItem() {
     item(key = ONLINE_PLAYLIST_KEY_LOADING_MORE, contentType = CONTENT_TYPE_ONLINE_PLAYLIST_LOADING_MORE) {
-        ShimmerHost { repeat(2) { ListItemPlaceHolder() } }
+        Box(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            YumaLoadingMascot(size = 56.dp)
+        }
     }
 }
 

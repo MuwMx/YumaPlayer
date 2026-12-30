@@ -20,6 +20,7 @@ import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.delay
+import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.designsystem.R
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -44,6 +45,7 @@ fun YumaPixelMascotSprite(
     frameDuration: Duration = DEFAULT_FRAME_DURATION,
     holdFrameIndex: Int = DEFAULT_HOLD_FRAME_INDEX,
     holdFrameDuration: Duration = DEFAULT_HOLD_FRAME_DURATION,
+    frameDurations: List<Duration>? = null,
     loop: Boolean = true,
     onFinished: (() -> Unit)? = null,
 ) {
@@ -57,15 +59,27 @@ fun YumaPixelMascotSprite(
     val safeFrameCount = frameCount.coerceIn(0, maxCells)
     val safeSequence = frameSequence?.takeIf { it.isNotEmpty() }
     val safeStartFrame = if (safeFrameCount > 0) startFrameIndex.coerceIn(0, safeFrameCount - 1) else 0
-    val safeFixedFrame = if (fixedFrameIndex != null && safeFrameCount > 0) {
-        fixedFrameIndex.coerceIn(0, safeFrameCount - 1)
-    } else {
-        null
+    val animationsDisabled = LocalAnimationsDisabled.current
+    val safeFixedFrame = when {
+        safeFrameCount <= 0 -> null
+        fixedFrameIndex != null -> fixedFrameIndex.coerceIn(0, safeFrameCount - 1)
+        animationsDisabled -> safeStartFrame
+        else -> null
     }
     val initialFrame = safeFixedFrame
         ?: if (safeSequence != null && maxCells > 0) safeSequence[0].coerceIn(0, maxCells - 1) else safeStartFrame
 
     var frameIndex by remember { mutableIntStateOf(initialFrame) }
+
+    val delayForFrame: (Int) -> Duration = { frame ->
+        if (frameDurations != null && frameDurations.isNotEmpty()) {
+            frameDurations[frame.coerceAtLeast(0) % frameDurations.size]
+        } else if (frame == holdFrameIndex) {
+            holdFrameDuration
+        } else {
+            frameDuration
+        }
+    }
 
     LaunchedEffect(
         isAnimating,
@@ -79,6 +93,8 @@ fun YumaPixelMascotSprite(
         frameDuration,
         holdFrameIndex,
         holdFrameDuration,
+        frameDurations,
+        animationsDisabled,
         loop,
     ) {
         if (columns <= 0 || rows <= 0 || safeFrameCount <= 0) {
@@ -96,7 +112,7 @@ fun YumaPixelMascotSprite(
                 return@LaunchedEffect
             }
             while (true) {
-                val nextDelay = if (frameIndex == holdFrameIndex) holdFrameDuration else frameDuration
+                val nextDelay = delayForFrame(frameIndex)
                 if (nextDelay <= Duration.ZERO) {
                     return@LaunchedEffect
                 }
@@ -122,7 +138,7 @@ fun YumaPixelMascotSprite(
             return@LaunchedEffect
         }
         while (true) {
-            val nextDelay = if (frameIndex == holdFrameIndex) holdFrameDuration else frameDuration
+            val nextDelay = delayForFrame(frameIndex)
             if (nextDelay <= Duration.ZERO) {
                 return@LaunchedEffect
             }

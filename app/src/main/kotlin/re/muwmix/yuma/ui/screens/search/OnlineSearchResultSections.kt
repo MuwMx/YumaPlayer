@@ -10,11 +10,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,9 +47,8 @@ import re.muwmix.yuma.ui.component.ListItem
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.component.YumaEmptyState
+import re.muwmix.yuma.ui.component.YumaLoadingMascot
 import re.muwmix.yuma.ui.component.YumaMood
-import re.muwmix.yuma.ui.component.shimmer.ListItemPlaceHolder
-import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
@@ -101,10 +100,11 @@ internal fun OnlineSearchSectionHeader(
 
 @Composable
 internal fun OnlineSearchLoadingBlock() {
-    ShimmerHost {
-        repeat(3) {
-            ListItemPlaceHolder()
-        }
+    Box(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        YumaLoadingMascot(size = 56.dp)
     }
 }
 
@@ -113,6 +113,7 @@ internal fun OnlineSearchEmptyBlock() {
     YumaEmptyState(
         title = stringResource(R.string.no_results_found),
         mood = YumaMood.Search,
+        useAnimatedMascot = true,
     )
 }
 

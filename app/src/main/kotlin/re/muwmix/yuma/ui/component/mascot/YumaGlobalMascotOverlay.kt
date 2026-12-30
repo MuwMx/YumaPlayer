@@ -72,6 +72,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.designsystem.R
+import re.muwmix.yuma.ui.component.YumaInlineMascotVisibility
 import re.muwmix.yuma.ui.component.YumaPixelMascotSprite
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
@@ -93,6 +94,7 @@ private val DISMISS_CAPTURE_RADIUS = 72.dp
 private const val INERTIA_PROJECTION_SECONDS = 0.14f
 private val SLEEP_DELAY = 15.seconds
 private const val MAX_CACHED_SPRITE_SHEETS = 2
+private const val InlineMascotOverlayAlpha = 0f
 
 private data class MascotSpriteCacheKey(
     @DrawableRes val spriteRes: Int,
@@ -189,6 +191,12 @@ fun YumaGlobalMascotOverlay(
     val scope = rememberCoroutineScope()
     val isImeVisible = WindowInsets.ime.getBottom(density) > 0
     val dismissedUntilMs by YumaMascotDismissStore.dismissedUntilMs.collectAsStateWithLifecycle()
+    val inlineMascotVisible by YumaInlineMascotVisibility.isVisible.collectAsStateWithLifecycle()
+    val inlineDimAlpha = animateFloatAsState(
+        targetValue = if (inlineMascotVisible) InlineMascotOverlayAlpha else 1f,
+        animationSpec = tween(220),
+        label = "inlineMascotDimAlpha",
+    )
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
     LaunchedEffect(dismissedUntilMs) {
@@ -581,6 +589,7 @@ fun YumaGlobalMascotOverlay(
                 modifier = Modifier
                     .offset { IntOffset(offsetX.value.roundToInt(), offsetY.value.roundToInt()) }
                     .size(MASCOT_SIZE)
+                    .graphicsLayer { alpha = inlineDimAlpha.value }
                     .pointerInput(Unit) {
                         detectTapGestures(
                             onDoubleTap = {

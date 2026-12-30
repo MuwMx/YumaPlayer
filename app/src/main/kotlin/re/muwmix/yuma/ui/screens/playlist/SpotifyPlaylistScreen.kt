@@ -365,6 +365,7 @@ fun SpotifyPlaylistScreen(
                                 },
                             ),
                         mood = if (query.text.isBlank()) YumaMood.Oops else YumaMood.Search,
+                        useAnimatedMascot = true,
                     )
                 }
             }

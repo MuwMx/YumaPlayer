@@ -327,6 +327,7 @@ fun TopPlaylistScreen(
                         YumaEmptyState(
                             title = stringResource(R.string.playlist_is_empty),
                             mood = YumaMood.Oops,
+                            useAnimatedMascot = true,
                         )
                     }
                 } else {

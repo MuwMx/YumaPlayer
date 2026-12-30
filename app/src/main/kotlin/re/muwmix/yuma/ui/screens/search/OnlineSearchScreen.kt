@@ -216,6 +216,7 @@ fun OnlineSearchScreen(
                         title = stringResource(R.string.search_yt_music),
                         mood = YumaMood.Search,
                         modifier = Modifier.fillParentMaxSize(),
+                        useAnimatedMascot = true,
                     )
                 }
             }

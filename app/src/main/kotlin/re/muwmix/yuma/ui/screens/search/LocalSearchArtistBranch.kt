@@ -206,6 +206,7 @@ internal fun LazyListScope.localSearchEmptyItem() {
         YumaEmptyState(
             title = stringResource(R.string.no_results_found),
             mood = YumaMood.Search,
+            useAnimatedMascot = true,
         )
     }
 }
