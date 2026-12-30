@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -45,6 +46,7 @@ import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
 fun YumaSortPill(
@@ -69,8 +71,10 @@ fun YumaSortPill(
     val hasArtworkSurface = LocalArtworkSurfaceColor.current != null
     val yumaColors = LocalYumaColors.current
     val tokens = LocalYumaDesignTokens.current
-    val pillShape = rememberYumaCardShape(tokens, radiusOverrideDp = 20f)
-    val directionShape = rememberYumaCardShape(tokens, radiusOverrideDp = 16f)
+    val pillRadius = 20f
+    val directionRadius = (pillRadius - 4f).coerceAtLeast(0f)
+    val pillShape = rememberYumaCardShape(tokens, radiusOverrideDp = pillRadius)
+    val directionShape = rememberYumaCardShape(tokens, radiusOverrideDp = directionRadius)
     val pillBackground =
         if (hasArtworkSurface) {
             yumaColors.artworkGlassBackground
@@ -136,10 +140,23 @@ fun YumaSortPill(
                 modifier = Modifier
                     .size(32.dp)
                     .yumaClickable(onClick = onSortDescendingToggle)
-                    .clip(directionShape)
-                    .background(
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
-                        shape = directionShape,
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaPixelSurface(
+                                backgroundColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                                    .copy(alpha = 0.65f)
+                                    .compositeOver(pillBackground.copy(alpha = 1f)),
+                                cornerRadiusDp = directionRadius,
+                                tokens = tokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(directionShape)
+                                .background(
+                                    color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
+                                    shape = directionShape,
+                                )
+                        },
                     ),
                 contentAlignment = Alignment.Center,
             ) {

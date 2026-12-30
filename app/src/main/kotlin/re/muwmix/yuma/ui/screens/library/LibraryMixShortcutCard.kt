@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.painterResource
@@ -55,6 +56,7 @@ import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
 fun ShortcutCard(
@@ -83,6 +85,7 @@ fun ShortcutCard(
             val base = if (isDark) 0.16f else 0.10f
             iconColor.copy(alpha = (base * effectScale).coerceIn(0f, 0.95f))
         }
+    val cardSurfaceOpaque = MaterialTheme.colorScheme.surfaceContainerLow
 
     Box(
         modifier =
@@ -130,8 +133,19 @@ fun ShortcutCard(
                     modifier =
                         Modifier
                             .size(34.dp)
-                            .clip(iconShape)
-                            .background(iconBgColor),
+                            .then(
+                                if (tokens.pixelCornersEnabled) {
+                                    Modifier.yumaPixelSurface(
+                                        backgroundColor = iconBgColor.compositeOver(cardSurfaceOpaque),
+                                        cornerRadiusDp = iconRadius,
+                                        tokens = tokens,
+                                    )
+                                } else {
+                                    Modifier
+                                        .clip(iconShape)
+                                        .background(iconBgColor)
+                                },
+                            ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(

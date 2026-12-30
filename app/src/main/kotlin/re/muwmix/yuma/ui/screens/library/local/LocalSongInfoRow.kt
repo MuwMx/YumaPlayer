@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -30,6 +31,7 @@ import re.muwmix.yuma.localmedia.LocalSongScanConfig
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
 internal fun ScanSheetInfoRow(
@@ -41,6 +43,8 @@ internal fun ScanSheetInfoRow(
     val tokens = LocalYumaDesignTokens.current
     val iconRadius = (tokens.cornerRadiusDp * (SettingsDimensions.LibrarySmallRadius.value / 16f)).coerceAtMost(32f)
     val iconShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = iconRadius)
+    val iconBg = MaterialTheme.colorScheme.primary.copy(alpha = SettingsDimensions.RowIconBgAlpha)
+    val pixelIconBg = iconBg.compositeOver(MaterialTheme.colorScheme.surfaceContainerLow)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -54,8 +58,19 @@ internal fun ScanSheetInfoRow(
             modifier =
                 Modifier
                     .size(44.dp)
-                    .clip(iconShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = SettingsDimensions.RowIconBgAlpha)),
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaPixelSurface(
+                                backgroundColor = pixelIconBg,
+                                cornerRadiusDp = iconRadius,
+                                tokens = tokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(iconShape)
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = SettingsDimensions.RowIconBgAlpha))
+                        },
+                    ),
         ) {
             Icon(
                 painter = painterResource(iconRes),

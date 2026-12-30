@@ -43,6 +43,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -60,6 +62,7 @@ import re.muwmix.yuma.ui.component.YumaPopupSheet
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
@@ -90,7 +93,8 @@ internal fun LocalSongScanSheet(
     val tokens = LocalYumaDesignTokens.current
     val cardRadius = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
     val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = cardRadius)
-    val pillShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 28f)
+    val pillRadius = 28f
+    val pillShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = pillRadius)
     val lastSummary = scanState.lastSummary
     val hasError = scanState.errorMessage != null
     val hasSummary = lastSummary != null
@@ -184,6 +188,16 @@ internal fun LocalSongScanSheet(
         visible = visible,
         onDismiss = onDismiss,
     ) {
+        val sheetSurface =
+            LocalYumaSurfaceColor.current
+                .takeOrElse { MaterialTheme.colorScheme.surfaceContainerLow }
+                .copy(alpha = 1f)
+        val pixelHeroBg =
+            if (heroContainerColor.alpha < 1f) {
+                heroContainerColor.compositeOver(sheetSurface)
+            } else {
+                heroContainerColor
+            }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier =
@@ -197,8 +211,19 @@ internal fun LocalSongScanSheet(
                     modifier =
                         Modifier
                             .size(80.dp)
-                            .clip(cardShape)
-                            .background(heroContainerColor),
+                            .then(
+                                if (tokens.pixelCornersEnabled) {
+                                    Modifier.yumaPixelSurface(
+                                        backgroundColor = pixelHeroBg,
+                                        cornerRadiusDp = cardRadius,
+                                        tokens = tokens,
+                                    )
+                                } else {
+                                    Modifier
+                                        .clip(cardShape)
+                                        .background(heroContainerColor)
+                                },
+                            ),
                 ) {
                     AnimatedContent(
                         targetState = heroIcon,
@@ -286,12 +311,28 @@ internal fun LocalSongScanSheet(
                             Box(
                                 modifier =
                                     Modifier
-                                        .clip(pillShape)
-                                        .background(
-                                            if (hasStoragePermission) {
-                                                MaterialTheme.colorScheme.primaryContainer
+                                        .then(
+                                            if (tokens.pixelCornersEnabled) {
+                                                Modifier.yumaPixelSurface(
+                                                    backgroundColor =
+                                                        if (hasStoragePermission) {
+                                                            MaterialTheme.colorScheme.primaryContainer
+                                                        } else {
+                                                            MaterialTheme.colorScheme.errorContainer
+                                                        },
+                                                    cornerRadiusDp = pillRadius,
+                                                    tokens = tokens,
+                                                )
                                             } else {
-                                                MaterialTheme.colorScheme.errorContainer
+                                                Modifier
+                                                    .clip(pillShape)
+                                                    .background(
+                                                        if (hasStoragePermission) {
+                                                            MaterialTheme.colorScheme.primaryContainer
+                                                        } else {
+                                                            MaterialTheme.colorScheme.errorContainer
+                                                        },
+                                                    )
                                             },
                                         ),
                             ) {
