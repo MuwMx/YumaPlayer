@@ -87,6 +87,10 @@ fun YumaSortPill(
     Row(
         modifier = modifier
             .height(40.dp)
+            .yumaClickable(
+                pressedScale = 0.975f,
+                onClick = onSortTypeClick,
+            )
             .yumaHardShadow(
                 shape = pillShape,
                 enabled = tokens.hardShadowEnabled,
@@ -106,11 +110,6 @@ fun YumaSortPill(
         Row(
             modifier = Modifier
                 .fillMaxHeight()
-                .yumaClickable(
-                    pressedScale = 0.975f,
-                    onClick = onSortTypeClick,
-                )
-                .clip(pillShape)
                 .padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -145,7 +144,7 @@ fun YumaSortPill(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.arrow_downward),
+                    painter = painterResource(R.drawable.expand_more),
                     contentDescription = stringResource(
                         if (sortDescending) {
                             R.string.sort_order_descending
