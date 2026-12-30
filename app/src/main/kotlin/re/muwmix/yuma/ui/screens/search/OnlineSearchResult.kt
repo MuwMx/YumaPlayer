@@ -6,6 +6,7 @@
 
 package re.muwmix.yuma.ui.screens.search
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,12 +29,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
+import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.LocalPlayerAwareWindowInsets
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.R
@@ -85,6 +91,21 @@ fun OnlineSearchResult(
     val searchFilter by viewModel.filter.collectAsStateWithLifecycle()
     val searchSort by viewModel.sort.collectAsStateWithLifecycle()
     val searchEngine by viewModel.searchEngine.collectAsStateWithLifecycle()
+    val revealSeen = rememberRevealSeenState(viewModel.query, searchFilter, searchEngine)
+    val headerMorph = remember(viewModel.query) { Animatable(0f) }
+    val animationsDisabled = LocalAnimationsDisabled.current
+    val headerDensity = LocalDensity.current
+    val headerDropPx = remember(headerDensity) { with(headerDensity) { 14.dp.toPx() } }
+
+    LaunchedEffect(viewModel.query) {
+        headerMorph.snapTo(0f)
+        if (animationsDisabled) {
+            headerMorph.snapTo(1f)
+        } else {
+            headerMorph.animateTo(1f, SearchMorphSpring)
+        }
+    }
+
     val spotifyConnected by rememberPreference(SpotifyConnectedKey, false)
     val isSpotifyAuthenticated = spotifyConnected && Spotify.isAuthenticated()
     val spotifyResult by viewModel.spotifyResult.collectAsStateWithLifecycle()
@@ -129,18 +150,20 @@ fun OnlineSearchResult(
         }
     }
 
-    val ytItemContent: @Composable LazyItemScope.(YTItem, YumaSegmentPosition) -> Unit = { item, position ->
-        OnlineSearchItemRow(
-            item = item,
-            navController = navController,
-            playerConnection = playerConnection,
-            isPlaying = isPlaying,
-            mediaMetadata = mediaMetadata,
-            coroutineScope = coroutineScope,
-            position = position,
-            menuState = menuState,
-        )
-    }
+    val ytItemContent: @Composable LazyItemScope.(YTItem, YumaSegmentPosition, Modifier) -> Unit =
+        { item, position, itemModifier ->
+            OnlineSearchItemRow(
+                item = item,
+                navController = navController,
+                playerConnection = playerConnection,
+                isPlaying = isPlaying,
+                mediaMetadata = mediaMetadata,
+                coroutineScope = coroutineScope,
+                position = position,
+                modifier = itemModifier,
+                menuState = menuState,
+            )
+        }
 
     val spotifyTracks = spotifyResult?.tracks?.items.orEmpty()
     val spotifyAlbums = spotifyResult?.albums?.items.orEmpty()
@@ -232,6 +255,15 @@ fun OnlineSearchResult(
                     }
                 }
             },
+            modifier =
+                Modifier.graphicsLayer {
+                    val p = if (animationsDisabled) 1f else headerMorph.value.coerceIn(0f, 1f)
+                    alpha = p
+                    translationY = -(1f - p) * headerDropPx
+                    scaleY = 0.88f + 0.12f * p
+                    transformOrigin = TransformOrigin(0.5f, 0f)
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
+                },
         )
 
         LazyColumn(
@@ -251,6 +283,14 @@ fun OnlineSearchResult(
                         item(key = "spotify_header_tracks", contentType = "section_header") {
                             OnlineSearchSectionHeader(
                                 summary = SearchSummary(title = stringResource(R.string.filter_songs), items = emptyList()),
+                                modifier =
+                                    Modifier
+                                        .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                                        .yumaPillMorphIn(
+                                            key = "spotify_header_tracks",
+                                            seenState = revealSeen,
+                                            cascade = true,
+                                        ),
                             )
                         }
                         itemsIndexed(
@@ -265,7 +305,14 @@ fun OnlineSearchResult(
                                 position = yumaSegmentPosition(index, tracks.size),
                                 onClick = { onSpotifyTrackClick(track, spotifyTracks) },
                                 onMenuClick = { onSpotifyTrackMenu(track, spotifyTracks) },
-                                modifier = Modifier.animateItem(),
+                                modifier =
+                                    Modifier
+                                        .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                                        .yumaPillMorphIn(
+                                            key = "spotify_all_track_${track.id}",
+                                            seenState = revealSeen,
+                                            cascade = true,
+                                        ),
                             )
                         }
                     }
@@ -274,6 +321,14 @@ fun OnlineSearchResult(
                         item(key = "spotify_header_albums", contentType = "section_header") {
                             OnlineSearchSectionHeader(
                                 summary = SearchSummary(title = stringResource(R.string.filter_albums), items = emptyList()),
+                                modifier =
+                                    Modifier
+                                        .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                                        .yumaPillMorphIn(
+                                            key = "spotify_header_albums",
+                                            seenState = revealSeen,
+                                            cascade = true,
+                                        ),
                             )
                         }
                         itemsIndexed(
@@ -286,7 +341,14 @@ fun OnlineSearchResult(
                                 position = yumaSegmentPosition(index, albums.size),
                                 onClick = { navController.navigate("spotify_album/${album.id}") },
                                 onMenuClick = { onSpotifyAlbumMenu(album) },
-                                modifier = Modifier.animateItem(),
+                                modifier =
+                                    Modifier
+                                        .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                                        .yumaPillMorphIn(
+                                            key = "spotify_all_album_${album.id}",
+                                            seenState = revealSeen,
+                                            cascade = true,
+                                        ),
                             )
                         }
                     }
@@ -295,6 +357,14 @@ fun OnlineSearchResult(
                         item(key = "spotify_header_artists", contentType = "section_header") {
                             OnlineSearchSectionHeader(
                                 summary = SearchSummary(title = stringResource(R.string.filter_artists), items = emptyList()),
+                                modifier =
+                                    Modifier
+                                        .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                                        .yumaPillMorphIn(
+                                            key = "spotify_header_artists",
+                                            seenState = revealSeen,
+                                            cascade = true,
+                                        ),
                             )
                         }
                         itemsIndexed(
@@ -307,7 +377,14 @@ fun OnlineSearchResult(
                                 position = yumaSegmentPosition(index, artists.size),
                                 onClick = { viewModel.resolveSpotifyArtist(artist.name) },
                                 onMenuClick = { onSpotifyArtistMenu(artist) },
-                                modifier = Modifier.animateItem(),
+                                modifier =
+                                    Modifier
+                                        .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                                        .yumaPillMorphIn(
+                                            key = "spotify_all_artist_${artist.id}",
+                                            seenState = revealSeen,
+                                            cascade = true,
+                                        ),
                             )
                         }
                     }
@@ -316,6 +393,14 @@ fun OnlineSearchResult(
                         item(key = "spotify_header_playlists", contentType = "section_header") {
                             OnlineSearchSectionHeader(
                                 summary = SearchSummary(title = stringResource(R.string.filter_playlists), items = emptyList()),
+                                modifier =
+                                    Modifier
+                                        .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                                        .yumaPillMorphIn(
+                                            key = "spotify_header_playlists",
+                                            seenState = revealSeen,
+                                            cascade = true,
+                                        ),
                             )
                         }
                         itemsIndexed(
@@ -328,7 +413,14 @@ fun OnlineSearchResult(
                                 position = yumaSegmentPosition(index, playlists.size),
                                 onClick = { navController.navigate("spotify_playlist/${playlist.id}") },
                                 onMenuClick = { onSpotifyPlaylistMenu(playlist) },
-                                modifier = Modifier.animateItem(),
+                                modifier =
+                                    Modifier
+                                        .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                                        .yumaPillMorphIn(
+                                            key = "spotify_all_playlist_${playlist.id}",
+                                            seenState = revealSeen,
+                                            cascade = true,
+                                        ),
                             )
                         }
                     }
@@ -359,7 +451,14 @@ fun OnlineSearchResult(
                                     position = yumaSegmentPosition(index, tracks.size),
                                     onClick = { onSpotifyTrackClick(track, spotifyTracks) },
                                     onMenuClick = { onSpotifyTrackMenu(track, spotifyTracks) },
-                                    modifier = Modifier.animateItem(),
+                                    modifier =
+                                        Modifier
+                                            .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                                            .yumaPillMorphIn(
+                                                key = "spotify_filtered_track_${track.id}",
+                                                seenState = revealSeen,
+                                                cascade = true,
+                                            ),
                                 )
                             }
                         }
@@ -376,7 +475,14 @@ fun OnlineSearchResult(
                                     position = yumaSegmentPosition(index, albums.size),
                                     onClick = { navController.navigate("spotify_album/${album.id}") },
                                     onMenuClick = { onSpotifyAlbumMenu(album) },
-                                    modifier = Modifier.animateItem(),
+                                    modifier =
+                                        Modifier
+                                            .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                                            .yumaPillMorphIn(
+                                                key = "spotify_filtered_album_${album.id}",
+                                                seenState = revealSeen,
+                                                cascade = true,
+                                            ),
                                 )
                             }
                         }
@@ -393,7 +499,14 @@ fun OnlineSearchResult(
                                     position = yumaSegmentPosition(index, artists.size),
                                     onClick = { viewModel.resolveSpotifyArtist(artist.name) },
                                     onMenuClick = { onSpotifyArtistMenu(artist) },
-                                    modifier = Modifier.animateItem(),
+                                    modifier =
+                                        Modifier
+                                            .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                                            .yumaPillMorphIn(
+                                                key = "spotify_filtered_artist_${artist.id}",
+                                                seenState = revealSeen,
+                                                cascade = true,
+                                            ),
                                 )
                             }
                         }
@@ -410,7 +523,14 @@ fun OnlineSearchResult(
                                     position = yumaSegmentPosition(index, playlists.size),
                                     onClick = { navController.navigate("spotify_playlist/${playlist.id}") },
                                     onMenuClick = { onSpotifyPlaylistMenu(playlist) },
-                                    modifier = Modifier.animateItem(),
+                                    modifier =
+                                        Modifier
+                                            .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                                            .yumaPillMorphIn(
+                                                key = "spotify_filtered_playlist_${playlist.id}",
+                                                seenState = revealSeen,
+                                                cascade = true,
+                                            ),
                                 )
                             }
                         }
@@ -463,7 +583,17 @@ fun OnlineSearchResult(
                             key = "section_header_${summary.title}_$index",
                             contentType = "section_header",
                         ) {
-                            OnlineSearchSectionHeader(summary = summary)
+                            OnlineSearchSectionHeader(
+                                summary = summary,
+                                modifier =
+                                    Modifier
+                                        .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                                        .yumaPillMorphIn(
+                                            key = "section_header_${summary.title}_$index",
+                                            seenState = revealSeen,
+                                            cascade = true,
+                                        ),
+                            )
                         }
 
                         itemsIndexed(
@@ -473,6 +603,14 @@ fun OnlineSearchResult(
                                 if (isTopResults && itemIndex == 0) "top_result_card" else "search_result"
                             },
                         ) { itemIndex, item ->
+                            val itemModifier =
+                                Modifier
+                                    .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                                    .yumaPillMorphIn(
+                                        key = "${summary.title}/${item.id}/$itemIndex",
+                                        seenState = revealSeen,
+                                        cascade = true,
+                                    )
                             if (isTopResults && itemIndex == 0) {
                                 OnlineSearchTopResultCard(
                                     item = item,
@@ -482,11 +620,11 @@ fun OnlineSearchResult(
                                     mediaMetadata = mediaMetadata,
                                     coroutineScope = coroutineScope,
                                     menuState = menuState,
-                                    modifier = Modifier.animateItem(),
+                                    modifier = itemModifier,
                                 )
                             } else {
                                 val rowIndex = if (isTopResults) itemIndex - 1 else itemIndex
-                                ytItemContent(item, yumaSegmentPosition(rowIndex, rowCount))
+                                ytItemContent(item, yumaSegmentPosition(rowIndex, rowCount), itemModifier)
                             }
                         }
                     }
@@ -507,7 +645,17 @@ fun OnlineSearchResult(
                         key = { _, item -> "filtered_${item.id}" },
                         contentType = { _, _ -> "search_result" },
                     ) { index, item ->
-                        ytItemContent(item, yumaSegmentPosition(index, filteredItems.size))
+                        ytItemContent(
+                            item,
+                            yumaSegmentPosition(index, filteredItems.size),
+                            Modifier
+                                .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                                .yumaPillMorphIn(
+                                    key = "filtered_${item.id}",
+                                    seenState = revealSeen,
+                                    cascade = true,
+                                ),
+                        )
                     }
 
                     if (itemsPage?.continuation != null) {

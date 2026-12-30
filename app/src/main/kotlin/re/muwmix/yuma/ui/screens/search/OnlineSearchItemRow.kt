@@ -165,7 +165,6 @@ fun LazyItemScope.OnlineSearchItemRow(
                     shape = shape,
                     position = position,
                 )
-                .clip(shape)
-                .animateItem(),
+                .clip(shape),
     )
 }

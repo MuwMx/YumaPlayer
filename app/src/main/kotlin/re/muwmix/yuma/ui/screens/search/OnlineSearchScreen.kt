@@ -67,6 +67,13 @@ fun OnlineSearchScreen(
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
     val lazyListState = rememberLazyListState()
+    val revealSeen = rememberRevealSeenState()
+
+    LaunchedEffect(query.isBlank()) {
+        if (query.isBlank()) {
+            revealSeen.reset()
+        }
+    }
 
     LaunchedEffect(Unit) {
         snapshotFlow { lazyListState.firstVisibleItemScrollOffset }
@@ -197,6 +204,7 @@ fun OnlineSearchScreen(
                 onDismiss = onDismiss,
                 onDeleteHistory = viewModel::deleteHistory,
                 onQueryChange = onQueryChange,
+                revealSeen = revealSeen,
             )
 
             if (query.isBlank() && viewState.history.isEmpty() && viewState.items.isEmpty()) {
@@ -221,7 +229,14 @@ fun OnlineSearchScreen(
                         SearchSectionHeader(
                             title = stringResource(R.string.top_results),
                             pureBlack = pureBlack,
-                            modifier = Modifier.animateItem(),
+                            modifier =
+                                Modifier
+                                    .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                                    .yumaPillMorphIn(
+                                        key = "top_results_header",
+                                        seenState = revealSeen,
+                                        cascade = true,
+                                    ),
                         )
                     }
                 }
@@ -244,6 +259,14 @@ fun OnlineSearchScreen(
                         position = yumaSegmentPosition(index, distinctResultItems.size),
                         onClick = { onSearchResultClick(item) },
                         onMenuClick = { onSearchResultMenuClick(item) },
+                        modifier =
+                            Modifier
+                                .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                                .yumaPillMorphIn(
+                                    key = "item_${item.id}",
+                                    seenState = revealSeen,
+                                    cascade = true,
+                                ),
                     )
                 }
             }

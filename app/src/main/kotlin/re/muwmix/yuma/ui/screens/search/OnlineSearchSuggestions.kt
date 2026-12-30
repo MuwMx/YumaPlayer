@@ -59,6 +59,7 @@ internal fun LazyListScope.onlineSearchSuggestions(
     onDismiss: () -> Unit,
     onDeleteHistory: (SearchHistory) -> Unit,
     onQueryChange: (TextFieldValue) -> Unit,
+    revealSeen: RevealSeenState,
     compactHistory: Boolean = false,
 ) {
     if (history.isNotEmpty()) {
@@ -69,7 +70,14 @@ internal fun LazyListScope.onlineSearchSuggestions(
             SearchSectionHeader(
                 title = stringResource(R.string.search_history),
                 pureBlack = pureBlack,
-                modifier = Modifier.animateItem(),
+                modifier =
+                    Modifier
+                        .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                        .yumaPillMorphIn(
+                            key = "history_header",
+                            seenState = revealSeen,
+                            cascade = true,
+                        ),
             )
         }
 
@@ -84,7 +92,14 @@ internal fun LazyListScope.onlineSearchSuggestions(
                         onSearch(query)
                         onDismiss()
                     },
-                    modifier = Modifier.animateItem(),
+                    modifier =
+                        Modifier
+                            .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                            .yumaPillMorphIn(
+                                key = "history_compact",
+                                seenState = revealSeen,
+                                cascade = true,
+                            ),
                 )
             }
         } else {
@@ -111,7 +126,14 @@ internal fun LazyListScope.onlineSearchSuggestions(
                         onQueryChange(TextFieldValue(historyItem.query, TextRange(historyItem.query.length)))
                     },
                     position = position,
-                    modifier = Modifier.animateItem(),
+                    modifier =
+                        Modifier
+                            .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                            .yumaPillMorphIn(
+                                key = "history_${historyItem.query}",
+                                seenState = revealSeen,
+                                cascade = true,
+                            ),
                     pureBlack = pureBlack,
                 )
             }
@@ -126,7 +148,14 @@ internal fun LazyListScope.onlineSearchSuggestions(
             SearchSectionHeader(
                 title = stringResource(R.string.suggestions),
                 pureBlack = pureBlack,
-                modifier = Modifier.animateItem(),
+                modifier =
+                    Modifier
+                        .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                        .yumaPillMorphIn(
+                            key = "suggestions_header",
+                            seenState = revealSeen,
+                            cascade = true,
+                        ),
             )
         }
 
@@ -150,7 +179,14 @@ internal fun LazyListScope.onlineSearchSuggestions(
                     onQueryChange(TextFieldValue(suggestion, TextRange(suggestion.length)))
                 },
                 position = position,
-                modifier = Modifier.animateItem(),
+                modifier =
+                    Modifier
+                        .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                        .yumaPillMorphIn(
+                            key = "suggestion_$suggestion",
+                            seenState = revealSeen,
+                            cascade = true,
+                        ),
                 pureBlack = pureBlack,
             )
         }
