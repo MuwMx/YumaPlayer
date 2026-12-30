@@ -7,15 +7,9 @@
  * (at your option) any later version.
  */
 
-
 //
 // Created by muwmix on 11/10/26.
 //
-
-#ifndef YUMAPLAYER_DJ_FILTER_H
-#define YUMAPLAYER_DJ_FILTER_H
-
-#endif //YUMAPLAYER_DJ_FILTER_H
 
 #pragma once
 
@@ -24,6 +18,11 @@
 #include <algorithm>
 
 namespace yuma::dsp {
+
+    constexpr int kFilterHeaderDoubles = 8;
+    constexpr int kFilterChannelDoubles = 12;
+    constexpr int kControlBlockFrames = 32;
+    constexpr double kLimiterCeiling = 0.977;
 
     struct BiquadState {
         double x1 = 0.0, x2 = 0.0;
@@ -40,21 +39,5 @@ namespace yuma::dsp {
             return out;
         }
     };
-
-    void ProcessPcmBlock(
-            const uint8_t* in_bytes,
-            uint8_t* out_bytes,
-            int frames,
-            int channels,
-            int encoding,
-            double cutoff_hz,
-            double high_pass_hz,
-            double bass_db,
-            double gain,
-            int sample_rate,
-            BiquadState* lp_state,
-            BiquadState* hp_state,
-            BiquadState* shelf_state
-    );
 
 } // namespace yuma::dsp

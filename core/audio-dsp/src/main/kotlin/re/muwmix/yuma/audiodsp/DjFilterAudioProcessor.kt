@@ -35,6 +35,8 @@ class DjFilterAudioProcessor : BaseAudioProcessor() {
         const val SWEEP_TARGET_HZ = 1200.0
         const val FULL_CUT_DB = -24.0
         const val BASS_CROSSOVER_HZ = 200.0
+        private const val HEADER_STATE_DOUBLES = 8
+        private const val CHANNEL_STATE_DOUBLES = 12
     }
 
     @Volatile
@@ -88,7 +90,7 @@ class DjFilterAudioProcessor : BaseAudioProcessor() {
         channelCount = inputAudioFormat.channelCount
         sampleRate = inputAudioFormat.sampleRate
         encoding = inputAudioFormat.encoding
-        nativeFilterState = DoubleArray(channelCount * 3 * 4)
+        nativeFilterState = DoubleArray(HEADER_STATE_DOUBLES + channelCount * CHANNEL_STATE_DOUBLES)
         bypassLogged = false
         return inputAudioFormat
     }
