@@ -97,13 +97,17 @@ class CanvasPlaybackLifecycleTest {
     fun controllerFirstFrameSetsVideoReadyAndStartsPlaybackIfPlaying() {
         val calls = mutableListOf<String>()
         val player = recordingPlayer(calls)
-        val controller = CanvasPlaybackController(player = player)
+        val controller =
+            CanvasPlaybackController(
+                player = player,
+                initialUrl = "https://example.com/canvas.mp4",
+            )
 
         assertFalse(controller.isVideoReady)
         controller.handleFirstFrameRendered(isPlaying = true, isStarted = true)
 
         assertTrue(controller.isVideoReady)
-        assertEquals(listOf("play"), calls)
+        assertEquals(listOf("getCurrentMediaItem", "play"), calls)
     }
 
     @Test

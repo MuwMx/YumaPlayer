@@ -9,9 +9,11 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import android.graphics.Color
+import androidx.datastore.preferences.core.emptyPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -23,6 +25,7 @@ import re.muwmix.yuma.lyrics.language.LyricsRomanizationPreferences
 import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.playback.host.PlayerConnectionHolder
 import re.muwmix.yuma.data.repository.SettingsRepository
+import re.muwmix.yuma.utils.dataStore
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -44,8 +47,10 @@ class PlayerViewModelLyricsTest {
         Dispatchers.setMain(testDispatcher)
         mockkStatic(Color::class)
         every { Color.parseColor(any()) } returns 0
+        mockkStatic("re.muwmix.yuma.utils.DataStoreKt")
 
         val application = mockk<Application>(relaxed = true)
+        every { application.dataStore.data } returns flowOf(emptyPreferences())
         lyricsHelper = mockk(relaxed = true)
         database = mockk(relaxed = true)
         every { database.query(any()) } answers { firstArg<MusicDatabase.() -> Unit>().invoke(database) }
@@ -56,6 +61,9 @@ class PlayerViewModelLyricsTest {
         every { playerConnection.database } returns database
         every { playerConnection.currentLyrics } returns currentLyricsFlow
         every { playerConnection.mediaMetadata } returns mediaMetadataFlow
+        every { playerConnection.isPlaying } returns MutableStateFlow(false)
+        every { playerConnection.isMixing } returns MutableStateFlow(false)
+        every { playerConnection.isCurrentSongLiked } returns MutableStateFlow(false)
         
         connectionHolder = PlayerConnectionHolder()
         connectionHolder.connection.value = playerConnection
@@ -82,6 +90,7 @@ class PlayerViewModelLyricsTest {
     fun tearDown() {
         Dispatchers.resetMain()
         unmockkStatic(Color::class)
+        unmockkStatic("re.muwmix.yuma.utils.DataStoreKt")
     }
 
     @Test
