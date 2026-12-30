@@ -8,10 +8,12 @@ package re.muwmix.yuma.localmedia
 
 import android.content.ContentUris
 import android.content.Context
+import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
+import android.util.Size
 import androidx.core.content.FileProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -30,6 +32,7 @@ import re.muwmix.yuma.db.entities.SongArtistMap
 import re.muwmix.yuma.db.entities.SongEntity
 import re.muwmix.yuma.lyrics.parsing.LrcParser
 import timber.log.Timber
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.charset.StandardCharsets
@@ -179,7 +182,7 @@ class LocalSongScanner
                                 liked = existingSong?.liked ?: false,
                                 likedDate = existingSong?.likedDate,
                                 totalPlayTime = existingSong?.totalPlayTime ?: 0L,
-                                inLibrary = null,
+                                inLibrary = existingSong?.inLibrary,
                                 dateDownload = existingSong?.dateDownload,
                                 isLocal = true,
                             ),
@@ -485,6 +488,11 @@ class LocalSongScanner
                 dateModifiedSeconds = dateModifiedSeconds,
                 sizeBytes = sizeBytes,
                 retainedArtworkFileNames = retainedArtworkFileNames,
+            ) ?: extractMediaStoreThumbnail(
+                contentUri = contentUri,
+                dateModifiedSeconds = dateModifiedSeconds,
+                sizeBytes = sizeBytes,
+                retainedArtworkFileNames = retainedArtworkFileNames,
             ) ?: mediaStoreAlbumId
                 ?.takeIf { !albumName.isNullOrBlank() }
                 ?.takeIf { it > 0L }
@@ -501,22 +509,12 @@ class LocalSongScanner
                 retriever.setDataSource(context, contentUri)
                 val artworkBytes = retriever.embeddedPicture ?: return null
                 val extension = artworkBytes.imageExtension() ?: return null
-                val fileName = "${stableHash("$contentUri|$dateModifiedSeconds|$sizeBytes")}.$extension"
-                val artworkDirectory = localArtworkDirectory()
-                val artworkFile = File(artworkDirectory, fileName)
-                retainedArtworkFileNames += fileName
-                if (!artworkFile.exists() || artworkFile.length() != artworkBytes.size.toLong()) {
-                    artworkDirectory.mkdirs()
-                    FileOutputStream(artworkFile).use { outputStream ->
-                        outputStream.write(artworkBytes)
-                    }
-                }
-                FileProvider
-                    .getUriForFile(
-                        context,
-                        "${context.packageName}.FileProvider",
-                        artworkFile,
-                    ).toString()
+                storeArtworkFile(
+                    artworkBytes = artworkBytes,
+                    extension = extension,
+                    hashKey = "$contentUri|$dateModifiedSeconds|$sizeBytes",
+                    retainedArtworkFileNames = retainedArtworkFileNames,
+                )
             } catch (error: Throwable) {
                 if (error is CancellationException) throw error
                 Timber.tag(LogTag).w(error, "Failed to extract embedded artwork for %s", contentUri)
@@ -525,6 +523,71 @@ class LocalSongScanner
                 runCatching { retriever.release() }
                     .onFailure { error -> Timber.tag(LogTag).w(error, "Failed to release artwork retriever") }
             }
+        }
+
+        private fun extractMediaStoreThumbnail(
+            contentUri: Uri,
+            dateModifiedSeconds: Long,
+            sizeBytes: Long,
+            retainedArtworkFileNames: MutableSet<String>,
+        ): String? {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+            val thumbnailBitmap =
+                try {
+                    context.contentResolver.loadThumbnail(
+                        contentUri,
+                        Size(ThumbnailSizePx, ThumbnailSizePx),
+                        null,
+                    )
+                } catch (error: Throwable) {
+                    if (error is CancellationException) throw error
+                    Timber.tag(LogTag).w(error, "Failed to load MediaStore thumbnail for %s", contentUri)
+                    return null
+                }
+            return try {
+                val outputStream = ByteArrayOutputStream()
+                if (!thumbnailBitmap.compress(Bitmap.CompressFormat.JPEG, ThumbnailJpegQuality, outputStream)) {
+                    Timber.tag(LogTag).d("Failed to compress MediaStore thumbnail for %s", contentUri)
+                    null
+                } else {
+                    storeArtworkFile(
+                        artworkBytes = outputStream.toByteArray(),
+                        extension = "jpg",
+                        hashKey = "$contentUri|$dateModifiedSeconds|$sizeBytes|mediaStoreThumbnail",
+                        retainedArtworkFileNames = retainedArtworkFileNames,
+                    )
+                }
+            } catch (error: Throwable) {
+                if (error is CancellationException) throw error
+                Timber.tag(LogTag).w(error, "Failed to save MediaStore thumbnail for %s", contentUri)
+                null
+            } finally {
+                thumbnailBitmap.recycle()
+            }
+        }
+
+        private fun storeArtworkFile(
+            artworkBytes: ByteArray,
+            extension: String,
+            hashKey: String,
+            retainedArtworkFileNames: MutableSet<String>,
+        ): String {
+            val fileName = "${stableHash(hashKey)}.$extension"
+            val artworkDirectory = localArtworkDirectory()
+            val artworkFile = File(artworkDirectory, fileName)
+            retainedArtworkFileNames += fileName
+            if (!artworkFile.exists() || artworkFile.length() != artworkBytes.size.toLong()) {
+                artworkDirectory.mkdirs()
+                FileOutputStream(artworkFile).use { outputStream ->
+                    outputStream.write(artworkBytes)
+                }
+            }
+            return FileProvider
+                .getUriForFile(
+                    context,
+                    "${context.packageName}.FileProvider",
+                    artworkFile,
+                ).toString()
         }
 
         private fun updateEmbeddedLyrics(
@@ -747,5 +810,7 @@ class LocalSongScanner
             const val LocalArtworkDirectoryName = "local_music_artwork"
             const val LogTag = "LocalSongScanner"
             const val SqlBatchSize = 900
+            const val ThumbnailSizePx = 512
+            const val ThumbnailJpegQuality = 90
         }
     }
