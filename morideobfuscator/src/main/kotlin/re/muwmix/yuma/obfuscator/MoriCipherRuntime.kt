@@ -234,31 +234,24 @@ object MoriCipherRuntime : MoriCipherResolver {
         videoId: String,
         operation: suspend (TransformPlan) -> T,
     ): Result<T> {
-        println("MoriDebug: 1. requireEngine")
         val currentEngine = requireEngine()
 
-        println("MoriDebug: 2. ensureCacheLoaded")
         ensureCacheLoaded(currentEngine)
 
-        println("MoriDebug: 3. checking artifact plan (hasArtifact=${currentEngine.artifact != null})")
         val firstPlan =
             currentEngine.artifact?.plan
                 ?: run {
-                    println("MoriDebug: 3a. Calling refresh(force=false)...")
                     refresh(force = false, videoId = videoId)
-                        .also { println("MoriDebug: 3b. Refresh result: $it") }
                         .getOrElse { return Result.failure(it) }
                         .let { currentEngine.artifact?.plan }
                 }
                 ?: return Result.failure(MoriCipherException("Cipher plan was unavailable"))
 
-        println("MoriDebug: 4. Executing operation on plan...")
         return try {
-            Result.success(operation(firstPlan)).also { println("MoriDebug: 5. Done operation") }
+            Result.success(operation(firstPlan))
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (firstFailure: Exception) {
-            println("MoriDebug: Operation failed: ${firstFailure.message}")
             val recoveredPlan = recoverPlan(currentEngine, firstPlan, videoId) ?: return Result.failure(firstFailure)
             try {
                 Result.success(operation(recoveredPlan))

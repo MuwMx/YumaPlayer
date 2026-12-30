@@ -106,7 +106,9 @@ internal fun MusicService.scheduleCrossfade() {
 
     if (useAutomix) {
         kickOffTrackAnalysis(player.currentMediaItem)
-        kickOffTrackAnalysis(runCatching { player.getMediaItemAt(target.index) }.getOrNull())
+        kickOffTrackAnalysis(
+            if (target.index in 0 until player.mediaItemCount) player.getMediaItemAt(target.index) else null,
+        )
     }
 
     var outgoingAnalysis = if (useAutomix) TrackAnalyzer.getCached(currentMediaId) else null

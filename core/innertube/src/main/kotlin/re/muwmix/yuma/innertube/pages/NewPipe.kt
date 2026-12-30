@@ -131,9 +131,6 @@ object NewPipeUtils {
                         if (nResolved != null) {
                             nResolved
                         } else {
-                            val exception = nResult.exceptionOrNull()
-                            System.err.println("NewPipeUtils: MoriCipherRuntime.transformNParameter failed for $videoId: ${exception?.message}")
-                            exception?.printStackTrace()
                             CipherTrace.log("NEWPIPE_FALLBACK", "operation=N_TRANSFORM")
                             getUrlWithThrottlingParameterDeobfuscated(videoId, directUrl)
                         }
@@ -166,10 +163,6 @@ object NewPipeUtils {
                         authState = authState,
                     ),
                 )
-            } else {
-                val exception = mResult.exceptionOrNull()
-                System.err.println("NewPipeUtils: MoriCipherRuntime.resolveStreamUrl failed for $videoId: ${exception?.message}")
-                exception?.printStackTrace()
             }
 
             CipherTrace.log("NEWPIPE_FALLBACK", "operation=SIGNATURE")
