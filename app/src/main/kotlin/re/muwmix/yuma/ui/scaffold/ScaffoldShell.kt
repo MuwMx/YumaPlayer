@@ -304,7 +304,12 @@ fun ScaffoldShell(
             LocalPlayerBackdropAlpha provides homeBackdropAlphaProvider,
         ) {
             val currentRoute = appState.navBackStackEntry?.destination?.route
-            val isOpaqueDetailRoute = isArtworkDetailRoute(currentRoute) ||
+            val cleanCurrentRoute = currentRoute?.substringBefore('?')
+            val isDownloadsRoute =
+                cleanCurrentRoute == "auto_playlist/downloaded" ||
+                    (cleanCurrentRoute == "auto_playlist/{playlist}" &&
+                        appState.navBackStackEntry?.arguments?.getString("playlist") == "downloaded")
+            val isOpaqueDetailRoute = (isArtworkDetailRoute(currentRoute) && !isDownloadsRoute) ||
                 currentRoute == "spotify_liked_songs" ||
                 currentRoute?.startsWith("year_in_music") == true
             val isBgVisible = LocalGlobalVisibility.current &&
