@@ -13,8 +13,10 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -305,13 +307,15 @@ internal fun CoverMorphLayer(
     val morphShape = remember { MorphRoundedRectShape() }
 
     val cleanUrl = state.coverUrl.trim().takeIf(String::isNotBlank)
-    val request = remember(cleanUrl) {
+    val miniCacheUrl = state.coverUrl.takeIf(String::isNotBlank)
+    val request = remember(cleanUrl, miniCacheUrl) {
         ImageRequest.Builder(context)
             .data(cleanUrl)
             .apply {
                 if (cleanUrl != null) {
                     memoryCacheKey(cleanUrl)
                     diskCacheKey(cleanUrl)
+                    placeholderMemoryCacheKey(miniCacheUrl?.let { "mini:$it" })
                 }
             }
             .build()
@@ -349,7 +353,15 @@ internal fun CoverMorphLayer(
     }
 
     val placeholder = painterResource(id = state.placeholderResId)
-    val displayPainter = currentPainter ?: previousPainter ?: placeholder
+    val loadedPainter = currentPainter ?: previousPainter
+    val isPlaceholderFallback = cleanUrl == null || painterState is AsyncImagePainter.State.Error
+    val showMascot = loadedPainter == null && isPlaceholderFallback
+    val showLoadingSurface = loadedPainter == null && !isPlaceholderFallback
+    val displayPainter: Painter = when {
+        loadedPainter != null -> loadedPainter
+        isPlaceholderFallback -> placeholder
+        else -> asyncPainter
+    }
 
     Box(
         modifier = modifier
@@ -520,9 +532,7 @@ internal fun CoverMorphLayer(
                         }
                     }
             )
-            Image(
-                painter = displayPainter,
-                contentDescription = null,
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
@@ -538,10 +548,28 @@ internal fun CoverMorphLayer(
                         val p = morphState.expansionFraction().coerceIn(0f, 1f)
                         val coverAlpha = if (canDrawLiveNode) (1f - (p / 0.25f)).coerceIn(0f, 1f) else 1f
                         alpha = if (coverAlpha > 0.01f) coverAlpha else 0f
+                    }
+                    .background(
+                        if (showMascot || showLoadingSurface) {
+                            MaterialTheme.colorScheme.surfaceVariant
+                        } else {
+                            Color.Transparent
+                        },
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(
+                    painter = displayPainter,
+                    contentDescription = null,
+                    modifier = if (showMascot) Modifier.fillMaxSize(0.5f) else Modifier.fillMaxSize(),
+                    contentScale = if (showMascot) ContentScale.Fit else ContentScale.Crop,
+                    alignment = if (state.isImmersiveEnabled && !showMascot) {
+                        Alignment.TopCenter
+                    } else {
+                        Alignment.Center
                     },
-                contentScale = ContentScale.Crop,
-                alignment = if (state.isImmersiveEnabled) Alignment.TopCenter else Alignment.Center,
-            )
+                )
+            }
         }
     }
 }
