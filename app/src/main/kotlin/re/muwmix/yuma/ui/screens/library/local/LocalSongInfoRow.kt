@@ -55,7 +55,7 @@ internal fun ScanSheetInfoRow(
                 Modifier
                     .size(44.dp)
                     .clip(iconShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = SettingsDimensions.RowIconBgAlpha)),
         ) {
             Icon(
                 painter = painterResource(iconRes),
