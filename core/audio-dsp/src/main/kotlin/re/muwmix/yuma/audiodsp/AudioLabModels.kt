@@ -78,7 +78,7 @@ data class AudioLabEqSettings(
                     ParametricEQBand(
                         frequency = freq.toDouble(),
                         gain = gains.getOrElse(index) { 0f }.toDouble(),
-                        q = EqMath.GRAPHIC_PEAK_Q,
+                        q = EqMath.graphicPeakQ(frequencies.size),
                         filterType = FilterType.PK,
                         enabled = true,
                     )

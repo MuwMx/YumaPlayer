@@ -80,13 +80,13 @@ import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import java.util.Locale
 import kotlin.math.abs
 
-private val EqBandWidth = 38.dp
+private val EqBandWidth = 44.dp
 private val EqBandSpacing = 6.dp
-private val EqFaderColumnWidth = 46.dp
+private val EqFaderColumnWidth = 52.dp
 private val EqScaleColumnWidth = 26.dp
 private val EqGainReadoutHeight = 16.dp
 private val EqFaderTrackPad = 12.dp
-private val EqFaderHeight = 116.dp
+private val EqFaderHeight = 220.dp
 private val EqFaderLabelSpacing = 4.dp
 private val EqFreqLabelHeight = 14.dp
 private val EqFaderTotalHeight = EqGainReadoutHeight + EqFaderLabelSpacing + EqFaderHeight +
@@ -453,7 +453,7 @@ private fun EqFaderColumn(
                         val heightPx = size.height.toFloat()
                         val trackTop = trackPadPx
                         val trackBottom = heightPx - trackPadPx
-                        if (trackBottom <= trackTop || down.position.y < trackTop || down.position.y > trackBottom) {
+                        if (trackBottom <= trackTop) {
                             return@awaitEachGesture
                         }
 
@@ -483,9 +483,6 @@ private fun EqFaderColumn(
 
                         val up = currentEvent.changes.firstOrNull { it.id == down.id }
                         if (up != null && !up.pressed && !up.isConsumed) {
-                            if (up.position.y < trackTop || up.position.y > trackBottom) {
-                                return@awaitEachGesture
-                            }
                             up.consume()
                             val upTime = up.uptimeMillis
                             val isDoubleTap = lastTapUpTime != 0L &&

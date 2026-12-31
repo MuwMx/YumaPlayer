@@ -12,6 +12,7 @@ import androidx.media3.common.util.UnstableApi
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -32,6 +33,7 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
     private var directCopy: ByteBuffer = EMPTY_BUFFER
     private var nativeOutput: ByteBuffer = EMPTY_BUFFER
     private var inputEnded = false
+    private var pcmFloatRestore = 1f
 
     private var pushed: StageParams? = null
     private var idle = true
@@ -108,7 +110,8 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
                 native.limit(frames * 4)
                 val out = replaceOutputBuffer(frames * 8)
                 val samples = native.order(ByteOrder.nativeOrder())
-                for (i in 0 until frames * 2) out.putFloat(samples.getShort() / 32768f)
+                val restore = pcmFloatRestore
+                for (i in 0 until frames * 2) out.putFloat(samples.getShort() / 32768f * restore)
                 out.flip()
                 inputBuffer.position(inputBuffer.limit())
                 if (!idle) StageNative.levels(handle, config.stageLevels)
@@ -132,7 +135,19 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
         if (directCopy.capacity() < size) directCopy = ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder())
         directCopy.clear()
         val input = inputBuffer.order(ByteOrder.nativeOrder())
-        for (i in 0 until sampleCount) directCopy.putShort(toPcm(input.getFloat()))
+        val start = input.position()
+        var maxAbs = 0f
+        for (i in 0 until sampleCount) {
+            val value = input.getFloat()
+            if (value.isFinite()) {
+                val a = abs(value)
+                if (a > maxAbs) maxAbs = a
+            }
+        }
+        val gain = floatPreScaleGain(maxAbs)
+        pcmFloatRestore = if (gain < 1f) 1f / gain else 1f
+        input.position(start)
+        for (i in 0 until sampleCount) directCopy.putShort(toPcm(input.getFloat() * gain))
         directCopy.flip()
         return directCopy
     }
@@ -350,5 +365,8 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
 
     companion object {
         private val EMPTY_BUFFER: ByteBuffer = ByteBuffer.allocateDirect(0).order(ByteOrder.nativeOrder())
+
+        internal fun floatPreScaleGain(maxAbs: Float): Float =
+            if (maxAbs.isFinite() && maxAbs > 1f) 1f / maxAbs else 1f
     }
 }

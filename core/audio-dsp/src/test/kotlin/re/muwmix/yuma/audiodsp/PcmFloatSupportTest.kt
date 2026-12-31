@@ -192,6 +192,63 @@ class PcmFloatSupportTest {
     }
 
     @Test
+    fun loudnessFloatPreservesHeadroomAndPcm16SoftClipsWithoutLegacyLimiter() {
+        val floatConfig = TestConfigProvider(
+            loudness = LoudnessParams(enabled = true, boostDb = 12f, compression = 0f),
+        )
+        val floatProcessor = LoudnessAudioProcessor(floatConfig, useLegacyLimiter = false)
+        assertEquals(floatStereoFormat, floatProcessor.configure(floatStereoFormat))
+        floatProcessor.flush()
+        val frames = 256
+        floatProcessor.queueInput(floatBuffer(FloatArray(frames * 2) { 0.8f }))
+        val floatOut = floatProcessor.output
+        assertEquals(frames * 2 * 4, floatOut.remaining())
+        val duplicate = floatOut.duplicate().order(ByteOrder.nativeOrder())
+        var floatPeak = 0f
+        while (duplicate.hasRemaining()) {
+            val sample = duplicate.float
+            if (sample > floatPeak) floatPeak = sample
+        }
+        assertTrue("Expected float headroom above 1.0, got $floatPeak", floatPeak > 3.0f)
+
+        val pcmConfig = TestConfigProvider(
+            loudness = LoudnessParams(enabled = true, boostDb = 4f, compression = 0f),
+        )
+        val pcmProcessor = LoudnessAudioProcessor(pcmConfig, useLegacyLimiter = false)
+        assertEquals(pcmStereoFormat, pcmProcessor.configure(pcmStereoFormat))
+        pcmProcessor.flush()
+        pcmProcessor.queueInput(pcmBuffer(ShortArray(frames * 2) { 24_000 }))
+        val pcmOut = pcmProcessor.output
+        assertEquals(frames * 2 * 2, pcmOut.remaining())
+        val pcmDuplicate = pcmOut.duplicate().order(ByteOrder.nativeOrder())
+        var pcmPeak = 0
+        var hardClamped = 0
+        while (pcmDuplicate.hasRemaining()) {
+            val sample = pcmDuplicate.short.toInt()
+            val magnitude = kotlin.math.abs(sample)
+            if (magnitude > pcmPeak) pcmPeak = magnitude
+            if (magnitude >= 32_767) hardClamped++
+        }
+        assertTrue("Expected soft-clipped peak near ceiling, got $pcmPeak", pcmPeak in 31_000..32_766)
+        assertEquals(0, hardClamped)
+    }
+
+    @Test
+    fun stageFloatPreScaleGainPreservesHeadroomWithoutClipping() {
+        assertEquals(1f, StageAudioProcessor.floatPreScaleGain(1f), 0f)
+        assertEquals(1f, StageAudioProcessor.floatPreScaleGain(0.5f), 0f)
+        assertEquals(1f, StageAudioProcessor.floatPreScaleGain(Float.NaN), 0f)
+        assertEquals(1f, StageAudioProcessor.floatPreScaleGain(Float.POSITIVE_INFINITY), 0f)
+        val peak = 2.5f
+        val gain = StageAudioProcessor.floatPreScaleGain(peak)
+        assertEquals(0.4f, gain, 1e-6f)
+        val pcm = toPcm(peak * gain)
+        assertTrue("Expected pre-scaled PCM inside range: $pcm", pcm.toInt() in -32_768..32_767)
+        val restored = pcm / 32768f * peak
+        assertTrue("Expected restored headroom above 1.0 without clipping: $restored", restored > 2.4f)
+    }
+
+    @Test
     fun eightD_acceptsFloatAndPcm16() {
         val frames = 512
         val config = TestConfigProvider(eightD = EightDParams(enabled = true, depth = 0.8f))

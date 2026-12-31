@@ -186,6 +186,32 @@ class EqMathTest {
     }
 
     @Test
+    fun graphicPeakQScalesWithBandCount() {
+        val q10 = EqMath.graphicPeakQ(10)
+        val q15 = EqMath.graphicPeakQ(15)
+        val q31 = EqMath.graphicPeakQ(31)
+        assertTrue("Expected q10 in 1.1..1.25, got $q10", q10 in 1.1..1.25)
+        assertTrue("Expected q15 > q10, got $q15 vs $q10", q15 > q10)
+        assertTrue("Expected q31 > q15, got $q31 vs $q15", q31 > q15)
+        assertEquals(EqMath.GRAPHIC_PEAK_Q, EqMath.graphicPeakQ(7), 0.0)
+    }
+
+    @Test
+    fun graphicEqSettingsUseBandCountScaledQ() {
+        for (count in listOf(10, 15, 31)) {
+            val settings = AudioLabEqSettings(
+                enabled = true,
+                mode = EqMode.GRAPHIC,
+                graphicBandCount = count,
+            )
+            val bands = settings.toParametricEq().bands
+            assertEquals(count, bands.size)
+            val expectedQ = EqMath.graphicPeakQ(count)
+            for (band in bands) assertEquals(expectedQ, band.q, 0.0)
+        }
+    }
+
+    @Test
     fun flushDenormalHandlesSmallAndNonFiniteValues() {
         assertEquals(0.0, EqMath.flushDenormal(1e-30), 0.0)
         assertEquals(0.0, EqMath.flushDenormal(Double.NaN), 0.0)

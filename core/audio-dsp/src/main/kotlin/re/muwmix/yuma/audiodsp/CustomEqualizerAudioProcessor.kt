@@ -12,7 +12,9 @@ import androidx.media3.common.util.UnstableApi
 import timber.log.Timber
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import kotlin.math.abs
 import kotlin.math.pow
+import kotlin.math.tanh
 
 @UnstableApi
 class CustomEqualizerAudioProcessor(
@@ -174,7 +176,11 @@ class CustomEqualizerAudioProcessor(
         if (encoding == C.ENCODING_PCM_FLOAT) {
             for (i in 0 until count) out.putFloat(work[i].toFloat())
         } else {
-            for (i in 0 until count) pcm[i] = toPcm(work[i])
+            if (useLegacyLimiter) {
+                for (i in 0 until count) pcm[i] = toPcm(work[i])
+            } else {
+                for (i in 0 until count) pcm[i] = softClipToPcm(work[i])
+            }
             for (i in 0 until count) out.putShort(pcm[i])
         }
     }
@@ -410,7 +416,17 @@ class CustomEqualizerAudioProcessor(
 
     companion object {
         private const val FadeSeconds = 0.01
+        private const val SoftKnee = 0.95
         private val EMPTY_BUFFER: ByteBuffer = ByteBuffer.allocateDirect(0).order(ByteOrder.nativeOrder())
+
+        internal fun softClipToPcm(sample: Double): Short {
+            val a = abs(sample)
+            val shaped = if (a <= SoftKnee) sample else {
+                val sign = if (sample < 0.0) -1.0 else 1.0
+                (SoftKnee + (1.0 - SoftKnee) * tanh((a - SoftKnee) / (1.0 - SoftKnee))) * sign
+            }
+            return toPcm(shaped)
+        }
     }
 }
 

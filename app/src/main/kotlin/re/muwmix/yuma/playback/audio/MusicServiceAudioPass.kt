@@ -93,7 +93,7 @@ internal class MusicServiceAudioPass(
         }.distinctUntilChanged()
             .collect(scope) { blockers ->
                 _passBlockers.value = blockers
-                audioOutputs.floatAllowed = PassBlocker.EQUALIZER !in blockers && PassBlocker.AUDIO_FX !in blockers
+                audioOutputs.floatAllowed = true
             }
 
         combine(dataStore.data, passBlockers) { prefs, blockers ->

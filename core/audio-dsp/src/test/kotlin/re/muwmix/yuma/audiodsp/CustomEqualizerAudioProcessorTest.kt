@@ -38,6 +38,20 @@ class CustomEqualizerAudioProcessorTest {
         return result
     }
 
+    private fun floatBuffer(samples: FloatArray): ByteBuffer {
+        val buffer = ByteBuffer.allocateDirect(samples.size * 4).order(ByteOrder.nativeOrder())
+        for (sample in samples) buffer.putFloat(sample)
+        buffer.flip()
+        return buffer
+    }
+
+    private fun readFloats(buffer: ByteBuffer): FloatArray {
+        val duplicate = buffer.duplicate().order(ByteOrder.nativeOrder())
+        val result = FloatArray(duplicate.remaining() / 4)
+        for (i in result.indices) result[i] = duplicate.float
+        return result
+    }
+
     private fun latencyFrames(format: AudioProcessor.AudioFormat): Int =
         PeakLimiter().apply { configure(format.sampleRate, format.channelCount) }.latencyFrames
 
@@ -220,6 +234,54 @@ class CustomEqualizerAudioProcessorTest {
             autoPeak in (inputPeak * 0.85).toInt()..(inputPeak * 1.2).toInt(),
         )
         assertTrue("Auto preamp should reduce output: $autoPeak vs $boostedPeak", autoPeak < boostedPeak * 0.7)
+    }
+
+    @Test
+    fun softClipToPcmIsBoundedAndSmoothAboveKnee() {
+        assertEquals(toPcm(0.5), CustomEqualizerAudioProcessor.softClipToPcm(0.5))
+        assertEquals((-toPcm(0.5)).toShort(), CustomEqualizerAudioProcessor.softClipToPcm(-0.5))
+        val hardClipped = toPcm(1.05)
+        val softClipped = CustomEqualizerAudioProcessor.softClipToPcm(1.05)
+        assertTrue("Expected soft clip below hard clip: $softClipped vs $hardClipped", softClipped < hardClipped)
+        assertTrue("Expected soft clip near ceiling: $softClipped", softClipped.toInt() > 32_000)
+        val larger = CustomEqualizerAudioProcessor.softClipToPcm(2.0)
+        assertTrue("Soft clip should stay monotonic: $larger vs $softClipped", larger >= softClipped)
+        assertTrue("Soft clip must stay bounded: $larger", larger.toInt() in -32_768..32_767)
+        val negativeLarger = CustomEqualizerAudioProcessor.softClipToPcm(-2.0)
+        assertTrue(
+            "Soft clip should be symmetric within one LSB: $negativeLarger vs -$larger",
+            abs(-larger - negativeLarger.toInt()) <= 1,
+        )
+    }
+
+    @Test
+    fun pcm16FallbackSoftLimitsBoostedPeaksWithoutLegacyLimiter() {
+        val processor = CustomEqualizerAudioProcessor(useLegacyLimiter = false)
+        assertEquals(stereoFormat, processor.configure(stereoFormat))
+        val profile = ParametricEQ(preamp = 3.0, bands = emptyList())
+        processor.applyProfile(profile)
+        processor.flush()
+        val input = ShortArray(1024) { 26_000 }
+        processor.queueInput(pcm16Buffer(input))
+        val output = readShorts(processor.output)
+        val peak = output.maxOf { abs(it.toInt()) }
+        assertTrue("Expected soft-limited peak near ceiling, got $peak", peak in 31_000..32_766)
+    }
+
+    @Test
+    fun floatOutputPreservesHeadroomAboveUnityWithoutLegacyLimiter() {
+        val floatFormat = AudioProcessor.AudioFormat(48_000, 2, C.ENCODING_PCM_FLOAT)
+        val processor = CustomEqualizerAudioProcessor(useLegacyLimiter = false)
+        assertEquals(floatFormat, processor.configure(floatFormat))
+        processor.applyProfile(ParametricEQ(preamp = 6.0, bands = emptyList()))
+        processor.flush()
+        val input = FloatArray(512) { 0.8f }
+        processor.queueInput(floatBuffer(input))
+        val output = readFloats(processor.output)
+        val peak = output.maxOf { abs(it) }
+        val expected = 0.8f * 10.0.pow(6.0 / 20.0).toFloat()
+        assertEquals(expected, peak, 1e-3f)
+        assertTrue("Expected headroom above 1.0, got $peak", peak > 1.5f)
     }
 
     @Test

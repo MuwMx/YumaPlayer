@@ -19,6 +19,13 @@ import kotlin.math.sqrt
 object EqMath {
     const val GRAPHIC_PEAK_Q = 1.65
 
+    fun graphicPeakQ(bandCount: Int): Double = when (bandCount) {
+        10 -> 1.18
+        15 -> 2.15
+        31 -> 4.32
+        else -> GRAPHIC_PEAK_Q
+    }
+
     fun flushDenormal(x: Double): Double =
         if (abs(x) < 1e-18 || !x.isFinite()) 0.0 else x
 
