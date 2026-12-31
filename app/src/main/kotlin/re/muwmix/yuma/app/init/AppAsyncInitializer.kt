@@ -172,7 +172,7 @@ internal fun App.initializeDeferredAsync() {
             .collect { incomingAuthState ->
                 val currentAuthState = YouTube.currentPlaybackAuthState()
                 val staleCookie =
-                    AuthSessionStore.cookieRotation.shouldIgnoreStaleDataStoreCookie(incomingAuthState.cookie)
+                    AuthSessionStore.cookieRotation.shouldIgnoreStaleDataStoreCookie(incomingAuthState)
                 val authState =
                     if (staleCookie) {
                         incomingAuthState.copy(cookie = currentAuthState.cookie).normalized()

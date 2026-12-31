@@ -11,18 +11,30 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import okhttp3.Authenticator
+import okhttp3.Dispatcher
+import okhttp3.Dns
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
 import okhttp3.Protocol
+import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import java.io.IOException
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.net.ProxySelector
+import java.net.SocketAddress
+import java.net.URI
 
 class CookieRotationCoordinatorTest {
     private companion object {
@@ -430,59 +442,127 @@ class CookieRotationCoordinatorTest {
     }
 
     @Test
-    fun rotateCookiesIfNeeded_exceptionAndBackoffProgression() = runBlocking {
+    fun rotateCookiesIfNeeded_transientExceptionBackoffProgression() = runBlocking {
         var state = authState()
-        var now = 10_000L
+        var now = 100_000L
         var executorCalls = 0
-        var shouldThrow = true
         val coordinator =
             CookieRotationCoordinator(
                 readAuthState = { state },
                 writeAuthState = { state = it },
                 rotateExecutor = {
                     executorCalls++
-                    if (shouldThrow) throw IllegalStateException("boom")
-                    RotateCookiesResponse(
-                        400,
-                        "application/json",
-                        "{}",
-                        emptyList(),
-                    )
+                    throw IllegalStateException("boom")
                 },
                 clockMs = { now },
-                defaultCooldownMs = 1_000L,
-                maxBackoffMs = 4_000L,
                 debounceMs = 0L,
             )
 
-        val firstTag = coordinator.captureRequestTag(state)
         assertEquals(
             RotateOutcome.FAILED_EXCEPTION,
-            coordinator.rotateCookiesIfNeeded(firstTag, "search", 401),
-        )
-        assertEquals(1, executorCalls)
-
-        now += 1_999L
-        assertEquals(
-            RotateOutcome.SKIPPED_COOLDOWN,
             coordinator.rotateCookiesIfNeeded(coordinator.captureRequestTag(state), "search", 401),
         )
         assertEquals(1, executorCalls)
 
+        now += 14_999L
+        assertEquals(
+            RotateOutcome.SKIPPED_COOLDOWN,
+            coordinator.rotateCookiesIfNeeded(coordinator.captureRequestTag(state), "search", 401),
+        )
         now += 1L
-        shouldThrow = false
+        assertEquals(
+            RotateOutcome.FAILED_EXCEPTION,
+            coordinator.rotateCookiesIfNeeded(coordinator.captureRequestTag(state), "search", 401),
+        )
+        assertEquals(2, executorCalls)
+
+        now += 29_999L
+        assertEquals(
+            RotateOutcome.SKIPPED_COOLDOWN,
+            coordinator.rotateCookiesIfNeeded(coordinator.captureRequestTag(state), "search", 401),
+        )
+        now += 1L
+        assertEquals(
+            RotateOutcome.FAILED_EXCEPTION,
+            coordinator.rotateCookiesIfNeeded(coordinator.captureRequestTag(state), "search", 401),
+        )
+        assertEquals(3, executorCalls)
+
+        now += 59_999L
+        assertEquals(
+            RotateOutcome.SKIPPED_COOLDOWN,
+            coordinator.rotateCookiesIfNeeded(coordinator.captureRequestTag(state), "search", 401),
+        )
+        now += 1L
+        assertEquals(
+            RotateOutcome.FAILED_EXCEPTION,
+            coordinator.rotateCookiesIfNeeded(coordinator.captureRequestTag(state), "search", 401),
+        )
+        assertEquals(4, executorCalls)
+
+        now += 119_999L
+        assertEquals(
+            RotateOutcome.SKIPPED_COOLDOWN,
+            coordinator.rotateCookiesIfNeeded(coordinator.captureRequestTag(state), "search", 401),
+        )
+        now += 1L
+        assertEquals(
+            RotateOutcome.FAILED_EXCEPTION,
+            coordinator.rotateCookiesIfNeeded(coordinator.captureRequestTag(state), "search", 401),
+        )
+        assertEquals(5, executorCalls)
+
+        now += 119_999L
+        assertEquals(
+            RotateOutcome.SKIPPED_COOLDOWN,
+            coordinator.rotateCookiesIfNeeded(coordinator.captureRequestTag(state), "search", 401),
+        )
+        now += 1L
+        assertEquals(
+            RotateOutcome.FAILED_EXCEPTION,
+            coordinator.rotateCookiesIfNeeded(coordinator.captureRequestTag(state), "search", 401),
+        )
+        assertEquals(6, executorCalls)
+    }
+
+    @Test
+    fun rotateCookiesIfNeeded_httpFailureBackoffProgression() = runBlocking {
+        var state = authState()
+        var now = 1_000_000L
+        var executorCalls = 0
+        val coordinator =
+            CookieRotationCoordinator(
+                readAuthState = { state },
+                writeAuthState = { state = it },
+                rotateExecutor = {
+                    executorCalls++
+                    RotateCookiesResponse(400, "application/json", "{}", emptyList())
+                },
+                clockMs = { now },
+                debounceMs = 0L,
+            )
+
+        assertEquals(
+            RotateOutcome.FAILED_HTTP,
+            coordinator.rotateCookiesIfNeeded(coordinator.captureRequestTag(state), "search", 401),
+        )
+        now += 59_999L
+        assertEquals(
+            RotateOutcome.SKIPPED_COOLDOWN,
+            coordinator.rotateCookiesIfNeeded(coordinator.captureRequestTag(state), "search", 401),
+        )
+        now += 1L
         assertEquals(
             RotateOutcome.FAILED_HTTP,
             coordinator.rotateCookiesIfNeeded(coordinator.captureRequestTag(state), "search", 401),
         )
         assertEquals(2, executorCalls)
 
-        now += 3_999L
+        now += 119_999L
         assertEquals(
             RotateOutcome.SKIPPED_COOLDOWN,
             coordinator.rotateCookiesIfNeeded(coordinator.captureRequestTag(state), "search", 401),
         )
-
         now += 1L
         assertEquals(
             RotateOutcome.FAILED_HTTP,
@@ -490,12 +570,29 @@ class CookieRotationCoordinatorTest {
         )
         assertEquals(3, executorCalls)
 
-        now += 4_001L
+        now += 239_999L
+        assertEquals(
+            RotateOutcome.SKIPPED_COOLDOWN,
+            coordinator.rotateCookiesIfNeeded(coordinator.captureRequestTag(state), "search", 401),
+        )
+        now += 1L
         assertEquals(
             RotateOutcome.FAILED_HTTP,
             coordinator.rotateCookiesIfNeeded(coordinator.captureRequestTag(state), "search", 401),
         )
         assertEquals(4, executorCalls)
+
+        now += 299_999L
+        assertEquals(
+            RotateOutcome.SKIPPED_COOLDOWN,
+            coordinator.rotateCookiesIfNeeded(coordinator.captureRequestTag(state), "search", 401),
+        )
+        now += 1L
+        assertEquals(
+            RotateOutcome.FAILED_HTTP,
+            coordinator.rotateCookiesIfNeeded(coordinator.captureRequestTag(state), "search", 401),
+        )
+        assertEquals(5, executorCalls)
     }
 
     @Test
@@ -519,9 +616,9 @@ class CookieRotationCoordinatorTest {
         )
         assertEquals(newCookie, state.cookie)
 
-        assertTrue(coordinator.shouldIgnoreStaleDataStoreCookie(oldCookie))
-        assertFalse(coordinator.shouldIgnoreStaleDataStoreCookie(newCookie))
-        assertFalse(coordinator.shouldIgnoreStaleDataStoreCookie(oldCookie))
+        assertTrue(coordinator.shouldIgnoreStaleDataStoreCookie(authState(oldCookie)))
+        assertFalse(coordinator.shouldIgnoreStaleDataStoreCookie(authState(newCookie)))
+        assertFalse(coordinator.shouldIgnoreStaleDataStoreCookie(authState(oldCookie)))
     }
 
     @Test
@@ -542,14 +639,18 @@ class CookieRotationCoordinatorTest {
             tag,
         )
 
-        assertFalse(coordinator.shouldIgnoreStaleDataStoreCookie(COOKIE_B))
-        assertFalse(coordinator.shouldIgnoreStaleDataStoreCookie(oldCookie))
+        assertFalse(
+            coordinator.shouldIgnoreStaleDataStoreCookie(
+                authState(COOKIE_B, dataSyncId = "dsid-b||extra"),
+            ),
+        )
+        assertFalse(coordinator.shouldIgnoreStaleDataStoreCookie(authState(oldCookie)))
     }
 
     @Test
-    fun shouldIgnoreStaleDataStoreCookie_differentAccountReturnsFalseAndClearsTracking() = runBlocking {
+    fun shouldIgnoreStaleDataStoreCookie_respectsDelegatedSessionId() = runBlocking {
         val oldCookie = "SID=sid-1; SAPISID=sapisid-1; HSID=hsid-1; SSID=ssid-1; __Secure-1PSIDTS=old"
-        var state = authState(oldCookie)
+        var state = authState(oldCookie, dataSyncId = "dsid-a||extra")
         val coordinator =
             CookieRotationCoordinator(
                 readAuthState = { state },
@@ -564,9 +665,172 @@ class CookieRotationCoordinatorTest {
             tag,
         )
 
-        assertFalse(coordinator.shouldIgnoreStaleDataStoreCookie(COOKIE_B))
-        assertFalse(coordinator.shouldIgnoreStaleDataStoreCookie(oldCookie))
+        val differentDelegated =
+            PlaybackAuthState(cookie = oldCookie, dataSyncId = "dsid-b||extra").normalized()
+        assertFalse(coordinator.shouldIgnoreStaleDataStoreCookie(differentDelegated))
+        assertFalse(coordinator.shouldIgnoreStaleDataStoreCookie(authState(oldCookie)))
     }
+
+    @Test
+    fun rotateCookiesIfNeeded_unrelatedPassiveCookieDoesNotTriggerRotateReuse() = runBlocking {
+        var state = authState()
+        var executorCalls = 0
+        val logs = mutableListOf<Pair<Boolean, String>>()
+        val coordinator =
+            CookieRotationCoordinator(
+                readAuthState = { state },
+                writeAuthState = { state = it },
+                rotateExecutor = {
+                    executorCalls++
+                    RotateCookiesResponse(
+                        200,
+                        "application/json",
+                        """[["identity.hfcr",600]]""",
+                        listOf("__Secure-1PSIDTS=rotated-1; Path=/"),
+                    )
+                },
+                debounceMs = 0L,
+                logger = { warning, message -> logs += warning to message },
+            )
+        val tag = coordinator.captureRequestTag(state)
+
+        coordinator.onPassiveSetCookies(
+            "music.youtube.com",
+            listOf(
+                "YSC=ysc-new; Path=/; Secure",
+                "VISITOR_INFO1_LIVE=visitor-new; Path=/; Secure",
+            ),
+            tag,
+        )
+        assertTrue(state.cookie.orEmpty().contains("YSC=ysc-new"))
+
+        assertEquals(RotateOutcome.UPDATED, coordinator.rotateCookiesIfNeeded(tag, "search", 401))
+        assertEquals(1, executorCalls)
+        val cookie = state.cookie.orEmpty()
+        assertTrue(cookie.contains("YSC=ysc-new"))
+        assertTrue(cookie.contains("VISITOR_INFO1_LIVE=visitor-new"))
+        assertTrue(cookie.contains("__Secure-1PSIDTS=rotated-1"))
+        assertTrue(logs.none { it.second.contains("event=rotate_reuse") })
+        assertTrue(logs.any { it.second.contains("event=rotate_ok") && it.second.contains("proxyMode=") })
+    }
+
+    @Test
+    fun rotateCookiesIfNeeded_rotationKeyChangeTriggersRotateReuse() = runBlocking {
+        listOf(
+            "__Secure-1PSIDTS=passive-new; Path=/",
+            "SIDCC=passive-cc; Path=/",
+        ).forEach { header ->
+            var state = authState()
+            var executorCalls = 0
+            val logs = mutableListOf<Pair<Boolean, String>>()
+            val coordinator =
+                CookieRotationCoordinator(
+                    readAuthState = { state },
+                    writeAuthState = { state = it },
+                    rotateExecutor = {
+                        executorCalls++
+                        RotateCookiesResponse(200, "application/json", "[]", emptyList())
+                    },
+                    debounceMs = 0L,
+                    logger = { warning, message -> logs += warning to message },
+                )
+            val tag = coordinator.captureRequestTag(state)
+            coordinator.onPassiveSetCookies("music.youtube.com", listOf(header), tag)
+
+            assertEquals(
+                RotateOutcome.UPDATED,
+                coordinator.rotateCookiesIfNeeded(tag, "search", 401),
+            )
+            assertEquals(0, executorCalls)
+            assertTrue(logs.any { it.second.contains("event=rotate_reuse") })
+        }
+    }
+
+    @Test
+    fun onPassiveSetCookies_duringScopedDelegatedSessionBypassIsNotDropped() = runBlocking {
+        val original = authState(COOKIE_A, dataSyncId = "dsid-a||extra")
+        val originalKey = accountIdentityKey(original)
+        var state = original
+        val coordinator =
+            CookieRotationCoordinator(
+                readAuthState = { state },
+                writeAuthState = { state = it },
+                rotateExecutor = { error("unused") },
+                debounceMs = 0L,
+            )
+        coordinator.enterScopedDelegatedSessionBypass(original.delegatedSessionId)
+        try {
+            state = original.copy(dataSyncId = null).normalized()
+            val tag = coordinator.captureRequestTag(state)
+            assertEquals(originalKey, tag.accountKey)
+
+            coordinator.onPassiveSetCookies(
+                "music.youtube.com",
+                listOf("__Secure-1PSIDTS=bypass-new; Path=/"),
+                tag,
+            )
+            assertTrue(state.cookie.orEmpty().contains("__Secure-1PSIDTS=bypass-new"))
+        } finally {
+            coordinator.exitScopedDelegatedSessionBypass()
+        }
+    }
+
+    @Test
+    fun rotateCookiesClient_proxyModeReflectsConfiguration() {
+        assertEquals("none", RotateCookiesClient().proxyMode())
+        val fixedProxy = Proxy(Proxy.Type.HTTP, InetSocketAddress("127.0.0.1", 8080))
+        assertEquals("fixed", RotateCookiesClient(proxy = { fixedProxy }).proxyMode())
+        val selector = testProxySelector()
+        assertEquals("selector", RotateCookiesClient(proxySelector = { selector }).proxyMode())
+    }
+
+    @Test
+    fun configureRotateCookiesOkHttp_attachesProxyAuthenticatorForSelector() {
+        val selector = testProxySelector()
+        val client =
+            OkHttpClient.Builder()
+                .apply {
+                    configureRotateCookiesOkHttp(
+                        builder = this,
+                        proxy = null,
+                        proxySelector = selector,
+                        proxyUsername = "proxy-user",
+                        proxyPassword = "proxy-pass",
+                        dns = Dns.SYSTEM,
+                        dispatcher = Dispatcher(),
+                    )
+                }.build()
+
+        assertEquals(selector, client.proxySelector)
+        assertNull(client.proxy)
+        assertTrue(client.proxyAuthenticator !== Authenticator.NONE)
+        val request =
+            Request.Builder()
+                .url("https://accounts.google.com/RotateCookies")
+                .build()
+        val response =
+            Response.Builder()
+                .request(request)
+                .protocol(Protocol.HTTP_1_1)
+                .code(407)
+                .message("Proxy Authentication Required")
+                .body("".toResponseBody("text/plain".toMediaType()))
+                .build()
+        val authenticated = client.proxyAuthenticator.authenticate(null, response)
+        assertNotNull(authenticated)
+        assertNotNull(authenticated?.header("Proxy-Authorization"))
+    }
+
+    private fun testProxySelector(): ProxySelector =
+        object : ProxySelector() {
+            override fun select(uri: URI?): List<Proxy> = emptyList()
+
+            override fun connectFailed(
+                uri: URI?,
+                sa: SocketAddress?,
+                ioe: IOException?,
+            ) = Unit
+        }
 
     @Test
     fun dataSyncIdRefreshGate_usesCooldown() {
@@ -646,7 +910,12 @@ class CookieRotationCoordinatorTest {
         assertEquals(2, attempts)
         assertEquals(1, rotateCalls)
         assertTrue(state.cookie.orEmpty().contains("__Secure-1PSIDTS=retry-new"))
-        assertTrue(logs.any { it.second.contains("event=auth_http_error path=search") })
+        assertTrue(
+            logs.any {
+                it.second.contains("event=auth_http_error path=search") &&
+                    it.second.contains("proxyMode=none")
+            },
+        )
         assertTrue(logs.any { it.second.contains("event=rotate_ok") })
         assertTrue(logs.none { it.second.contains("sapisid-1") || it.second.contains("retry-new;") })
     }

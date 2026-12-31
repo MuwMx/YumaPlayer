@@ -176,7 +176,13 @@ internal class InnerTubePlayback(private val http: InnerTubeHttp) {
             }
         }
         return if (authState.hasLoginCookie) {
-            http.withAuthRetry("tracking/playback", authStateProvider, ::perform)
+            http.withAuthRetry(
+                endpointPath = "tracking/playback",
+                authStateProvider = authStateProvider,
+                clientName = client.clientName,
+                mode = "auth",
+                block = ::perform,
+            )
         } else {
             perform(authState)
         }
@@ -199,7 +205,13 @@ internal class InnerTubePlayback(private val http: InnerTubeHttp) {
             }
         }
         return if (authState.hasLoginCookie) {
-            http.withAuthRetry("tracking/atr", authStateProvider, ::perform)
+            http.withAuthRetry(
+                endpointPath = "tracking/atr",
+                authStateProvider = authStateProvider,
+                clientName = client.clientName,
+                mode = "auth",
+                block = ::perform,
+            )
         } else {
             perform(authState)
         }
@@ -229,7 +241,13 @@ internal class InnerTubePlayback(private val http: InnerTubeHttp) {
             }
         }
         return if (authState.hasLoginCookie) {
-            http.withAuthRetry("tracking/watchtime", authStateProvider, ::perform)
+            http.withAuthRetry(
+                endpointPath = "tracking/watchtime",
+                authStateProvider = authStateProvider,
+                clientName = client.clientName,
+                mode = "auth",
+                block = ::perform,
+            )
         } else {
             perform(authState)
         }

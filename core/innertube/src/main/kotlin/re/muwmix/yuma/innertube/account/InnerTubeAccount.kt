@@ -42,7 +42,13 @@ internal class InnerTubeAccount(private val http: InnerTubeHttp) {
         }
         val initial = authStateProvider()
         return if (initial.hasLoginCookie) {
-            http.withAuthRetry("account/account_menu", authStateProvider, ::perform)
+            http.withAuthRetry(
+                endpointPath = "account/account_menu",
+                authStateProvider = authStateProvider,
+                clientName = client.clientName,
+                mode = "auth",
+                block = ::perform,
+            )
         } else {
             perform(initial)
         }
@@ -71,7 +77,13 @@ internal class InnerTubeAccount(private val http: InnerTubeHttp) {
         }
         val initial = authStateProvider()
         return if (initial.hasLoginCookie) {
-            http.withAuthRetry("account/accounts_list", authStateProvider, ::perform)
+            http.withAuthRetry(
+                endpointPath = "account/accounts_list",
+                authStateProvider = authStateProvider,
+                clientName = client.clientName,
+                mode = "auth",
+                block = ::perform,
+            )
         } else {
             perform(initial)
         }

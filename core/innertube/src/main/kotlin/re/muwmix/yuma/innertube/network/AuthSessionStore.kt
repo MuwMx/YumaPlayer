@@ -54,6 +54,7 @@ object AuthSessionStore {
             readAuthState = { mutableAuthState.value },
             writeAuthState = { updated -> authState = updated },
             rotateExecutor = { cookie -> cookieRotationClient.rotate(cookie) },
+            proxyModeProvider = { innerTube.http.proxyMode() },
         )
 
     init {
@@ -71,6 +72,8 @@ object AuthSessionStore {
     fun onAccountBoundaryChanged(reason: String) {
         cookieRotation.onAccountBoundaryChanged(reason)
     }
+
+    fun proxyMode(): String = innerTube.http.proxyMode()
 
     private val _historySyncEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val historySyncEvent: SharedFlow<Unit> = _historySyncEvent.asSharedFlow()

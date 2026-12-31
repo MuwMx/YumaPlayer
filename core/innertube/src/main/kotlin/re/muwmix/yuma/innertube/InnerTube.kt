@@ -174,7 +174,12 @@ class InnerTube internal constructor(
         }
 
         if (mode == "auth") {
-            return http.withAuthRetry("search", ::currentAuthState) { auth -> attempt(auth) }
+            return http.withAuthRetry(
+                endpointPath = "search",
+                authStateProvider = ::currentAuthState,
+                clientName = client.clientName,
+                mode = mode,
+            ) { auth -> attempt(auth) }
         }
 
         return try {
@@ -240,7 +245,12 @@ class InnerTube internal constructor(
                 throw e
             }
         return if (mode == "auth") {
-            http.withAuthRetry("browse", ::currentAuthState) { state -> perform(state) }
+            http.withAuthRetry(
+                endpointPath = "browse",
+                authStateProvider = ::currentAuthState,
+                clientName = client.clientName,
+                mode = mode,
+            ) { state -> perform(state) }
         } else {
             perform(auth)
         }

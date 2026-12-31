@@ -29,6 +29,15 @@ private val BASE_IDENTITY_COOKIE_KEYS =
         "SSID",
     )
 
+internal val ROTATION_AUTH_COOKIE_KEYS =
+    setOf(
+        "__Secure-1PSIDTS",
+        "__Secure-3PSIDTS",
+        "__Secure-1PSIDCC",
+        "__Secure-3PSIDCC",
+        "SIDCC",
+    )
+
 private val ROTATE_INTERVAL_REGEX = """\[\s*"identity\.hfcr"\s*,\s*(\d+)\s*]""".toRegex()
 private val ERROR_REASON_REGEX = """"(?:status|reason)"\s*:\s*"([A-Za-z0-9_]{1,48})"""".toRegex()
 
@@ -109,6 +118,33 @@ fun extractCookieKeyNames(cookie: String?): List<String> {
         }.distinct()
 }
 
+internal fun extractRotationCookieMap(cookie: String?): Map<String, String> {
+    if (cookie.isNullOrBlank()) return emptyMap()
+    val parsed = parseCookieString(cookie)
+    return ROTATION_AUTH_COOKIE_KEYS
+        .mapNotNull { key -> parsed[key]?.let { key to it } }
+        .toMap()
+}
+
+internal fun hasRotationCookieChanged(before: String?, after: String?): Boolean =
+    extractRotationCookieMap(before) != extractRotationCookieMap(after)
+
+internal fun classifyContentKind(contentType: String?, body: String): String {
+    val normalizedType = contentType?.lowercase(Locale.US).orEmpty()
+    val trimmed = body.trim()
+    return when {
+        trimmed.isEmpty() -> "empty"
+        normalizedType.contains("text/html") ||
+            trimmed.startsWith("<") ||
+            trimmed.startsWith("<!DOCTYPE", ignoreCase = true) -> "html"
+        normalizedType.contains("application/json") ||
+            normalizedType.contains("+json") ||
+            trimmed.startsWith("{") ||
+            trimmed.startsWith("[") -> "json"
+        else -> "other"
+    }
+}
+
 fun accountIdentityKey(authState: PlaybackAuthState): String {
     val cookieMap = authState.cookie?.let(::parseCookieString).orEmpty()
     val identity =
@@ -156,6 +192,7 @@ data class AuthRequestTag(
     val generation: Long,
     val accountKey: String,
     val cookieSnapshot: String?,
+    val rotateEpoch: Long = 0L,
 )
 
 class CookieRotationCoordinator(
@@ -168,30 +205,77 @@ class CookieRotationCoordinator(
     private val debounceMs: Long = 1_500L,
     private val defaultCooldownMs: Long = 60_000L,
     private val maxBackoffMs: Long = 300_000L,
+    private val transientCooldownMs: Long = 15_000L,
+    private val maxTransientBackoffMs: Long = 120_000L,
     private val dataSyncIdRefreshCooldownMs: Long = 300_000L,
     private val persistScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    private val proxyModeProvider: () -> String = { "none" },
     var logger: (isWarning: Boolean, message: String) -> Unit = { _, _ -> },
 ) {
     private val mutex = Mutex()
     private val stateLock = Any()
     private val generation = AtomicLong(0L)
+    private val rotateEpoch = AtomicLong(0L)
 
     private var lastRotateAttemptMs = 0L
     private var currentCooldownMs = defaultCooldownMs
     private var consecutiveFailures = 0
+    private var transientFailures = 0
     private var pendingPersistJob: Job? = null
     private var pendingVisitorPersistJob: Job? = null
+    private var dataSyncIdRefreshJob: Job? = null
     private var lastRotatedCookie: String? = null
+    private var lastRotatedAccountKey: String? = null
     private var lastSyncedDataStoreCookie: String? = null
     private var lastDataSyncIdRefreshMs = -1L
+    private var pinnedDelegatedSessionId: String? = null
+    private var scopedBypassCount = 0
 
     fun currentGeneration(): Long = generation.get()
+
+    fun proxyMode(): String = currentProxyMode()
+
+    fun enterScopedDelegatedSessionBypass(delegatedSessionId: String?) {
+        val normalized = delegatedSessionId?.trim()?.takeIf { it.isNotEmpty() } ?: return
+        synchronized(stateLock) {
+            if (scopedBypassCount == 0) {
+                pinnedDelegatedSessionId = normalized
+            }
+            scopedBypassCount += 1
+        }
+    }
+
+    fun exitScopedDelegatedSessionBypass() {
+        synchronized(stateLock) {
+            if (scopedBypassCount > 0) {
+                scopedBypassCount -= 1
+            }
+            if (scopedBypassCount == 0) {
+                pinnedDelegatedSessionId = null
+            }
+        }
+    }
+
+    private fun effectiveAccountKey(authState: PlaybackAuthState): String {
+        val pinned =
+            synchronized(stateLock) {
+                if (scopedBypassCount > 0) pinnedDelegatedSessionId else null
+            }
+        if (pinned.isNullOrBlank() || authState.delegatedSessionId != null) {
+            return accountIdentityKey(authState)
+        }
+        return accountIdentityKey(authState.copy(dataSyncId = "$pinned||"))
+    }
+
+    private fun currentProxyMode(): String =
+        proxyModeProvider().takeIf { it == "none" || it == "fixed" || it == "selector" } ?: "none"
 
     fun captureRequestTag(authState: PlaybackAuthState): AuthRequestTag =
         AuthRequestTag(
             generation = generation.get(),
-            accountKey = accountIdentityKey(authState),
+            accountKey = effectiveAccountKey(authState),
             cookieSnapshot = normalizeCookieSnapshot(authState.cookie),
+            rotateEpoch = rotateEpoch.get(),
         )
 
     fun captureRequestTagForCookie(cookieHeader: String?): AuthRequestTag? {
@@ -202,22 +286,28 @@ class CookieRotationCoordinator(
         if (!taggedState.hasLoginCookie) return null
         return AuthRequestTag(
             generation = gen,
-            accountKey = accountIdentityKey(taggedState),
+            accountKey = effectiveAccountKey(taggedState),
             cookieSnapshot = header,
+            rotateEpoch = rotateEpoch.get(),
         )
     }
 
     fun onAccountBoundaryChanged(reason: String) {
         synchronized(stateLock) {
             generation.incrementAndGet()
+            rotateEpoch.set(0L)
             pendingPersistJob?.cancel()
             pendingPersistJob = null
             pendingVisitorPersistJob?.cancel()
             pendingVisitorPersistJob = null
+            dataSyncIdRefreshJob?.cancel()
+            dataSyncIdRefreshJob = null
             lastRotateAttemptMs = 0L
             currentCooldownMs = defaultCooldownMs
             consecutiveFailures = 0
+            transientFailures = 0
             lastRotatedCookie = null
+            lastRotatedAccountKey = null
             lastSyncedDataStoreCookie = null
             lastDataSyncIdRefreshMs = -1L
         }
@@ -236,7 +326,7 @@ class CookieRotationCoordinator(
             if (requestTag.generation != generation.get()) return@withLock
             val current = readAuthState()
             if (!current.hasLoginCookie) return@withLock
-            if (accountIdentityKey(current) != requestTag.accountKey) return@withLock
+            if (effectiveAccountKey(current) != requestTag.accountKey) return@withLock
 
             var updatedKeys: List<String> = emptyList()
             var mergedCookie: String? = null
@@ -248,6 +338,10 @@ class CookieRotationCoordinator(
                     writeAuthState(updated)
                     val normalizedMerged = updated.cookie ?: result.merged
                     lastRotatedCookie = normalizedMerged
+                    lastRotatedAccountKey = effectiveAccountKey(updated)
+                    if (result.updatedKeys.any { it in ROTATION_AUTH_COOKIE_KEYS }) {
+                        rotateEpoch.incrementAndGet()
+                    }
                     mergedCookie = normalizedMerged
                     updatedKeys = result.updatedKeys
                 }
@@ -288,11 +382,14 @@ class CookieRotationCoordinator(
             if (requestTag.generation != generation.get()) return@withLock RotateOutcome.SKIPPED_STALE
             val current = readAuthState()
             if (!current.hasLoginCookie) return@withLock RotateOutcome.SKIPPED_GUEST
-            val currentKey = accountIdentityKey(current)
+            val currentKey = effectiveAccountKey(current)
             if (currentKey != requestTag.accountKey) return@withLock RotateOutcome.SKIPPED_STALE
 
             val snapshot = requestTag.cookieSnapshot
-            if (!snapshot.isNullOrBlank() && current.cookie != snapshot) {
+            val rotationChanged =
+                rotateEpoch.get() != requestTag.rotateEpoch ||
+                    hasRotationCookieChanged(snapshot, current.cookie)
+            if (!snapshot.isNullOrBlank() && rotationChanged) {
                 logAuthEvent(false, "event=rotate_reuse path=$safePath")
                 return@withLock RotateOutcome.UPDATED
             }
@@ -320,15 +417,22 @@ class CookieRotationCoordinator(
             fun failAttempt(
                 outcome: RotateOutcome,
                 reason: String,
+                isTransientException: Boolean,
+                response: RotateCookiesResponse? = null,
             ): RotateOutcome {
                 val failures =
                     synchronized(stateLock) {
                         if (attemptGen != generation.get()) return@synchronized null
-                        registerFailureLocked()
+                        registerFailureLocked(isTransientException)
                     } ?: return RotateOutcome.SKIPPED_STALE
+                val rotateStatus = response?.httpStatus?.toString() ?: "none"
+                val contentKind = classifyContentKind(response?.contentType, response?.body.orEmpty())
+                val hasSetCookie = response?.setCookieHeaders?.isNotEmpty() == true
                 logAuthEvent(
                     true,
-                    "event=rotate_fail path=$safePath reason=$reason failures=$failures",
+                    "event=rotate_fail path=$safePath reason=$reason failures=$failures " +
+                        "proxyMode=${currentProxyMode()} rotateStatus=$rotateStatus " +
+                        "contentKind=$contentKind hasSetCookie=$hasSetCookie",
                 )
                 return outcome
             }
@@ -342,11 +446,17 @@ class CookieRotationCoordinator(
                     return@withLock failAttempt(
                         RotateOutcome.FAILED_EXCEPTION,
                         "exception:${e::class.simpleName}",
+                        isTransientException = true,
                     )
                 }
 
             if (response.httpStatus !in 200..299) {
-                return@withLock failAttempt(RotateOutcome.FAILED_HTTP, "http_${response.httpStatus}")
+                return@withLock failAttempt(
+                    RotateOutcome.FAILED_HTTP,
+                    "http_${response.httpStatus}",
+                    isTransientException = false,
+                    response = response,
+                )
             }
 
             val trimmedBody = response.body.trim()
@@ -355,11 +465,21 @@ class CookieRotationCoordinator(
                     trimmedBody.startsWith("<") ||
                     trimmedBody.startsWith("<!DOCTYPE", ignoreCase = true)
             if (isHtmlContent) {
-                return@withLock failAttempt(RotateOutcome.FAILED_CONTENT, "content")
+                return@withLock failAttempt(
+                    RotateOutcome.FAILED_CONTENT,
+                    "content",
+                    isTransientException = false,
+                    response = response,
+                )
             }
 
             if (response.setCookieHeaders.isEmpty()) {
-                return@withLock failAttempt(RotateOutcome.FAILED_NO_COOKIES, "no_set_cookie")
+                return@withLock failAttempt(
+                    RotateOutcome.FAILED_NO_COOKIES,
+                    "no_set_cookie",
+                    isTransientException = false,
+                    response = response,
+                )
             }
 
             val nextCooldownMs =
@@ -376,16 +496,19 @@ class CookieRotationCoordinator(
                     return@synchronized
                 }
                 val latest = readAuthState()
-                if (!latest.hasLoginCookie || accountIdentityKey(latest) != attemptKey) {
+                if (!latest.hasLoginCookie || effectiveAccountKey(latest) != attemptKey) {
                     outcome = RotateOutcome.SKIPPED_STALE
                     return@synchronized
                 }
                 val result = mergeCookieStrings(latest.cookie, response.setCookieHeaders, allowClear = false)
                 if (result.updatedKeys.isEmpty()) {
-                    val failures = registerFailureLocked()
+                    val failures = registerFailureLocked(isTransientException = false)
                     logAuthEvent(
                         true,
-                        "event=rotate_fail path=$safePath reason=no_cookie_change failures=$failures",
+                        "event=rotate_fail path=$safePath reason=no_cookie_change failures=$failures " +
+                            "proxyMode=${currentProxyMode()} rotateStatus=${response.httpStatus} " +
+                            "contentKind=${classifyContentKind(response.contentType, response.body)} " +
+                            "hasSetCookie=${response.setCookieHeaders.isNotEmpty()}",
                     )
                     outcome = RotateOutcome.FAILED_NO_COOKIES
                     return@synchronized
@@ -395,8 +518,13 @@ class CookieRotationCoordinator(
                 writeAuthState(updated)
                 val normalizedMerged = updated.cookie ?: result.merged
                 consecutiveFailures = 0
+                transientFailures = 0
                 currentCooldownMs = nextCooldownMs
                 lastRotatedCookie = normalizedMerged
+                lastRotatedAccountKey = attemptKey
+                if (result.updatedKeys.any { it in ROTATION_AUTH_COOKIE_KEYS }) {
+                    rotateEpoch.incrementAndGet()
+                }
                 updatedKeys = result.updatedKeys
                 persistedCookie = normalizedMerged
             }
@@ -405,7 +533,8 @@ class CookieRotationCoordinator(
 
             logAuthEvent(
                 false,
-                "event=rotate_ok path=$safePath status=$httpStatus rotateStatus=${response.httpStatus} updatedKeys=${updatedKeys.joinToString(",")}",
+                "event=rotate_ok path=$safePath status=$httpStatus rotateStatus=${response.httpStatus} " +
+                    "proxyMode=${currentProxyMode()} updatedKeys=${updatedKeys.joinToString(",")}",
             )
             persistedCookie?.let { cookie ->
                 scheduleCookiePersistLocked(
@@ -444,20 +573,27 @@ class CookieRotationCoordinator(
         }
     }
 
-    fun shouldIgnoreStaleDataStoreCookie(incomingCookie: String?): Boolean {
-        val incoming = normalizeCookieSnapshot(incomingCookie)
+    fun shouldIgnoreStaleDataStoreCookie(incomingAuthState: PlaybackAuthState): Boolean {
+        val incoming = normalizeCookieSnapshot(incomingAuthState.cookie)
         synchronized(stateLock) {
             val rotated = lastRotatedCookie ?: return false
             if (incoming == rotated) {
                 lastSyncedDataStoreCookie = rotated
                 lastRotatedCookie = null
+                lastRotatedAccountKey = null
                 return false
             }
-            val rotatedKey = accountIdentityKey(PlaybackAuthState(cookie = rotated))
-            val incomingKey = accountIdentityKey(PlaybackAuthState(cookie = incoming))
+            val rotatedKey = lastRotatedAccountKey
+            if (rotatedKey == null) {
+                lastSyncedDataStoreCookie = null
+                lastRotatedCookie = null
+                return false
+            }
+            val incomingKey = effectiveAccountKey(incomingAuthState)
             if (rotatedKey != incomingKey) {
                 lastSyncedDataStoreCookie = null
                 lastRotatedCookie = null
+                lastRotatedAccountKey = null
                 return false
             }
             return true
@@ -473,6 +609,35 @@ class CookieRotationCoordinator(
     fun markDataSyncIdRefreshAttempt() {
         synchronized(stateLock) {
             lastDataSyncIdRefreshMs = clockMs()
+        }
+    }
+
+    fun runDataSyncIdRefreshSingleFlight(task: suspend () -> Unit): Boolean {
+        synchronized(stateLock) {
+            val existing = dataSyncIdRefreshJob
+            if (existing != null && existing.isActive) return false
+            val job =
+                persistScope.launch {
+                    try {
+                        task()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Throwable) {
+                        logAuthEvent(
+                            true,
+                            "event=datasyncid_refresh_fail reason=${e::class.simpleName ?: "unknown"}",
+                        )
+                    } finally {
+                        val currentJob = coroutineContext[Job]
+                        synchronized(stateLock) {
+                            if (dataSyncIdRefreshJob === currentJob) {
+                                dataSyncIdRefreshJob = null
+                            }
+                        }
+                    }
+                }
+            dataSyncIdRefreshJob = job
+            return true
         }
     }
 
@@ -498,7 +663,7 @@ class CookieRotationCoordinator(
                         mutex.withLock {
                             gen == generation.get() &&
                                 readAuthState().let { state ->
-                                    state.hasLoginCookie && accountIdentityKey(state) == accountKey
+                                    state.hasLoginCookie && effectiveAccountKey(state) == accountKey
                                 }
                         }
                     if (!allowed) return@launch
@@ -513,9 +678,16 @@ class CookieRotationCoordinator(
         }
     }
 
-    private fun registerFailureLocked(): Int {
+    private fun registerFailureLocked(isTransientException: Boolean): Int {
+        if (isTransientException) {
+            transientFailures = (transientFailures + 1).coerceAtMost(10)
+            val multiplier = 1L shl (transientFailures - 1)
+            currentCooldownMs =
+                (transientCooldownMs * multiplier).coerceAtMost(maxTransientBackoffMs)
+            return transientFailures
+        }
         consecutiveFailures = (consecutiveFailures + 1).coerceAtMost(10)
-        val multiplier = 1L shl consecutiveFailures
+        val multiplier = 1L shl (consecutiveFailures - 1)
         currentCooldownMs = (defaultCooldownMs * multiplier).coerceAtMost(maxBackoffMs)
         return consecutiveFailures
     }

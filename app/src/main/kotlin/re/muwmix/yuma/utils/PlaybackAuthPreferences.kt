@@ -11,10 +11,9 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import re.muwmix.yuma.auth.YumaAuthLogger
 import re.muwmix.yuma.constants.AccountChannelHandleKey
 import re.muwmix.yuma.constants.AccountEmailKey
@@ -31,6 +30,8 @@ import re.muwmix.yuma.innertube.PlaybackAuthState
 import re.muwmix.yuma.innertube.YouTube
 import re.muwmix.yuma.innertube.network.AuthSessionStore
 import re.muwmix.yuma.innertube.network.accountIdentityKey
+
+private val scopedLoginContextMutex = Mutex()
 
 fun Preferences.toPlaybackAuthState(): PlaybackAuthState =
     PlaybackAuthState(
@@ -97,47 +98,60 @@ suspend fun <T> Context.retryWithoutPlaybackLoginContext(block: suspend () -> Re
     }
     val failure = initialResult.exceptionOrNull()
 
-    val currentAuthState = YouTube.currentPlaybackAuthState()
-    if (!shouldRetryWithoutPlaybackLoginContext(initialAuthState, currentAuthState, failure)) {
+    val preLockAuthState = YouTube.currentPlaybackAuthState()
+    if (!shouldRetryWithoutPlaybackLoginContext(initialAuthState, preLockAuthState, failure)) {
         return initialResult
     }
 
-    val accountKey = accountIdentityKey(currentAuthState)
-    val accountGeneration = AuthSessionStore.cookieRotation.currentGeneration()
-    YumaAuthLogger.log(
-        false,
-        "event=datasyncid_retry_scoped hasDataSyncId=${!currentAuthState.dataSyncId.isNullOrBlank()}",
-    )
-    YouTube.authState = currentAuthState.withoutPlaybackLoginContext()
-    YTPlayerUtils.clearPlaybackAuthCaches()
-
-    val retryResult =
-        try {
-            block()
-        } finally {
-            val latest = YouTube.currentPlaybackAuthState()
-            val restoredDataSyncId =
-                latest.dataSyncId?.takeIf { it.isNotBlank() } ?: currentAuthState.dataSyncId
-            val restored = latest.copy(dataSyncId = restoredDataSyncId).normalized()
-            val sameAccount =
-                AuthSessionStore.cookieRotation.currentGeneration() == accountGeneration &&
-                    accountIdentityKey(restored) == accountKey
-            if (sameAccount && restored != latest) {
-                YouTube.authState = restored
-                YTPlayerUtils.clearPlaybackAuthCaches()
-            }
+    return scopedLoginContextMutex.withLock {
+        val currentAuthState = YouTube.currentPlaybackAuthState()
+        if (!shouldRetryWithoutPlaybackLoginContext(initialAuthState, currentAuthState, failure)) {
+            return@withLock initialResult
         }
-    if (retryResult.isSuccess) {
-        persistPlaybackAuthRepair(
-            initialAuthState = currentAuthState,
-            repairedAuthState = YouTube.currentPlaybackAuthState(),
+        val accountKey = accountIdentityKey(currentAuthState)
+        val accountGeneration = AuthSessionStore.cookieRotation.currentGeneration()
+        YumaAuthLogger.log(
+            false,
+            "event=datasyncid_retry_scoped hasDataSyncId=${!currentAuthState.dataSyncId.isNullOrBlank()}",
         )
-        scheduleDataSyncIdRefresh(
-            expectedGeneration = accountGeneration,
-            expectedAccountKey = accountKey,
+        AuthSessionStore.cookieRotation.enterScopedDelegatedSessionBypass(
+            currentAuthState.delegatedSessionId,
         )
+        YouTube.authState = currentAuthState.withoutPlaybackLoginContext()
+        YTPlayerUtils.clearPlaybackAuthCaches()
+
+        val retryResult =
+            try {
+                block()
+            } finally {
+                try {
+                    val latest = YouTube.currentPlaybackAuthState()
+                    val restoredDataSyncId =
+                        latest.dataSyncId?.takeIf { it.isNotBlank() } ?: currentAuthState.dataSyncId
+                    val restored = latest.copy(dataSyncId = restoredDataSyncId).normalized()
+                    val sameAccount =
+                        AuthSessionStore.cookieRotation.currentGeneration() == accountGeneration &&
+                            accountIdentityKey(restored) == accountKey
+                    if (sameAccount && restored != latest) {
+                        YouTube.authState = restored
+                        YTPlayerUtils.clearPlaybackAuthCaches()
+                    }
+                } finally {
+                    AuthSessionStore.cookieRotation.exitScopedDelegatedSessionBypass()
+                }
+            }
+        if (retryResult.isSuccess) {
+            persistPlaybackAuthRepair(
+                initialAuthState = currentAuthState,
+                repairedAuthState = YouTube.currentPlaybackAuthState(),
+            )
+            scheduleDataSyncIdRefresh(
+                expectedGeneration = accountGeneration,
+                expectedAccountKey = accountKey,
+            )
+        }
+        retryResult
     }
-    return retryResult
 }
 
 private suspend fun Context.persistPlaybackAuthRepair(
@@ -172,7 +186,7 @@ private fun Context.scheduleDataSyncIdRefresh(
     }
     AuthSessionStore.cookieRotation.markDataSyncIdRefreshAttempt()
 
-    CoroutineScope(Dispatchers.IO).launch {
+    AuthSessionStore.cookieRotation.runDataSyncIdRefreshSingleFlight {
         val refreshResult = YouTube.accountDataSyncId()
         val failure = refreshResult.exceptionOrNull()
         if (failure is CancellationException) throw failure
@@ -182,7 +196,7 @@ private fun Context.scheduleDataSyncIdRefresh(
                 true,
                 "event=datasyncid_refresh_fail hasDataSyncId=${!latest.dataSyncId.isNullOrBlank()} reason=${failure::class.simpleName ?: "unknown"}",
             )
-            return@launch
+            return@runDataSyncIdRefreshSingleFlight
         }
         val refreshed = refreshResult.getOrNull()?.trim()?.takeIf { it.isNotBlank() }
         if (refreshed == null) {
@@ -191,7 +205,7 @@ private fun Context.scheduleDataSyncIdRefresh(
                 true,
                 "event=datasyncid_refresh_fail hasDataSyncId=${!latest.dataSyncId.isNullOrBlank()} reason=empty",
             )
-            return@launch
+            return@runDataSyncIdRefreshSingleFlight
         }
 
         val latestBeforeWrite = YouTube.currentPlaybackAuthState()
@@ -204,7 +218,11 @@ private fun Context.scheduleDataSyncIdRefresh(
                 true,
                 "event=datasyncid_refresh_fail hasDataSyncId=${!latestBeforeWrite.dataSyncId.isNullOrBlank()} reason=stale",
             )
-            return@launch
+            return@runDataSyncIdRefreshSingleFlight
+        }
+        if (refreshed == latestBeforeWrite.dataSyncId) {
+            YumaAuthLogger.log(false, "event=datasyncid_refresh_ok hasDataSyncId=true unchanged=true")
+            return@runDataSyncIdRefreshSingleFlight
         }
 
         dataStore.edit { preferences ->

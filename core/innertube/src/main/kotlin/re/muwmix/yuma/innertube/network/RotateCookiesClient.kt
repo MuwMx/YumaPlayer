@@ -17,8 +17,49 @@ import io.ktor.http.content.TextContent
 import okhttp3.Credentials
 import okhttp3.Dispatcher
 import okhttp3.Dns
+import okhttp3.OkHttpClient
+import re.muwmix.yuma.innertube.models.YouTubeClient
 import java.net.Proxy
 import java.net.ProxySelector
+
+internal fun resolveProxyMode(proxy: Proxy?, proxySelector: ProxySelector?): String =
+    when {
+        proxySelector != null -> "selector"
+        proxy != null -> "fixed"
+        else -> "none"
+    }
+
+internal fun configureRotateCookiesOkHttp(
+    builder: OkHttpClient.Builder,
+    proxy: Proxy?,
+    proxySelector: ProxySelector?,
+    proxyUsername: String?,
+    proxyPassword: String?,
+    dns: Dns,
+    dispatcher: Dispatcher,
+) {
+    builder.dns(dns)
+    builder.dispatcher(dispatcher)
+    when {
+        proxySelector != null -> builder.proxySelector(proxySelector)
+        proxy != null -> builder.proxy(proxy)
+        else -> Unit
+    }
+    if (!proxyUsername.isNullOrBlank() && !proxyPassword.isNullOrBlank()) {
+        val authUsername = proxyUsername.orEmpty()
+        val authPassword = proxyPassword.orEmpty()
+        builder.proxyAuthenticator { _, response ->
+            if (response.request.header("Proxy-Authorization") != null) {
+                return@proxyAuthenticator null
+            }
+            val credential = Credentials.basic(authUsername, authPassword)
+            response.request
+                .newBuilder()
+                .header("Proxy-Authorization", credential)
+                .build()
+        }
+    }
+}
 
 class RotateCookiesClient(
     private val proxy: () -> Proxy? = { null },
@@ -37,6 +78,8 @@ class RotateCookiesClient(
 
     private var clientKey: ClientKey? = null
     private var httpClient: HttpClient? = null
+
+    fun proxyMode(): String = resolveProxyMode(proxy(), proxySelector())
 
     @Synchronized
     private fun resolveClient(): HttpClient {
@@ -77,35 +120,19 @@ class RotateCookiesClient(
 
             engine {
                 config {
-                    dns(key.dns)
-                    dispatcher(
-                        Dispatcher().apply {
-                            maxRequests = 4
-                            maxRequestsPerHost = 4
-                        },
+                    configureRotateCookiesOkHttp(
+                        builder = this,
+                        proxy = key.proxy,
+                        proxySelector = key.proxySelector,
+                        proxyUsername = key.proxyUsername,
+                        proxyPassword = key.proxyPassword,
+                        dns = key.dns,
+                        dispatcher =
+                            Dispatcher().apply {
+                                maxRequests = 4
+                                maxRequestsPerHost = 4
+                            },
                     )
-                    val selector = key.proxySelector
-                    if (selector != null) {
-                        proxySelector(selector)
-                    } else if (key.proxy == null) {
-                        proxy(Proxy.NO_PROXY)
-                    } else if (!key.proxyUsername.isNullOrBlank() && !key.proxyPassword.isNullOrBlank()) {
-                        val authUsername = key.proxyUsername
-                        val authPassword = key.proxyPassword
-                        proxyAuthenticator { _, response ->
-                            if (response.request.header("Proxy-Authorization") != null) {
-                                return@proxyAuthenticator null
-                            }
-                            val credential = Credentials.basic(authUsername, authPassword)
-                            response.request
-                                .newBuilder()
-                                .header("Proxy-Authorization", credential)
-                                .build()
-                        }
-                    }
-                }
-                if (key.proxySelector == null && key.proxy != null) {
-                    proxy = key.proxy
                 }
             }
         }
@@ -114,6 +141,7 @@ class RotateCookiesClient(
         val response =
             resolveClient().post(ROTATE_COOKIES_URL) {
                 header(HttpHeaders.Origin, ROTATE_COOKIES_ORIGIN)
+                header(HttpHeaders.UserAgent, YouTubeClient.USER_AGENT_WEB)
                 header(HttpHeaders.Cookie, cookie)
                 setBody(TextContent(ROTATE_COOKIES_BODY, ContentType.Application.Json))
             }

@@ -94,6 +94,8 @@ internal class InnerTubeHttp(
     val client: HttpClient
         get() = httpClient
 
+    fun proxyMode(): String = resolveProxyMode(proxy, proxySelector)
+
     private fun rebuildClient() {
         httpClient.close()
         httpClient = createClient()
@@ -141,7 +143,8 @@ internal class InnerTubeHttp(
                         proxySelector(sel)
                     } else if (this@InnerTubeHttp.proxy == null) {
                         proxy(Proxy.NO_PROXY)
-                    } else if (this@InnerTubeHttp.proxy != null && !proxyUsername.isNullOrBlank() && !proxyPassword.isNullOrBlank()) {
+                    }
+                    if (!proxyUsername.isNullOrBlank() && !proxyPassword.isNullOrBlank()) {
                         val authUsername = proxyUsername.orEmpty()
                         val authPassword = proxyPassword.orEmpty()
                         proxyAuthenticator { _, response ->
@@ -290,6 +293,8 @@ internal class InnerTubeHttp(
     suspend fun withAuthRetry(
         endpointPath: String,
         authStateProvider: () -> PlaybackAuthState,
+        clientName: String? = null,
+        mode: String? = null,
         block: suspend (PlaybackAuthState) -> HttpResponse,
     ): HttpResponse {
         val initialAuth = authStateProvider()
@@ -307,9 +312,20 @@ internal class InnerTubeHttp(
                 extractInnerTubeErrorReason(
                     runCatching { e.response.bodyAsText() }.getOrNull(),
                 ) ?: extractInnerTubeErrorReason(e.message)
+            val modePart =
+                mode
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { " mode=${sanitizeAuthLogValue(it)}" }
+                    .orEmpty()
+            val clientPart =
+                clientName
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { " client=${sanitizeAuthLogValue(it)}" }
+                    .orEmpty()
             coordinator?.logAuthEvent(
                 true,
                 "event=auth_http_error path=$safePath status=$status reason=${reason ?: "none"} " +
+                    "proxyMode=${proxyMode()}$modePart$clientPart " +
                     "hasCookie=${initialAuth.hasLoginCookie} " +
                     "hasDataSyncId=${!initialAuth.dataSyncId.isNullOrBlank()} " +
                     "cookieKeys=${extractCookieKeyNames(initialAuth.cookie).joinToString(",")}",
@@ -368,3 +384,9 @@ private fun sanitizeAuthPath(path: String): String {
             .take(80)
     return safe.ifEmpty { "unknown" }
 }
+
+private fun sanitizeAuthLogValue(value: String): String =
+    value
+        .filter { it.isLetterOrDigit() || it == '_' || it == '-' || it == '.' }
+        .take(32)
+        .ifEmpty { "unknown" }
