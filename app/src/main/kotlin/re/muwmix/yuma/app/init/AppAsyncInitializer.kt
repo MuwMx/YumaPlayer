@@ -16,9 +16,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.App
 import re.muwmix.yuma.DebugActivity
+import re.muwmix.yuma.auth.YumaAuthLogger
 import re.muwmix.yuma.constants.*
 import re.muwmix.yuma.extensions.toEnum
+import re.muwmix.yuma.innertube.PlaybackAuthState
 import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.network.AuthSessionStore
+import re.muwmix.yuma.innertube.network.accountIdentityKey
+import re.muwmix.yuma.innertube.network.extractCookieKeyNames
 import re.muwmix.yuma.lyrics.SharedLyricsEngine
 import re.muwmix.yuma.scrobbling.LastFmServiceConfig
 import re.muwmix.yuma.ui.theme.ThemeSeedPalette
@@ -37,6 +42,19 @@ import java.net.Proxy
 import kotlin.system.exitProcess
 
 internal fun App.initializeDeferredAsync() {
+    AuthSessionStore.cookieRotation.onPersistCookie = { cookie, expectedAccountKey ->
+        dataStore.edit { preferences ->
+            val current = preferences.toPlaybackAuthState()
+            if (accountIdentityKey(current) != expectedAccountKey) return@edit
+            preferences[InnerTubeCookieKey] = cookie
+        }
+    }
+    AuthSessionStore.cookieRotation.onPersistVisitorData = { visitorData ->
+        dataStore.edit { preferences ->
+            preferences[VisitorDataKey] = visitorData
+        }
+    }
+
     applicationScope.launch(Dispatchers.IO) {
         try {
             SplashGate.awaitSplashDone(5000L)
@@ -147,15 +165,35 @@ internal fun App.initializeDeferredAsync() {
 
     applicationScope.launch(Dispatchers.IO) {
         var hasEmitted = false
+        var previousAuthState = PlaybackAuthState.EMPTY
         dataStore.data
             .map { it.toPlaybackAuthState() }
             .distinctUntilChanged()
-            .collect { authState ->
-                val previousFingerprint = YouTube.currentPlaybackAuthState().fingerprint
+            .collect { incomingAuthState ->
+                val currentAuthState = YouTube.currentPlaybackAuthState()
+                val staleCookie =
+                    AuthSessionStore.cookieRotation.shouldIgnoreStaleDataStoreCookie(incomingAuthState.cookie)
+                val authState =
+                    if (staleCookie) {
+                        incomingAuthState.copy(cookie = currentAuthState.cookie).normalized()
+                    } else {
+                        incomingAuthState
+                    }
+                val accountChanged =
+                    accountIdentityKey(previousAuthState) != accountIdentityKey(authState)
+                val nonCookieChanged = previousAuthState.copy(cookie = authState.cookie) != authState
                 YouTube.authState = authState
-                if (hasEmitted && previousFingerprint != authState.fingerprint) {
+                if (hasEmitted && (accountChanged || nonCookieChanged)) {
                     YTPlayerUtils.clearPlaybackAuthCaches()
                 }
+                if (authState.hasLoginCookie && authState.dataSyncId.isNullOrBlank()) {
+                    YumaAuthLogger.log(
+                        false,
+                        "event=auth_state_loaded hasCookie=true hasDataSyncId=false " +
+                            "cookieKeys=${extractCookieKeyNames(authState.cookie).joinToString(",")}",
+                    )
+                }
+                previousAuthState = authState
                 hasEmitted = true
             }
     }

@@ -16,6 +16,8 @@ import re.muwmix.yuma.constants.AccountNameKey
 import re.muwmix.yuma.constants.DataSyncIdKey
 import re.muwmix.yuma.constants.InnerTubeCookieKey
 import re.muwmix.yuma.constants.SavedAccountsKey
+import re.muwmix.yuma.innertube.PlaybackAuthState
+import re.muwmix.yuma.innertube.network.AuthSessionStore
 import re.muwmix.yuma.innertube.utils.hasYouTubeLoginCookie
 import re.muwmix.yuma.utils.PreferenceStore
 import re.muwmix.yuma.utils.SavedAccountCollection
@@ -53,6 +55,8 @@ class AccountRepositoryImpl @Inject constructor(
 
     override suspend fun logout(): Result<Unit> {
         return try {
+            AuthSessionStore.onAccountBoundaryChanged("logout")
+            AuthSessionStore.authState = PlaybackAuthState.EMPTY
             PreferenceStore.launchEdit(context.dataStore) {
                 clearPlaybackAuthSession(clearAccountIdentity = true)
             }

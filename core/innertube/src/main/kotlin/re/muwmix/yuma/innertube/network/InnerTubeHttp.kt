@@ -8,6 +8,7 @@ package re.muwmix.yuma.innertube.network
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.compression.ContentEncoding
@@ -85,6 +86,9 @@ internal class InnerTubeHttp(
             rebuildClient()
         }
 
+    @Volatile
+    internal var cookieRotation: CookieRotationCoordinator? = null
+
     private var httpClient: HttpClient = createClient()
 
     val client: HttpClient
@@ -124,6 +128,7 @@ internal class InnerTubeHttp(
             engine {
                 config {
                     testInterceptor?.let(::addInterceptor)
+                    addInterceptor(PassiveSetCookieInterceptor())
                     dns(this@InnerTubeHttp.dns)
                     dispatcher(
                         Dispatcher().apply {
@@ -160,6 +165,30 @@ internal class InnerTubeHttp(
                 url(YouTubeClient.API_URL_YOUTUBE_MUSIC)
             }
         }
+
+    private inner class PassiveSetCookieInterceptor : Interceptor {
+        override fun intercept(chain: Interceptor.Chain): okhttp3.Response {
+            val request = chain.request()
+            val coordinator = cookieRotation
+            val host = request.url.host
+            // Capture generation/account identity before the network round-trip so an
+            // account switch in flight cannot tag a stale response with the new generation.
+            val tag =
+                if (coordinator != null && isAllowedCookieDomain(host)) {
+                    coordinator.captureRequestTagForCookie(request.header("cookie"))
+                } else {
+                    null
+                }
+            val response = chain.proceed(request)
+            if (coordinator != null && tag != null) {
+                val setCookies = response.headers("Set-Cookie")
+                if (setCookies.isNotEmpty()) {
+                    coordinator.enqueuePassiveSetCookies(host, setCookies, tag)
+                }
+            }
+            return response
+        }
+    }
 
     fun HttpRequestBuilder.ytClient(
         client: YouTubeClient,
@@ -258,6 +287,60 @@ internal class InnerTubeHttp(
         }
     }
 
+    suspend fun withAuthRetry(
+        endpointPath: String,
+        authStateProvider: () -> PlaybackAuthState,
+        block: suspend (PlaybackAuthState) -> HttpResponse,
+    ): HttpResponse {
+        val initialAuth = authStateProvider()
+        val coordinator = cookieRotation
+        val requestTag = coordinator?.captureRequestTag(initialAuth)
+        try {
+            return block(initialAuth)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: ClientRequestException) {
+            val status = e.response.status.value
+            if (status != 401 && status != 403) throw e
+            val safePath = sanitizeAuthPath(endpointPath)
+            val reason =
+                extractInnerTubeErrorReason(
+                    runCatching { e.response.bodyAsText() }.getOrNull(),
+                ) ?: extractInnerTubeErrorReason(e.message)
+            coordinator?.logAuthEvent(
+                true,
+                "event=auth_http_error path=$safePath status=$status reason=${reason ?: "none"} " +
+                    "hasCookie=${initialAuth.hasLoginCookie} " +
+                    "hasDataSyncId=${!initialAuth.dataSyncId.isNullOrBlank()} " +
+                    "cookieKeys=${extractCookieKeyNames(initialAuth.cookie).joinToString(",")}",
+            )
+            if (coordinator == null || requestTag == null) throw e
+            val passiveSetCookies = e.response.headers.getAll(HttpHeaders.SetCookie).orEmpty()
+            if (passiveSetCookies.isNotEmpty()) {
+                coordinator.onPassiveSetCookies(
+                    host = e.response.call.request.url.host,
+                    setCookieHeaders = passiveSetCookies,
+                    requestTag = requestTag,
+                )
+            }
+            if (!initialAuth.hasLoginCookie) throw e
+            val outcome = coordinator.rotateCookiesIfNeeded(requestTag, safePath, status)
+            if (outcome != RotateOutcome.UPDATED) throw e
+            val retryAuth = authStateProvider()
+            try {
+                return block(retryAuth)
+            } catch (retryError: CancellationException) {
+                throw retryError
+            } catch (retryError: Throwable) {
+                coordinator.logAuthEvent(
+                    true,
+                    "event=auth_retry_failed path=$safePath status=$status reason=${retryError::class.simpleName}",
+                )
+                throw retryError
+            }
+        }
+    }
+
     private fun Throwable.isTransientNetworkFailure(): Boolean {
         var current: Throwable? = this
         while (current != null) {
@@ -275,4 +358,13 @@ internal class InnerTubeHttp(
         }
         return this
     }
+}
+
+private fun sanitizeAuthPath(path: String): String {
+    val withoutQuery = path.substringBefore('?').substringBefore('#')
+    val safe =
+        withoutQuery
+            .filter { it.isLetterOrDigit() || it == '/' || it == '_' || it == '-' || it == '.' }
+            .take(80)
+    return safe.ifEmpty { "unknown" }
 }

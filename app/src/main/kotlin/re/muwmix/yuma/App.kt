@@ -17,6 +17,7 @@ import coil3.SingletonImageLoader
 import dagger.hilt.android.HiltAndroidApp
 import re.muwmix.yuma.app.init.createAppImageLoader
 import re.muwmix.yuma.app.init.initializeDeferredAsync
+import re.muwmix.yuma.auth.YumaAuthLogger
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
@@ -32,8 +33,10 @@ import re.muwmix.yuma.canvas.SpotifyCanvasProvider
 import re.muwmix.yuma.cipher.CipherBootstrap
 import re.muwmix.yuma.cipher.CipherEngineType
 import re.muwmix.yuma.constants.*
+import re.muwmix.yuma.innertube.PlaybackAuthState
 import re.muwmix.yuma.innertube.YouTube
 import re.muwmix.yuma.innertube.models.YouTubeLocale
+import re.muwmix.yuma.innertube.network.AuthSessionStore
 import re.muwmix.yuma.kugou.KuGou
 import re.muwmix.yuma.lastfm.LastFM
 import re.muwmix.yuma.lyrics.language.Romanizer
@@ -136,6 +139,9 @@ class App :
     }
 
     private fun initializeCriticalSync() {
+        AuthSessionStore.cookieRotation.logger = { isWarning, message ->
+            YumaAuthLogger.log(isWarning, message)
+        }
         ProxyAuth.init()
         CanvasArtworkPlaybackCache.init(this)
         CipherBootstrap.init(this, CipherEngineType.QUICKJS)
@@ -210,6 +216,8 @@ class App :
             context: Context,
             clearWebAuthSession: Boolean = true,
         ) {
+            AuthSessionStore.onAccountBoundaryChanged("forget_account")
+            AuthSessionStore.authState = PlaybackAuthState.EMPTY
             if (clearWebAuthSession) clearPlaybackWebAuthSession(context)
             CoroutineScope(Dispatchers.IO).launch {
                 context.dataStore.edit { settings -> settings.clearPlaybackAuthSession() }

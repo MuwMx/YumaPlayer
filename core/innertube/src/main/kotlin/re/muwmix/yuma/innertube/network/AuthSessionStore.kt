@@ -37,18 +37,40 @@ import java.net.Proxy
 
 object AuthSessionStore {
     internal val innerTube = InnerTube()
+    private val accountSwitcherClient = WEB.copy(loginSupported = true)
+    private val mutableAuthState = MutableStateFlow(PlaybackAuthState.EMPTY)
+
+    private val cookieRotationClient =
+        RotateCookiesClient(
+            proxy = { innerTube.proxy },
+            proxySelector = { innerTube.proxySelector },
+            proxyUsername = { innerTube.proxyUsername },
+            proxyPassword = { innerTube.proxyPassword },
+            dns = { innerTube.dns },
+        )
+
+    val cookieRotation =
+        CookieRotationCoordinator(
+            readAuthState = { mutableAuthState.value },
+            writeAuthState = { updated -> authState = updated },
+            rotateExecutor = { cookie -> cookieRotationClient.rotate(cookie) },
+        )
 
     init {
         innerTube.onVisitorDataResolved = { resolved ->
             if (resolved.isNotBlank()) {
                 visitorData = resolved
+                cookieRotation.scheduleVisitorDataPersist(resolved)
             }
         }
+        innerTube.http.cookieRotation = cookieRotation
     }
-    private val accountSwitcherClient = WEB.copy(loginSupported = true)
-    private val mutableAuthState = MutableStateFlow(PlaybackAuthState.EMPTY)
 
     val authStateFlow: StateFlow<PlaybackAuthState> = mutableAuthState.asStateFlow()
+
+    fun onAccountBoundaryChanged(reason: String) {
+        cookieRotation.onAccountBoundaryChanged(reason)
+    }
 
     private val _historySyncEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val historySyncEvent: SharedFlow<Unit> = _historySyncEvent.asSharedFlow()

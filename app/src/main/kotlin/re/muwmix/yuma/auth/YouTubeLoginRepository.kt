@@ -25,6 +25,7 @@ import re.muwmix.yuma.constants.YtmSyncKey
 import re.muwmix.yuma.innertube.PlaybackAuthState
 import re.muwmix.yuma.innertube.YouTube
 import re.muwmix.yuma.innertube.models.AccountInfo
+import re.muwmix.yuma.innertube.network.AuthSessionStore
 import re.muwmix.yuma.innertube.utils.hasYouTubeLoginCookie
 import re.muwmix.yuma.utils.SavedAccount
 import re.muwmix.yuma.utils.dataStore
@@ -66,6 +67,7 @@ class YouTubeLoginRepository
                             visitorData = visitorData,
                             dataSyncId = dataSyncId,
                         ).normalized()
+                    AuthSessionStore.onAccountBoundaryChanged("complete_login")
                     YouTube.authState = initialAuthState
 
                     val resolvedDataSyncId = resolveRequiredDataSyncId(initialAuthState.dataSyncId)
@@ -98,6 +100,7 @@ class YouTubeLoginRepository
                             visitorData = account.visitorData,
                             dataSyncId = account.dataSyncId,
                         ).normalized()
+                    AuthSessionStore.onAccountBoundaryChanged("switch_account")
                     YouTube.authState = initialAuthState
 
                     val resolvedDataSyncId = resolveRequiredDataSyncId(initialAuthState.dataSyncId)

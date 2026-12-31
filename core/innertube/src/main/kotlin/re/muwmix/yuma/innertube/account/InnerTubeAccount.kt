@@ -29,35 +29,51 @@ private data class ResolveUrlBody(
 internal class InnerTubeAccount(private val http: InnerTubeHttp) {
     suspend fun accountMenu(
         client: YouTubeClient,
-        authState: PlaybackAuthState,
+        authStateProvider: () -> PlaybackAuthState,
         locale: YouTubeLocale,
-    ): HttpResponse = http.withRetry {
-        http.client.post("account/account_menu") {
-            with(http) {
-                ytClient(client, setLogin = true, authState = authState, locale = locale)
+    ): HttpResponse {
+        suspend fun perform(authState: PlaybackAuthState): HttpResponse = http.withRetry {
+            http.client.post("account/account_menu") {
+                with(http) {
+                    ytClient(client, setLogin = true, authState = authState, locale = locale)
+                }
+                setBody(AccountMenuBody(client.toContext(locale, authState.visitorData, authState.dataSyncId)))
             }
-            setBody(AccountMenuBody(client.toContext(locale, authState.visitorData, authState.dataSyncId)))
+        }
+        val initial = authStateProvider()
+        return if (initial.hasLoginCookie) {
+            http.withAuthRetry("account/account_menu", authStateProvider, ::perform)
+        } else {
+            perform(initial)
         }
     }
 
     suspend fun accountChannels(
         client: YouTubeClient,
-        authState: PlaybackAuthState,
+        authStateProvider: () -> PlaybackAuthState,
         locale: YouTubeLocale,
-    ): HttpResponse = http.withRetry {
-        val delegatedId = authState.delegatedSessionId
-        val requestUrl = client.requestApiUrl("account/accounts_list")
-        http.client.post(requestUrl) {
-            with(http) {
-                ytClient(client, setLogin = true, authState = authState, locale = locale)
-            }
-            headers {
-                append("X-Goog-AuthUser", "0")
-                if (!delegatedId.isNullOrBlank()) {
-                    append("X-Goog-PageId", delegatedId)
+    ): HttpResponse {
+        suspend fun perform(authState: PlaybackAuthState): HttpResponse = http.withRetry {
+            val delegatedId = authState.delegatedSessionId
+            val requestUrl = client.requestApiUrl("account/accounts_list")
+            http.client.post(requestUrl) {
+                with(http) {
+                    ytClient(client, setLogin = true, authState = authState, locale = locale)
                 }
+                headers {
+                    append("X-Goog-AuthUser", "0")
+                    if (!delegatedId.isNullOrBlank()) {
+                        append("X-Goog-PageId", delegatedId)
+                    }
+                }
+                setBody(AccountsListBody(client.toContext(locale, authState.visitorData, authState.dataSyncId)))
             }
-            setBody(AccountsListBody(client.toContext(locale, authState.visitorData, authState.dataSyncId)))
+        }
+        val initial = authStateProvider()
+        return if (initial.hasLoginCookie) {
+            http.withAuthRetry("account/accounts_list", authStateProvider, ::perform)
+        } else {
+            perform(initial)
         }
     }
 

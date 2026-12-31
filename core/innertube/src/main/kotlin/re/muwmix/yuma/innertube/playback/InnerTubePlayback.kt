@@ -160,17 +160,25 @@ internal class InnerTubePlayback(private val http: InnerTubeHttp) {
         client: YouTubeClient = YouTubeClient.WEB_REMIX,
         authState: PlaybackAuthState,
         locale: YouTubeLocale,
-    ): HttpResponse = http.withRetry {
-        http.client.get(url) {
-            with(http) {
-                ytPlaybackTrackingClient(client, authState = authState)
-            }
-            appendPlaybackStatsClientParams(client, cpn, locale)
+        authStateProvider: () -> PlaybackAuthState = { authState },
+    ): HttpResponse {
+        suspend fun perform(state: PlaybackAuthState): HttpResponse = http.withRetry {
+            http.client.get(url) {
+                with(http) {
+                    ytPlaybackTrackingClient(client, authState = state)
+                }
+                appendPlaybackStatsClientParams(client, cpn, locale)
 
-            if (playlistId != null) {
-                parameter("list", playlistId)
-                parameter("referrer", "https://music.youtube.com/playlist?list=$playlistId")
+                if (playlistId != null) {
+                    parameter("list", playlistId)
+                    parameter("referrer", "https://music.youtube.com/playlist?list=$playlistId")
+                }
             }
+        }
+        return if (authState.hasLoginCookie) {
+            http.withAuthRetry("tracking/playback", authStateProvider, ::perform)
+        } else {
+            perform(authState)
         }
     }
 
@@ -179,13 +187,21 @@ internal class InnerTubePlayback(private val http: InnerTubeHttp) {
         cpn: String,
         client: YouTubeClient = YouTubeClient.WEB_REMIX,
         authState: PlaybackAuthState,
-    ): HttpResponse = http.withRetry {
-        http.client.get(url) {
-            with(http) {
-                ytPlaybackTrackingClient(client, authState = authState)
+        authStateProvider: () -> PlaybackAuthState = { authState },
+    ): HttpResponse {
+        suspend fun perform(state: PlaybackAuthState): HttpResponse = http.withRetry {
+            http.client.get(url) {
+                with(http) {
+                    ytPlaybackTrackingClient(client, authState = state)
+                }
+                parameter("cpn", cpn)
+                parameter("prettyPrint", false)
             }
-            parameter("cpn", cpn)
-            parameter("prettyPrint", false)
+        }
+        return if (authState.hasLoginCookie) {
+            http.withAuthRetry("tracking/atr", authStateProvider, ::perform)
+        } else {
+            perform(authState)
         }
     }
 
@@ -197,17 +213,25 @@ internal class InnerTubePlayback(private val http: InnerTubeHttp) {
         client: YouTubeClient = YouTubeClient.WEB_REMIX,
         authState: PlaybackAuthState,
         locale: YouTubeLocale,
-    ): HttpResponse = http.withRetry {
-        http.client.get(url) {
-            with(http) {
-                ytPlaybackTrackingClient(client, authState = authState)
+        authStateProvider: () -> PlaybackAuthState = { authState },
+    ): HttpResponse {
+        suspend fun perform(state: PlaybackAuthState): HttpResponse = http.withRetry {
+            http.client.get(url) {
+                with(http) {
+                    ytPlaybackTrackingClient(client, authState = state)
+                }
+                appendPlaybackStatsClientParams(client, cpn, locale)
+                parameter("st", "0")
+                parameter("et", seconds.toString())
+                parameter("cmt", seconds.toString())
+                parameter("state", if (final) "paused" else "playing")
+                if (final) parameter("final", "1")
             }
-            appendPlaybackStatsClientParams(client, cpn, locale)
-            parameter("st", "0")
-            parameter("et", seconds.toString())
-            parameter("cmt", seconds.toString())
-            parameter("state", if (final) "paused" else "playing")
-            if (final) parameter("final", "1")
+        }
+        return if (authState.hasLoginCookie) {
+            http.withAuthRetry("tracking/watchtime", authStateProvider, ::perform)
+        } else {
+            perform(authState)
         }
     }
 }

@@ -15,6 +15,7 @@ import re.muwmix.yuma.innertube.models.MediaInfo
 import re.muwmix.yuma.innertube.models.YouTubeClient
 import re.muwmix.yuma.innertube.models.YouTubeLocale
 import re.muwmix.yuma.innertube.network.InnerTubeHttp
+import re.muwmix.yuma.innertube.network.accountIdentityKey
 import re.muwmix.yuma.innertube.playback.PlayerTrackingOps
 import re.muwmix.yuma.innertube.proxy.RotatingProxySelector
 import okhttp3.Dns
@@ -172,10 +173,14 @@ class InnerTube internal constructor(
             throw e
         }
 
+        if (mode == "auth") {
+            return http.withAuthRetry("search", ::currentAuthState) { auth -> attempt(auth) }
+        }
+
         return try {
             attempt(initialAuth)
         } catch (e: ClientRequestException) {
-            if (mode != "guest" || e.response.status.value != 403) throw e
+            if (e.response.status.value != 403) throw e
             val refreshed = ensureVisitorData(forceRefresh = true)
             if (refreshed.isNullOrBlank()) {
                 emitDiagnosticLog(
@@ -206,32 +211,38 @@ class InnerTube internal constructor(
         val mode = if ((setLogin || useLoginForBrowse) && !auth.cookie.isNullOrBlank()) "auth" else "guest"
         val visitorLen = auth.visitorData?.length ?: 0
         val hasVisitorData = !auth.visitorData.isNullOrBlank()
-        return try {
-            browseDelegate.browse(
-                client = client,
-                browseId = browseId,
-                params = params,
-                continuation = continuation,
-                setLogin = setLogin,
-                authState = auth,
-                locale = locale,
-                useLoginForBrowse = useLoginForBrowse,
-            ).also { response ->
+        suspend fun perform(state: PlaybackAuthState): HttpResponse =
+            try {
+                browseDelegate.browse(
+                    client = client,
+                    browseId = browseId,
+                    params = params,
+                    continuation = continuation,
+                    setLogin = setLogin,
+                    authState = state,
+                    locale = locale,
+                    useLoginForBrowse = useLoginForBrowse,
+                ).also { response ->
+                    emitDiagnosticLog(
+                        tag = "InnerTube",
+                        message = "browse mode=$mode client=${client.clientName} browseId=${browseId ?: "-"} hasVisitorData=$hasVisitorData visitorDataLen=$visitorLen status=${response.status.value}",
+                        isError = false,
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
                 emitDiagnosticLog(
                     tag = "InnerTube",
-                    message = "browse mode=$mode client=${client.clientName} browseId=${browseId ?: "-"} hasVisitorData=$hasVisitorData visitorDataLen=$visitorLen status=${response.status.value}",
-                    isError = false,
+                    message = "browse mode=$mode client=${client.clientName} browseId=${browseId ?: "-"} hasVisitorData=$hasVisitorData visitorDataLen=$visitorLen error=${e::class.simpleName}:${e.message?.take(120)}",
+                    isError = true,
                 )
+                throw e
             }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Throwable) {
-            emitDiagnosticLog(
-                tag = "InnerTube",
-                message = "browse mode=$mode client=${client.clientName} browseId=${browseId ?: "-"} hasVisitorData=$hasVisitorData visitorDataLen=$visitorLen error=${e::class.simpleName}:${e.message?.take(120)}",
-                isError = true,
-            )
-            throw e
+        return if (mode == "auth") {
+            http.withAuthRetry("browse", ::currentAuthState) { state -> perform(state) }
+        } else {
+            perform(auth)
         }
     }
 
@@ -312,6 +323,7 @@ class InnerTube internal constructor(
         client = client,
         authState = authState,
         locale = locale,
+        authStateProvider = authStateProviderFor(authState),
     )
 
     suspend fun pingAtr(
@@ -324,6 +336,7 @@ class InnerTube internal constructor(
         cpn = cpn,
         client = client,
         authState = authState,
+        authStateProvider = authStateProviderFor(authState),
     )
 
     suspend fun pingWatchtime(
@@ -341,14 +354,15 @@ class InnerTube internal constructor(
         client = client,
         authState = authState,
         locale = locale,
+        authStateProvider = authStateProviderFor(authState),
     )
 
     // Account
     suspend fun accountMenu(client: YouTubeClient) =
-        account.accountMenu(client, currentAuthState(), locale)
+        account.accountMenu(client, ::currentAuthState, locale)
 
     suspend fun accountChannels(client: YouTubeClient) =
-        account.accountChannels(client, currentAuthState(), locale)
+        account.accountChannels(client, ::currentAuthState, locale)
 
     suspend fun resolveUrl(client: YouTubeClient, url: String) =
         account.resolveUrl(client, url, currentAuthState(), locale)
@@ -408,4 +422,9 @@ class InnerTube internal constructor(
 
     suspend fun getMediaInfo(videoId: String): Result<MediaInfo> =
         MediaInfoResolver.getMediaInfo(this, videoId)
+
+    private fun authStateProviderFor(fallback: PlaybackAuthState): () -> PlaybackAuthState = {
+        val current = currentAuthState()
+        if (accountIdentityKey(current) == accountIdentityKey(fallback)) current else fallback
+    }
 }
