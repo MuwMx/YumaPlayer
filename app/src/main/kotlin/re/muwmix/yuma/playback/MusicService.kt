@@ -653,11 +653,13 @@ class MusicService : MediaLibraryService() {
         val passEngaged = audioPass.engaged
         val transitionBlocked = crossfadeState.crossfadeEnabled || transitionMode == TransitionMode.CROSSMIX
         val skipSilenceEnabled = dataStore.get(SkipSilenceKey, false)
+        val dspActive = isEqualizerServiceActive ||
+            (if (::audioLabStore.isInitialized) audioLabStore.isAnyDspActive else false)
         playerEngineHolder.updateAudioOffload(
             enabled = enabled && !skipSilenceEnabled,
             crossfadeEnabled = transitionBlocked,
             passEngaged = passEngaged,
-            dspEqActive = isEqualizerServiceActive,
+            dspActive = dspActive,
         )
     }
 
@@ -671,7 +673,7 @@ class MusicService : MediaLibraryService() {
         djFilter: DjFilterAudioProcessor,
         crossmixProcessor: CrossmixTransitionAudioProcessor? = null,
         streamInspector: StreamInspector? = null,
-        varispeed: VarispeedEffectsAudioProcessor = VarispeedEffectsAudioProcessor(),
+        varispeed: VarispeedEffectsAudioProcessor = VarispeedEffectsAudioProcessor(bypassLimiter = true),
     ): androidx.media3.exoplayer.DefaultRenderersFactory =
         playerEngineHolder.createRenderersFactory(
             context = this,

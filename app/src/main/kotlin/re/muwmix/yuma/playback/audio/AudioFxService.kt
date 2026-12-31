@@ -8,6 +8,7 @@ package re.muwmix.yuma.playback.audio
 
 import re.muwmix.yuma.audiodsp.AudioFxConfigProvider
 import re.muwmix.yuma.audiodsp.EightDParams
+import re.muwmix.yuma.audiodsp.LimiterParams
 import re.muwmix.yuma.audiodsp.LoudnessParams
 import re.muwmix.yuma.audiodsp.ReverbParams
 import re.muwmix.yuma.audiodsp.SpatialParams
@@ -36,4 +37,10 @@ class AudioFxService @Inject constructor() : AudioFxConfigProvider {
 
     @Volatile
     override var loudnessReductionDb: Float = 0f
+
+    @Volatile
+    override var limiter: LimiterParams = LimiterParams()
+
+    @Volatile
+    override var limiterReductionDb: Float = 0f
 }

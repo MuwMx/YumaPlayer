@@ -57,7 +57,7 @@ internal fun MusicService.prepareSecondaryCrossfadePlayer(
 internal fun MusicService.createSecondaryCrossfadePlayer(): ExoPlayer {
     val djFilter = DjFilterAudioProcessor()
     val crossmixProcessor = CrossmixTransitionAudioProcessor()
-    val varispeed = VarispeedEffectsAudioProcessor()
+    val varispeed = VarispeedEffectsAudioProcessor(bypassLimiter = true)
     val inspector = createDeckStreamInspector()
     val activeSessionId = if (isPlayerInitialized()) localPlayer.audioSessionId else C.AUDIO_SESSION_ID_UNSET
     return ExoPlayer

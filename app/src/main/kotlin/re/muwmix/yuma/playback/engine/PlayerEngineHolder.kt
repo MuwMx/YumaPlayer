@@ -49,6 +49,7 @@ import re.muwmix.yuma.audiodsp.DualForwardingPlayer
 import re.muwmix.yuma.audiodsp.DualPlayerRoleHolder
 import re.muwmix.yuma.audiodsp.EightDAudioProcessor
 import re.muwmix.yuma.audiodsp.LoudnessAudioProcessor
+import re.muwmix.yuma.audiodsp.MasterLimiterAudioProcessor
 import re.muwmix.yuma.audiodsp.ReverbAudioProcessor
 import re.muwmix.yuma.audiodsp.SpatialAudioProcessor
 import re.muwmix.yuma.audiodsp.StageAudioProcessor
@@ -224,9 +225,9 @@ class PlayerEngineHolder {
         enabled: Boolean,
         crossfadeEnabled: Boolean,
         passEngaged: Boolean = false,
-        dspEqActive: Boolean = false,
+        dspActive: Boolean = false,
     ) {
-        val effectiveEnabled = enabled && !crossfadeEnabled && !passEngaged && !dspEqActive
+        val effectiveEnabled = enabled && !crossfadeEnabled && !passEngaged && !dspActive
         if (lastOffloadPlayer === localPlayer && lastEffectiveOffloadEnabled == effectiveEnabled) return
         lastEffectiveOffloadEnabled = effectiveEnabled
         lastOffloadPlayer = localPlayer
@@ -288,17 +289,18 @@ class PlayerEngineHolder {
         audioOutputs: AudioOutputs?,
         audioPass: AudioPass?,
         crossmixProcessor: CrossmixTransitionAudioProcessor? = null,
-        varispeed: VarispeedEffectsAudioProcessor = VarispeedEffectsAudioProcessor(),
+        varispeed: VarispeedEffectsAudioProcessor = VarispeedEffectsAudioProcessor(bypassLimiter = true),
         streamInspector: StreamInspector? = null,
         isEqualizerActive: () -> Boolean,
     ): DefaultRenderersFactory {
-        val eq = CustomEqualizerAudioProcessor()
+        val eq = CustomEqualizerAudioProcessor(useLegacyLimiter = false)
         equalizerService?.addAudioProcessor(eq)
         val stage = audioFxService?.let(::StageAudioProcessor)
         val spatial = audioFxService?.let(::SpatialAudioProcessor)
         val reverb = audioFxService?.let(::ReverbAudioProcessor)
-        val loudness = audioFxService?.let(::LoudnessAudioProcessor)
+        val loudness = audioFxService?.let { LoudnessAudioProcessor(it, useLegacyLimiter = false) }
         val eightD = audioFxService?.let(::EightDAudioProcessor)
+        val masterLimiter = audioFxService?.let(::MasterLimiterAudioProcessor)
         return createRenderersFactory(
             context = context,
             djFilter = djFilter,
@@ -308,6 +310,7 @@ class PlayerEngineHolder {
             reverb = reverb,
             loudness = loudness,
             eightD = eightD,
+            masterLimiter = masterLimiter,
             varispeed = varispeed,
             audioOutputs = audioOutputs,
             audioPass = audioPass,
@@ -326,7 +329,8 @@ class PlayerEngineHolder {
         reverb: ReverbAudioProcessor? = null,
         loudness: LoudnessAudioProcessor? = null,
         eightD: EightDAudioProcessor? = null,
-        varispeed: VarispeedEffectsAudioProcessor = VarispeedEffectsAudioProcessor(),
+        masterLimiter: MasterLimiterAudioProcessor? = null,
+        varispeed: VarispeedEffectsAudioProcessor = VarispeedEffectsAudioProcessor(bypassLimiter = true),
         audioOutputs: AudioOutputs? = null,
         audioPass: AudioPass? = null,
         crossmixProcessor: CrossmixTransitionAudioProcessor? = null,
@@ -342,13 +346,10 @@ class PlayerEngineHolder {
                 enableFloatOutput: Boolean,
                 enableAudioTrackPlaybackParams: Boolean,
             ): AudioSink {
-                // CustomEqualizerAudioProcessor only accepts PCM16, so float output
-                // must stay off while the DSP equalizer is active.
-                val eqActive = customEq?.isEnabled() == true || isEqualizerActive()
                 val defaultAudioSink = DefaultAudioSink
                     .Builder(context)
                     .setEnableFloatOutput(
-                        enableFloatOutput && audioOutputs != null && audioPass != null && !eqActive,
+                        enableFloatOutput && audioOutputs != null && audioPass != null,
                     )
                     .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
                     .setAudioProcessorChain(
@@ -362,6 +363,7 @@ class PlayerEngineHolder {
                                 loudness,
                                 eightD,
                                 varispeed,
+                                masterLimiter,
                                 crossmixProcessor,
                             ).toTypedArray(),
                             varispeedSpeedProvider = { varispeed.effectiveSpeed() },
@@ -546,7 +548,7 @@ class PlayerEngineHolder {
     ): DjFilterAudioProcessor {
         val localDjFilter = DjFilterAudioProcessor()
         val localCrossmixProcessor = CrossmixTransitionAudioProcessor()
-        val localVarispeed = VarispeedEffectsAudioProcessor()
+        val localVarispeed = VarispeedEffectsAudioProcessor(bypassLimiter = true)
         val createdPlayer =
             ExoPlayer
                 .Builder(context.applicationContext)

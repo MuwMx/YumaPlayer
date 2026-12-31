@@ -169,7 +169,7 @@ internal class MusicServiceCrossmixHost(
     override fun createIncoming(index: Int, positionMs: Long, parameters: PlaybackParameters): ExoPlayer {
         val incomingDjFilter = DjFilterAudioProcessor()
         val incomingCrossmixProcessor = CrossmixTransitionAudioProcessor()
-        val incomingVarispeed = VarispeedEffectsAudioProcessor()
+        val incomingVarispeed = VarispeedEffectsAudioProcessor(bypassLimiter = true)
         val incomingInspector = service.createDeckStreamInspector()
         val incoming = ExoPlayer
             .Builder(service.applicationContext)

@@ -29,6 +29,7 @@ struct VarispeedFxEngine {
     int maxInputFrames = 0;
     int workCapFrames = 0;
     bool configured = false;
+    bool limiterBypass = false;
     bool eosStarted = false;
     bool eosDone = false;
 
@@ -61,6 +62,22 @@ struct VarispeedFxEngine {
         limiter.Reset();
         eosStarted = false;
         eosDone = false;
+    }
+
+    void SetLimiterBypass(bool bypass) {
+        limiterBypass = bypass;
+    }
+
+    void ApplyOutputGain(float* buffer, int frames, float volume) {
+        if (!limiterBypass) {
+            limiter.Process(buffer, frames, volume);
+            return;
+        }
+        if (std::abs(volume - 1.0f) < 1e-6f) return;
+        const int count = frames * channels;
+        for (int i = 0; i < count; ++i) {
+            buffer[i] *= volume;
+        }
     }
 
     static void DecodeInput(
@@ -127,7 +144,8 @@ struct VarispeedFxEngine {
         const bool bypass = std::abs(speed - 1.0f) < 1e-6f
                 && reverbAmount <= 0.0f
                 && !reverb.IsHeard()
-                && !limiter.IsActive()
+                && (limiterBypass || !limiter.IsActive())
+                && std::abs(volume - 1.0f) < 1e-6f
                 && !isEndOfStream
                 && resampler.IsIdentity();
         if (bypass) {
@@ -155,7 +173,7 @@ struct VarispeedFxEngine {
                     const int frames = resampler.Produce(workFrames_.data(), workCap);
                     if (frames > 0) {
                         reverb.Process(workFrames_.data(), frames, 0.0f);
-                        limiter.Process(workFrames_.data(), frames, volume);
+                        ApplyOutputGain(workFrames_.data(), frames, volume);
                         EncodeOutput(workFrames_.data(), outputPtr + static_cast<size_t>(produced) * frameBytes, frames, encoding);
                         produced += frames;
                         continue;
@@ -169,13 +187,13 @@ struct VarispeedFxEngine {
                             workFrames_.begin() + static_cast<std::ptrdiff_t>(frames * channels),
                             0.0f);
                     reverb.Process(workFrames_.data(), frames, 0.0f);
-                    limiter.Process(workFrames_.data(), frames, volume);
+                    ApplyOutputGain(workFrames_.data(), frames, volume);
                     EncodeOutput(workFrames_.data(), outputPtr + static_cast<size_t>(produced) * frameBytes, frames, encoding);
                     produced += frames;
                     continue;
                 }
 
-                if (limiter.Waiting() > 0) {
+                if (!limiterBypass && limiter.Waiting() > 0) {
                     const int frames = limiter.Drain(workFrames_.data(), workCap, volume);
                     if (frames > 0) {
                         EncodeOutput(workFrames_.data(), outputPtr + static_cast<size_t>(produced) * frameBytes, frames, encoding);
@@ -209,7 +227,7 @@ struct VarispeedFxEngine {
             const int frames = resampler.Produce(workFrames_.data(), usableOutput);
             if (frames > 0) {
                 reverb.Process(workFrames_.data(), frames, reverbAmount);
-                limiter.Process(workFrames_.data(), frames, volume);
+                ApplyOutputGain(workFrames_.data(), frames, volume);
                 EncodeOutput(workFrames_.data(), outputPtr + static_cast<size_t>(produced) * frameBytes, frames, encoding);
                 produced += frames;
             }
@@ -265,6 +283,17 @@ Java_re_muwmix_yuma_audiodsp_VarispeedEffectsAudioProcessor_nativeReset(
     auto* engine = EngineOf(handle);
     if (engine == nullptr) return;
     engine->Reset();
+}
+
+JNIEXPORT void JNICALL
+Java_re_muwmix_yuma_audiodsp_VarispeedEffectsAudioProcessor_nativeSetLimiterBypass(
+        JNIEnv*,
+        jobject,
+        jlong handle,
+        jboolean bypass) {
+    auto* engine = EngineOf(handle);
+    if (engine == nullptr) return;
+    engine->SetLimiterBypass(bypass == JNI_TRUE);
 }
 
 JNIEXPORT jlong JNICALL

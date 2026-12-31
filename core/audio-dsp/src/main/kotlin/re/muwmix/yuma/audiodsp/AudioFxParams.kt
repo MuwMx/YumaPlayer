@@ -59,4 +59,8 @@ interface AudioFxConfigProvider {
     val stage: StageParams
     val stageLevels: FloatArray
     var loudnessReductionDb: Float
+    val limiter: LimiterParams get() = LimiterParams()
+    var limiterReductionDb: Float
+        get() = 0f
+        set(_) {}
 }

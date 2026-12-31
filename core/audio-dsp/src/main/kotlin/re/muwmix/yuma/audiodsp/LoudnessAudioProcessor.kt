@@ -20,7 +20,10 @@ import kotlin.math.roundToInt
 import kotlin.math.tanh
 
 @UnstableApi
-class LoudnessAudioProcessor(private val config: AudioFxConfigProvider) : AudioProcessor {
+class LoudnessAudioProcessor(
+    private val config: AudioFxConfigProvider,
+    private val useLegacyLimiter: Boolean = true,
+) : AudioProcessor {
 
     private var pendingFormat = AudioProcessor.AudioFormat.NOT_SET
     private var sampleRate = 0
@@ -110,12 +113,14 @@ class LoudnessAudioProcessor(private val config: AudioFxConfigProvider) : AudioP
 
                 var l = inL * gain
                 var r = inR * gain
-                val peakOut = max(abs(l), abs(r)) * limiterGain
-                limiterGain = if (peakOut > Ceiling) limiterGain * Ceiling / peakOut
-                else limiterGain + (1f - limiterGain) * limiterRelease
-                if (limiterGain < deepest) deepest = limiterGain
-                l *= limiterGain
-                r *= limiterGain
+                if (useLegacyLimiter) {
+                    val peakOut = max(abs(l), abs(r)) * limiterGain
+                    limiterGain = if (peakOut > Ceiling) limiterGain * Ceiling / peakOut
+                    else limiterGain + (1f - limiterGain) * limiterRelease
+                    if (limiterGain < deepest) deepest = limiterGain
+                    l *= limiterGain
+                    r *= limiterGain
+                }
 
                 if (isFloat) {
                     out.putFloat(inL + (l - inL) * amount)

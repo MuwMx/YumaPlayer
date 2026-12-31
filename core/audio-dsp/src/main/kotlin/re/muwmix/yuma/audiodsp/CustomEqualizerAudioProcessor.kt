@@ -15,7 +15,9 @@ import java.nio.ByteOrder
 import kotlin.math.pow
 
 @UnstableApi
-class CustomEqualizerAudioProcessor : AudioProcessor {
+class CustomEqualizerAudioProcessor(
+    private val useLegacyLimiter: Boolean = true,
+) : AudioProcessor {
 
     private var pendingFormat = AudioProcessor.AudioFormat.NOT_SET
     private var sampleRate = 0
@@ -111,9 +113,14 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
             return
         }
         syncDesign()
-        if (bank == null && !fading && limiter.isResting && !AudioTap.wanted) {
-            limiter.delayPcm(inputBuffer, replaceOutputBuffer(bytes))
-            outputBuffer.flip()
+        if (bank == null && !fading && (!useLegacyLimiter || limiter.isResting) && !AudioTap.wanted) {
+            val out = replaceOutputBuffer(bytes)
+            if (useLegacyLimiter) {
+                limiter.delayPcm(inputBuffer, out)
+            } else {
+                out.put(inputBuffer)
+            }
+            out.flip()
             return
         }
         val frames = bytes / (bytesPerSample * channels)
@@ -138,7 +145,7 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
         }
         bank?.process(work, frames)
         if (fading) mixFade(frames)
-        limiter.process(work, frames)
+        if (useLegacyLimiter) limiter.process(work, frames)
 
         if (AudioTap.wanted) AudioTap.write(tapId, work, frames, channels, sampleRate)
 
@@ -147,7 +154,11 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
     }
 
     private fun drainTail() {
-        val frames = limiter.latencyFrames
+        val frames = if (useLegacyLimiter) limiter.latencyFrames else 0
+        if (frames <= 0) {
+            tailPending = false
+            return
+        }
         val bytes = frames * channels * bytesPerSample
         val out = replaceOutputBuffer(bytes)
         val count = frames * channels
@@ -236,7 +247,7 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
     override fun queueEndOfStream() {
         if (inputEnded) return
         inputEnded = true
-        tailPending = limiter.latencyFrames > 0
+        tailPending = useLegacyLimiter && limiter.latencyFrames > 0
     }
 
     override fun getOutput(): ByteBuffer {
@@ -262,10 +273,10 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
             bytesPerSample = if (encoding == C.ENCODING_PCM_FLOAT) 4 else 2
             bank = null
             builtVersion = -1
-            limiter.configure(sampleRate, channels, bytesPerSample)
+            if (useLegacyLimiter) limiter.configure(sampleRate, channels, bytesPerSample)
         }
         bank?.reset()
-        limiter.reset()
+        if (useLegacyLimiter) limiter.reset()
         fading = false
         fadingFrom = null
         if (bank == null) snapNextDesign = true

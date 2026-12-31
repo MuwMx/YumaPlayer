@@ -36,14 +36,19 @@ internal interface VarispeedNativeBridge {
         volume: Float,
         isEndOfStream: Boolean,
     ): Long
+
+    fun setLimiterBypass(handle: Long, bypass: Boolean) = Unit
 }
 
 @UnstableApi
 class VarispeedEffectsAudioProcessor internal constructor(
     bridge: VarispeedNativeBridge?,
+    private val bypassLimiter: Boolean = false,
 ) : AudioProcessor {
 
     constructor() : this(null)
+
+    constructor(bypassLimiter: Boolean) : this(null, bypassLimiter)
 
     @Volatile
     var pinnedEffect: VarispeedEffect? = null
@@ -92,6 +97,10 @@ class VarispeedEffectsAudioProcessor internal constructor(
             volume,
             isEndOfStream,
         )
+
+        override fun setLimiterBypass(handle: Long, bypass: Boolean) {
+            nativeSetLimiterBypass(handle, bypass)
+        }
     }
 
     companion object {
@@ -173,6 +182,7 @@ class VarispeedEffectsAudioProcessor internal constructor(
         }
         if (handle != 0L) {
             bridge.configure(handle, sampleRate, channels, MaxNativeInputFrames)
+            bridge.setLimiterBypass(handle, bypassLimiter)
             ensureOutputCapacityFrames(MaxNativeInputFrames * 2 + OutputMarginFrames)
         }
         return inputAudioFormat
@@ -442,6 +452,7 @@ class VarispeedEffectsAudioProcessor internal constructor(
     private external fun nativeDestroy(handle: Long)
     private external fun nativeConfigure(handle: Long, sampleRate: Int, channels: Int, maxInputFrames: Int)
     private external fun nativeReset(handle: Long)
+    private external fun nativeSetLimiterBypass(handle: Long, bypass: Boolean)
     private external fun nativeProcess(
         handle: Long,
         inputBuf: ByteBuffer,

@@ -105,13 +105,18 @@ internal class MusicServiceAudioPass(
             )
         }.distinctUntilChanged().collect(scope) {
             audioPass.update(it.enabled, it.mode, it.blocked, it.fixedVolume)
-            val offloadEnabled = dataStore.get(AudioOffload, false)
-            val skipSilenceEnabled = dataStore.get(SkipSilenceKey, false)
-            val transitionMode = parseTransitionMode(dataStore.get(TransitionModeKey))
-            val crossfadeEnabled = dataStore.get(CrossfadeEnabledKey, false)
-            val transitionBlocked = isOffloadBlockedByTransition(transitionMode, crossfadeEnabled)
-            onUpdateAudioOffload(offloadEnabled && !skipSilenceEnabled && !transitionBlocked)
+            refreshAudioOffload()
             onReapplyEq()
+        }
+
+        scope.launch {
+            combine(
+                audioLabStore.state,
+                audioLabStore.bypassed,
+                audioLabStore.isDspEqActive,
+            ) { _, _, _ -> audioLabStore.isAnyDspActive }
+                .distinctUntilChanged()
+                .collect(scope) { refreshAudioOffload() }
         }
 
         scope.launch {
@@ -129,6 +134,15 @@ internal class MusicServiceAudioPass(
                 audioOutputs.resampler = it
             }
         }
+    }
+
+    private suspend fun refreshAudioOffload() {
+        val offloadEnabled = dataStore.get(AudioOffload, false)
+        val skipSilenceEnabled = dataStore.get(SkipSilenceKey, false)
+        val transitionMode = parseTransitionMode(dataStore.get(TransitionModeKey))
+        val crossfadeEnabled = dataStore.get(CrossfadeEnabledKey, false)
+        val transitionBlocked = isOffloadBlockedByTransition(transitionMode, crossfadeEnabled)
+        onUpdateAudioOffload(offloadEnabled && !skipSilenceEnabled && !transitionBlocked)
     }
 }
 

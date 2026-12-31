@@ -44,6 +44,7 @@ import re.muwmix.yuma.playback.toAudioLabEqPreset
 import re.muwmix.yuma.constants.AudioLabStateJsonKey
 import re.muwmix.yuma.utils.reportException
 import java.util.UUID
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -64,6 +65,23 @@ class AudioLabStore @Inject constructor(
     val bypassed: StateFlow<Boolean> = _bypassed.asStateFlow()
 
     val isDspEqActive: StateFlow<Boolean> = equalizerService.isActiveFlow
+
+    val isAnyDspActive: Boolean
+        get() {
+            if (_bypassed.value) return false
+            val s = _state.value
+            return equalizerService.isEnabled() ||
+                s.eq.enabled ||
+                s.reverb.enabled ||
+                s.loudness.enabled ||
+                s.spatial.enabled ||
+                s.spatial.mono ||
+                s.eightD.enabled ||
+                s.stage.enabled ||
+                s.tone.enabled ||
+                abs(s.balance) > 0.001f ||
+                s.stereoWidth.enabled
+        }
 
     init {
         scope.launch {
@@ -96,6 +114,8 @@ class AudioLabStore @Inject constructor(
             audioFxService.spatial = SpatialParams(enabled = false)
             audioFxService.eightD = EightDParams(enabled = false)
             audioFxService.stage = StageParams.Off
+            audioFxService.limiter = state.limiter.copy(enabled = false)
+            audioFxService.limiterReductionDb = 0f
             return
         }
         if (state.eq.enabled) {
@@ -108,6 +128,7 @@ class AudioLabStore @Inject constructor(
         audioFxService.spatial = state.spatial
         audioFxService.eightD = state.eightD
         audioFxService.stage = state.stage.toParams(speaker = false)
+        audioFxService.limiter = state.limiter
     }
 
     fun reapplyToDsp() {
