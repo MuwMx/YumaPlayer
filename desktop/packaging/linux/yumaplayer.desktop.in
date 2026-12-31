@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=YumaPlayer
+GenericName=Music Player
+Comment=YouTube Music, Spotify import, and FLAC playback
+Exec=@EXEC@ %U
+Icon=yumaplayer
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=music;player;youtube;spotify;flac;yuma;
+StartupNotify=true
+StartupWMClass=YumaPlayer
