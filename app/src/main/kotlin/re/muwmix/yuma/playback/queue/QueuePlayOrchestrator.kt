@@ -425,11 +425,10 @@ internal class QueuePlayOrchestrator(
                     } else {
                         null
                     }
-                val filteredInitialStatus = withContext(ioDispatcher) {
+                val initialStatus = withContext(ioDispatcher) {
                     val dislikedIds = dislikeStore?.loadExpandedDislikedIds(database).orEmpty()
-                    filterInitialStatusWithPreloadReason(
+                    filterInitialStatus(
                         rawStatus = queue.getInitialStatus(),
-                        preloadMediaId = preloadMediaId,
                         hideExplicit = hideExplicit,
                         hideVideo = hideVideo,
                         blockedIds = blockedIds,
@@ -439,8 +438,6 @@ internal class QueuePlayOrchestrator(
                         filterAiContent = filterAiContent,
                     )
                 }
-                val initialStatus = filteredInitialStatus.status
-                val preloadDropReason = filteredInitialStatus.preloadDropReason
                 if (re.muwmix.yuma.BuildConfig.DEBUG) {
                     PlaybackTiming.log(
                         "QUEUE_IO_END", attemptId = attemptId,
@@ -454,16 +451,8 @@ internal class QueuePlayOrchestrator(
                 }
                 queueOriginRoute = initialStatus.originRoute
                 queueHolder.queueOriginRoute = initialStatus.originRoute
-                if (initialStatus.items.isEmpty()) {
-                    if (preloadMediaId != null) {
-                        Timber.tag("Queue").d(
-                            "preloadItem preserved alone: mediaId=%s reason=%s",
-                            preloadMediaId,
-                            preloadDropReason ?: "empty_filtered_status",
-                        )
-                    } else {
-                        return@launch
-                    }
+                if (initialStatus.items.isEmpty() && preloadMediaId == null) {
+                    return@launch
                 }
                 if (preloadMediaId != null) {
                     val candidateIndex = initialStatus.mediaItemIndex
@@ -483,12 +472,6 @@ internal class QueuePlayOrchestrator(
                         before = initialStatus.items.subList(0, preloadIndexInItems)
                         after = initialStatus.items.subList(preloadIndexInItems + 1, initialStatus.items.size)
                     } else {
-                        Timber.tag("Queue").d(
-                            "preloadItem preserved at index 0: mediaId=%s reason=%s remainingItems=%d",
-                            preloadMediaId,
-                            preloadDropReason ?: "unknown",
-                            initialStatus.items.size,
-                        )
                         before = emptyList()
                         after = initialStatus.items
                     }
@@ -592,14 +575,8 @@ internal class QueuePlayOrchestrator(
     }
 }
 
-internal data class FilteredInitialStatus(
-    val status: Queue.Status,
-    val preloadDropReason: String?,
-)
-
-internal fun filterInitialStatusWithPreloadReason(
+internal fun filterInitialStatus(
     rawStatus: Queue.Status,
-    preloadMediaId: String?,
     hideExplicit: Boolean,
     hideVideo: Boolean,
     blockedIds: Set<String>,
@@ -607,35 +584,14 @@ internal fun filterInitialStatusWithPreloadReason(
     dislikedIds: Set<String>,
     aiPolicy: AiContentFilterPolicy?,
     filterAiContent: FilterAiContentUseCase?,
-): FilteredInitialStatus {
-    var preloadDropReason: String? = null
-    if (preloadMediaId != null && rawStatus.items.none { it.mediaId == preloadMediaId }) {
-        preloadDropReason = "missing_from_initial_status"
-    }
+): Queue.Status {
     val afterExplicit = rawStatus.filterExplicit(hideExplicit)
-    if (preloadDropReason == null && preloadMediaId != null && afterExplicit.items.none { it.mediaId == preloadMediaId }) {
-        preloadDropReason = "explicit"
-    }
     val afterVideo = afterExplicit.filterVideo(hideVideo)
-    if (preloadDropReason == null && preloadMediaId != null && afterVideo.items.none { it.mediaId == preloadMediaId }) {
-        preloadDropReason = "video"
-    }
     val afterBlocked = afterVideo.filterBlockedArtists(blockedIds, blockedNames)
-    if (preloadDropReason == null && preloadMediaId != null && afterBlocked.items.none { it.mediaId == preloadMediaId }) {
-        preloadDropReason = "blocked_artist"
-    }
     val afterDisliked = afterBlocked.filterDisliked(dislikedIds)
-    if (preloadDropReason == null && preloadMediaId != null && afterDisliked.items.none { it.mediaId == preloadMediaId }) {
-        preloadDropReason = "disliked"
+    return if (aiPolicy != null && filterAiContent != null) {
+        afterDisliked.filterAiContent { metadata -> filterAiContent.matchesMediaMetadata(metadata, aiPolicy) }
+    } else {
+        afterDisliked
     }
-    val afterAi =
-        if (aiPolicy != null && filterAiContent != null) {
-            afterDisliked.filterAiContent { metadata -> filterAiContent.matchesMediaMetadata(metadata, aiPolicy) }
-        } else {
-            afterDisliked
-        }
-    if (preloadDropReason == null && preloadMediaId != null && afterAi.items.none { it.mediaId == preloadMediaId }) {
-        preloadDropReason = "ai_content"
-    }
-    return FilteredInitialStatus(afterAi, preloadDropReason)
 }
