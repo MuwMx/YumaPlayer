@@ -15,6 +15,7 @@ package re.muwmix.yuma.playback.crossfade
 
 import re.muwmix.yuma.playback.PlaybackConstants
 
+import android.os.SystemClock
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
@@ -22,6 +23,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import java.util.Locale
 import re.muwmix.yuma.audiodsp.AutomixPlan
 import re.muwmix.yuma.audiodsp.CrossfadeTarget
 import re.muwmix.yuma.audiodsp.TransitionTier
@@ -33,6 +35,7 @@ import re.muwmix.yuma.playback.engine.ExoDeckController
 import re.muwmix.yuma.playback.audio.applyEffectiveVolumeImmediately
 import re.muwmix.yuma.playback.audio.currentEffectivePlayerVolumeForMediaId
 import re.muwmix.yuma.playback.audio.updateAudiblePlaybackRecovery
+import timber.log.Timber
 
 internal suspend fun MusicService.finishCrossfade(
     target: CrossfadeTarget,
@@ -48,7 +51,16 @@ internal suspend fun MusicService.finishCrossfade(
     var handoffCompleted = false
     try {
         crossfadeState.crossfadeHandoffInProgress = true
+        val incomingVolBefore = incomingPlayer.volume
         incomingPlayer.volume = currentEffectivePlayerVolumeForMediaId(target.mediaId).coerceIn(0f, maxSafeGainFactor)
+        val incomingVolAfter = incomingPlayer.volume
+        Timber.tag("GlitchDiag").d(
+            "finishCrossfade incomingVol before=%s after=%s delta=%s t=%d",
+            "%.3f".format(Locale.US, incomingVolBefore),
+            "%.3f".format(Locale.US, incomingVolAfter),
+            "%.3f".format(Locale.US, incomingVolAfter - incomingVolBefore),
+            SystemClock.elapsedRealtime(),
+        )
         val userPlaybackSpeed = localPlayer.playbackParameters.takeIf { it != PlaybackParameters.DEFAULT }
 
         val outgoingPlayer = (playerEngineHolder.controller as? ExoDeckController)?.activeDeck?.player
@@ -61,7 +73,15 @@ internal suspend fun MusicService.finishCrossfade(
         )
 
         if (plan?.tier == TransitionTier.SMART_BEATMATCH) {
+            val speedBefore = localPlayer.playbackParameters.speed
             localPlayer.playbackParameters = userPlaybackSpeed ?: PlaybackParameters.DEFAULT
+            val speedAfter = localPlayer.playbackParameters.speed
+            Timber.tag("GlitchDiag").d(
+                "finishCrossfade beatmatchSpeed before=%s after=%s t=%d",
+                "%.4f".format(Locale.US, speedBefore),
+                "%.4f".format(Locale.US, speedAfter),
+                SystemClock.elapsedRealtime(),
+            )
         }
 
         val targetMetadata = incomingPlayer.currentMediaItem?.metadata
@@ -90,7 +110,21 @@ internal suspend fun MusicService.finishCrossfade(
     crossfadeState.crossfadeIncomingBaseVolume = 1f
     crossfadeState.crossfadePlaybackRequested = false
     crossfadeState.activeAutomixPlan = null
+    val activeVolBefore = localPlayer.volume
+    val speedAfter = localPlayer.playbackParameters.speed
+    val applyStart = System.nanoTime()
     applyEffectiveVolumeImmediately()
+    val applyMs = (System.nanoTime() - applyStart) / 1_000_000.0
+    val activeVolAfter = localPlayer.volume
+    Timber.tag("GlitchDiag").d(
+        "finishCrossfade applyEffectiveVolumeImmediately activeVol before=%s after=%s delta=%s speedAfter=%s elapsedMs=%s t=%d",
+        "%.3f".format(Locale.US, activeVolBefore),
+        "%.3f".format(Locale.US, activeVolAfter),
+        "%.3f".format(Locale.US, activeVolAfter - activeVolBefore),
+        "%.4f".format(Locale.US, speedAfter),
+        "%.2f".format(Locale.US, applyMs),
+        SystemClock.elapsedRealtime(),
+    )
     updateAudiblePlaybackRecovery()
     scheduleCrossfade()
 }

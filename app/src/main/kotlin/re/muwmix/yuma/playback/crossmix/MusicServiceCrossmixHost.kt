@@ -2,6 +2,7 @@
 
 package re.muwmix.yuma.playback.crossmix
 
+import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -11,6 +12,8 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import kotlinx.coroutines.Dispatchers
+import java.util.Locale
+import kotlin.math.abs
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -216,6 +219,13 @@ internal class MusicServiceCrossmixHost(
     }
 
     override fun promote(incoming: ExoPlayer, outgoing: ExoPlayer) {
+        val diagOutgoingSessionBefore = outgoing.audioSessionId
+        val diagIncomingSessionBefore = incoming.audioSessionId
+        val diagLocalSessionBefore = service.localPlayer.audioSessionId
+        val diagIncomingVolumeBefore = incoming.volume
+        val diagIncomingSpeedBefore = incoming.playbackParameters.speed
+        val diagOutgoingVolumeBefore = outgoing.volume
+        val diagOutgoingSpeedBefore = outgoing.playbackParameters.speed
         outgoing.pauseAtEndOfMediaItems = true
 
         service.transferAudioEffects(incoming)
@@ -241,7 +251,21 @@ internal class MusicServiceCrossmixHost(
             exoDeckController.promoteDeck(incoming, filter)
         }
 
+        val applyVolBefore = service.localPlayer.volume
+        val applyStart = System.nanoTime()
         service.applyEffectiveVolumeImmediately()
+        val applyMs = (System.nanoTime() - applyStart) / 1_000_000.0
+        val applyVolAfter = service.localPlayer.volume
+        if (abs(applyVolAfter - applyVolBefore) > 0.05f) {
+            Timber.tag("GlitchDiag").d(
+                "promote applyEffectiveVolumeImmediately jump before=%s after=%s delta=%s elapsedMs=%s t=%d",
+                "%.3f".format(Locale.US, applyVolBefore),
+                "%.3f".format(Locale.US, applyVolAfter),
+                "%.3f".format(Locale.US, applyVolAfter - applyVolBefore),
+                "%.2f".format(Locale.US, applyMs),
+                SystemClock.elapsedRealtime(),
+            )
+        }
 
         incoming.addListener(object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -264,23 +288,76 @@ internal class MusicServiceCrossmixHost(
             service.kickOffTrackAnalysis(incoming.currentMediaItem)
             service.kickOffUpcomingTrackAnalysis(incoming.currentMediaItemIndex)
         }
+        Timber.tag("GlitchDiag").d(
+            "promote outgoingSession=%d->%d incomingSession=%d->%d localSession=%d->%d incomingVol=%s->%s incomingSpeed=%s->%s outgoingVol=%s->%s outgoingSpeed=%s->%s t=%d",
+            diagOutgoingSessionBefore,
+            outgoing.audioSessionId,
+            diagIncomingSessionBefore,
+            incoming.audioSessionId,
+            diagLocalSessionBefore,
+            service.localPlayer.audioSessionId,
+            "%.3f".format(Locale.US, diagIncomingVolumeBefore),
+            "%.3f".format(Locale.US, incoming.volume),
+            "%.3f".format(Locale.US, diagIncomingSpeedBefore),
+            "%.3f".format(Locale.US, incoming.playbackParameters.speed),
+            "%.3f".format(Locale.US, diagOutgoingVolumeBefore),
+            "%.3f".format(Locale.US, outgoing.volume),
+            "%.3f".format(Locale.US, diagOutgoingSpeedBefore),
+            "%.3f".format(Locale.US, outgoing.playbackParameters.speed),
+            SystemClock.elapsedRealtime(),
+        )
     }
 
     override fun release(outgoing: ExoPlayer) {
-        val releasedSessionId = outgoing.audioSessionId
+        val activeBefore = service.localPlayer
+        val activeSessionBefore = activeBefore.audioSessionId
+        val activeVolBefore = activeBefore.volume
+        val activeSpeedBefore = activeBefore.playbackParameters.speed
+        val outgoingSessionId = outgoing.audioSessionId
         service.unregisterStreamInspector(outgoing)
+        var stopMs = 0.0
+        var clearMs = 0.0
+        var releaseMs = 0.0
         runCatching {
+            val stopStart = System.nanoTime()
             outgoing.stop()
+            stopMs = (System.nanoTime() - stopStart) / 1_000_000.0
+            val clearStart = System.nanoTime()
             outgoing.clearMediaItems()
+            clearMs = (System.nanoTime() - clearStart) / 1_000_000.0
+            val releaseStart = System.nanoTime()
             outgoing.release()
+            releaseMs = (System.nanoTime() - releaseStart) / 1_000_000.0
         }
         service.playerEngineHolder.varispeedFor(outgoing)?.pinnedEffect = null
         service.playerEngineHolder.varispeedByPlayer.remove(outgoing)
         service.crossmixProcessorByPlayer.remove(outgoing)
         service.playerEngineHolder.djFilterByPlayer.remove(outgoing)
-        if (releasedSessionId != C.AUDIO_SESSION_ID_UNSET && releasedSessionId == service.localPlayer.audioSessionId) {
+        var reconcileMs = 0.0
+        if (outgoingSessionId != C.AUDIO_SESSION_ID_UNSET && outgoingSessionId == service.localPlayer.audioSessionId) {
+            val reconcileStart = System.nanoTime()
             service.reconcileAudioEffectSession(forceReopen = true)
+            reconcileMs = (System.nanoTime() - reconcileStart) / 1_000_000.0
         }
+        val activeAfter = service.localPlayer
+        val activeSessionAfter = activeAfter.audioSessionId
+        val activeVolAfter = activeAfter.volume
+        val activeSpeedAfter = activeAfter.playbackParameters.speed
+        Timber.tag("GlitchDiag").d(
+            "release outgoingSession=%d activeSession=%d->%d activeVol=%s->%s activeSpeed=%s->%s stopMs=%s clearMs=%s releaseMs=%s reconcileMs=%s t=%d",
+            outgoingSessionId,
+            activeSessionBefore,
+            activeSessionAfter,
+            "%.3f".format(Locale.US, activeVolBefore),
+            "%.3f".format(Locale.US, activeVolAfter),
+            "%.3f".format(Locale.US, activeSpeedBefore),
+            "%.3f".format(Locale.US, activeSpeedAfter),
+            "%.2f".format(Locale.US, stopMs),
+            "%.2f".format(Locale.US, clearMs),
+            "%.2f".format(Locale.US, releaseMs),
+            "%.2f".format(Locale.US, reconcileMs),
+            SystemClock.elapsedRealtime(),
+        )
     }
 
     override fun discard(incoming: ExoPlayer) {
