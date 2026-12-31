@@ -26,9 +26,17 @@ import re.muwmix.yuma.audiodsp.AudioLabEqSettings
 import re.muwmix.yuma.audiodsp.AudioLabSoundProfiles
 import re.muwmix.yuma.audiodsp.AudioLabState
 import re.muwmix.yuma.audiodsp.EightDParams
+import re.muwmix.yuma.audiodsp.EqFilterMode
+import re.muwmix.yuma.audiodsp.EqMode
+import re.muwmix.yuma.audiodsp.LimiterParams
 import re.muwmix.yuma.audiodsp.LoudnessParams
+import re.muwmix.yuma.audiodsp.ParametricEQ
+import re.muwmix.yuma.audiodsp.ParametricEQBand
+import re.muwmix.yuma.audiodsp.ParametricEQParser
 import re.muwmix.yuma.audiodsp.ReverbParams
 import re.muwmix.yuma.audiodsp.SpatialParams
+import re.muwmix.yuma.audiodsp.StereoWidthParams
+import re.muwmix.yuma.audiodsp.ToneParams
 import re.muwmix.yuma.audiodsp.StageListener
 import re.muwmix.yuma.audiodsp.StageNativeConstants
 import re.muwmix.yuma.audiodsp.StageObject
@@ -116,6 +124,11 @@ class AudioLabStore @Inject constructor(
             audioFxService.stage = StageParams.Off
             audioFxService.limiter = state.limiter.copy(enabled = false)
             audioFxService.limiterReductionDb = 0f
+            audioFxService.loudnessReductionDb = 0f
+            audioFxService.tone = ToneParams(enabled = false)
+            audioFxService.balance = 0f
+            audioFxService.stereoWidth = StereoWidthParams(enabled = false)
+            audioFxService.eqFilterMode = state.eq.filterMode
             return
         }
         if (state.eq.enabled) {
@@ -129,6 +142,10 @@ class AudioLabStore @Inject constructor(
         audioFxService.eightD = state.eightD
         audioFxService.stage = state.stage.toParams(speaker = false)
         audioFxService.limiter = state.limiter
+        audioFxService.tone = state.tone
+        audioFxService.balance = state.balance
+        audioFxService.stereoWidth = state.stereoWidth
+        audioFxService.eqFilterMode = state.eq.filterMode
     }
 
     fun reapplyToDsp() {
@@ -161,13 +178,44 @@ class AudioLabStore @Inject constructor(
 
     fun applyEqPreset(preset: AudioLabEqPreset) {
         _state.update { current ->
-            current.copy(
-                eq = current.eq.copy(
-                    presetId = preset.id,
-                    preampDb = preset.preampDb,
-                    bandGainsDb = preset.gainsDb,
-                ),
-            )
+            current.copy(eq = current.eq.withPreset(preset))
+        }
+        pushToDsp(_state.value)
+    }
+
+    fun setEqMode(mode: EqMode) {
+        _state.update { current ->
+            current.copy(eq = current.eq.copy(mode = mode, presetId = "custom"))
+        }
+        pushToDsp(_state.value)
+    }
+
+    fun setEqFilterMode(filterMode: EqFilterMode) {
+        _state.update { current ->
+            current.copy(eq = current.eq.copy(filterMode = filterMode, presetId = "custom"))
+        }
+        pushToDsp(_state.value)
+    }
+
+    fun setGraphicBandCount(bandCount: Int) {
+        val resolved = if (bandCount == 15 || bandCount == 31) bandCount else 10
+        _state.update { current ->
+            current.copy(eq = current.eq.copy(graphicBandCount = resolved, presetId = "custom"))
+        }
+        pushToDsp(_state.value)
+    }
+
+    fun setEqOutputGain(gainDb: Float) {
+        val resolved = if (gainDb.isFinite()) gainDb.coerceIn(-12f, 12f) else 0f
+        _state.update { current ->
+            current.copy(eq = current.eq.copy(outputGainDb = resolved, presetId = "custom"))
+        }
+        pushToDsp(_state.value)
+    }
+
+    fun setEqAutoPreamp(enabled: Boolean) {
+        _state.update { current ->
+            current.copy(eq = current.eq.copy(autoPreamp = enabled))
         }
         pushToDsp(_state.value)
     }
@@ -180,36 +228,139 @@ class AudioLabStore @Inject constructor(
     }
 
     fun setEqBandGain(bandIndex: Int, gainDb: Float) {
+        if (!gainDb.isFinite()) return
         _state.update { current ->
-            val bands = current.eq.bandGainsDb.toMutableList()
-            if (bandIndex in bands.indices) {
-                bands[bandIndex] = gainDb
+            val eq = current.eq
+            val nextEq = if (eq.mode == EqMode.PARAMETRIC) {
+                if (bandIndex !in eq.parametricBands.indices) return@update current
+                val bands = eq.parametricBands.toMutableList()
+                bands[bandIndex] = bands[bandIndex].copy(gain = gainDb.toDouble())
+                eq.copy(parametricBands = bands, presetId = "custom")
+            } else {
+                val count = resolvedGraphicBandCount(eq)
+                if (bandIndex !in 0 until count) return@update current
+                when (count) {
+                    15 -> {
+                        val bands = eq.graphic15Db.toMutableList()
+                        bands[bandIndex] = gainDb
+                        eq.copy(graphic15Db = bands, presetId = "custom")
+                    }
+                    31 -> {
+                        val bands = eq.graphic31Db.toMutableList()
+                        bands[bandIndex] = gainDb
+                        eq.copy(graphic31Db = bands, presetId = "custom")
+                    }
+                    else -> {
+                        val bands = eq.bandGainsDb.toMutableList()
+                        bands[bandIndex] = gainDb
+                        eq.copy(bandGainsDb = bands, presetId = "custom")
+                    }
+                }
             }
-            current.copy(eq = current.eq.copy(bandGainsDb = bands, presetId = "custom"))
+            current.copy(eq = nextEq)
         }
         pushToDsp(_state.value)
+    }
+
+    fun setParametricBands(bands: List<ParametricEQBand>) {
+        _state.update { current ->
+            current.copy(
+                eq = current.eq.copy(
+                    mode = EqMode.PARAMETRIC,
+                    parametricBands = bands.take(ParametricEQ.MAX_BANDS),
+                    presetId = "custom",
+                ),
+            )
+        }
+        pushToDsp(_state.value)
+    }
+
+    fun addParametricBand(band: ParametricEQBand): Boolean {
+        var added = false
+        _state.update { current ->
+            if (current.eq.parametricBands.size >= ParametricEQ.MAX_BANDS) return@update current
+            added = true
+            current.copy(
+                eq = current.eq.copy(
+                    mode = EqMode.PARAMETRIC,
+                    parametricBands = current.eq.parametricBands + band,
+                    presetId = "custom",
+                ),
+            )
+        }
+        if (added) pushToDsp(_state.value)
+        return added
+    }
+
+    fun updateParametricBand(index: Int, band: ParametricEQBand): Boolean {
+        var updated = false
+        _state.update { current ->
+            if (index !in current.eq.parametricBands.indices) return@update current
+            updated = true
+            val bands = current.eq.parametricBands.toMutableList()
+            bands[index] = band
+            current.copy(
+                eq = current.eq.copy(
+                    mode = EqMode.PARAMETRIC,
+                    parametricBands = bands,
+                    presetId = "custom",
+                ),
+            )
+        }
+        if (updated) pushToDsp(_state.value)
+        return updated
+    }
+
+    fun removeParametricBand(index: Int): Boolean {
+        var removed = false
+        _state.update { current ->
+            if (index !in current.eq.parametricBands.indices) return@update current
+            removed = true
+            val bands = current.eq.parametricBands.toMutableList()
+            bands.removeAt(index)
+            current.copy(
+                eq = current.eq.copy(
+                    mode = EqMode.PARAMETRIC,
+                    parametricBands = bands,
+                    presetId = "custom",
+                ),
+            )
+        }
+        if (removed) pushToDsp(_state.value)
+        return removed
     }
 
     fun saveCustomEqPreset(name: String): AudioLabEqPreset? {
         val trimmed = name.trim()
         if (trimmed.isBlank()) return null
-        val preset = AudioLabEqPreset(
-            id = UUID.randomUUID().toString(),
-            name = trimmed,
-            gainsDb = normalizeBandGainsDb(_state.value.eq.bandGainsDb),
-            preampDb = _state.value.eq.preampDb.coerceIn(-12f, 12f),
-        )
+        val eq = _state.value.eq
+        val preset = if (eq.mode == EqMode.PARAMETRIC) {
+            AudioLabEqPreset(
+                id = UUID.randomUUID().toString(),
+                name = trimmed,
+                gainsDb = normalizeBandGainsDb(eq.bandGainsDb),
+                preampDb = eq.preampDb.coerceIn(-12f, 12f),
+                mode = EqMode.PARAMETRIC,
+                graphicBandCount = eq.graphicBandCount,
+                parametricBands = eq.parametricBands.take(ParametricEQ.MAX_BANDS),
+            )
+        } else {
+            val count = resolvedGraphicBandCount(eq)
+            AudioLabEqPreset(
+                id = UUID.randomUUID().toString(),
+                name = trimmed,
+                gainsDb = normalizeBandGainsDb(eq.activeBandGains, count),
+                preampDb = eq.preampDb.coerceIn(-12f, 12f),
+                mode = EqMode.GRAPHIC,
+                graphicBandCount = count,
+            )
+        }
         _state.update { current ->
             current.copy(
                 customEqPresets = (current.customEqPresets.filterNot { it.id == preset.id } + preset)
                     .distinctBy { it.id }
                     .sortedBy { it.name.lowercase() },
-                eq = current.eq.copy(
-                    enabled = true,
-                    presetId = preset.id,
-                    preampDb = preset.preampDb,
-                    bandGainsDb = preset.gainsDb,
-                ),
+                eq = current.eq.withPreset(preset).copy(enabled = true),
             )
         }
         pushToDsp(_state.value)
@@ -243,12 +394,7 @@ class AudioLabStore @Inject constructor(
                 } else {
                     (current.customEqPresets + known).sortedBy { it.name.lowercase() }
                 },
-                eq = current.eq.copy(
-                    enabled = true,
-                    presetId = known.id,
-                    preampDb = known.preampDb,
-                    bandGainsDb = known.gainsDb,
-                ),
+                eq = current.eq.withPreset(known).copy(enabled = true),
             )
         }
         pushToDsp(_state.value)
@@ -274,16 +420,35 @@ class AudioLabStore @Inject constructor(
                 customEqPresets = (current.customEqPresets + imported)
                     .distinctBy { it.id }
                     .sortedBy { it.name.lowercase() },
-                eq = current.eq.copy(
-                    enabled = true,
-                    presetId = first.id,
-                    preampDb = first.preampDb,
-                    bandGainsDb = first.gainsDb,
-                ),
+                eq = current.eq.withPreset(first).copy(enabled = true),
             )
         }
         pushToDsp(_state.value)
         return imported.size
+    }
+
+    fun importAutoEqText(rawText: String, name: String): AudioLabEqPreset? {
+        val parsed = ParametricEQParser.parseText(rawText) ?: return null
+        val trimmed = name.trim().ifBlank { "AutoEQ" }
+        val preset = AudioLabEqPreset(
+            id = UUID.randomUUID().toString(),
+            name = trimmed,
+            gainsDb = List(StandardEqFrequencies.size) { 0f },
+            preampDb = parsed.preamp.toFloat().coerceIn(-12f, 12f),
+            mode = EqMode.PARAMETRIC,
+            graphicBandCount = 10,
+            parametricBands = parsed.bands.take(ParametricEQ.MAX_BANDS),
+        ).normalized()
+        _state.update { current ->
+            current.copy(
+                customEqPresets = (current.customEqPresets.filterNot { it.id == preset.id } + preset)
+                    .distinctBy { it.id }
+                    .sortedBy { it.name.lowercase() },
+                eq = current.eq.withPreset(preset).copy(enabled = true),
+            )
+        }
+        pushToDsp(_state.value)
+        return preset
     }
 
     fun resetEq() {
@@ -303,6 +468,35 @@ class AudioLabStore @Inject constructor(
     fun updateLoudness(transform: (LoudnessParams) -> LoudnessParams) {
         _state.update { current ->
             current.copy(loudness = transform(current.loudness))
+        }
+        pushToDsp(_state.value)
+    }
+
+    fun updateTone(tone: ToneParams) {
+        _state.update { current ->
+            current.copy(tone = tone)
+        }
+        pushToDsp(_state.value)
+    }
+
+    fun updateLimiter(limiter: LimiterParams) {
+        _state.update { current ->
+            current.copy(limiter = limiter)
+        }
+        pushToDsp(_state.value)
+    }
+
+    fun setBalance(balance: Float) {
+        val resolved = if (balance.isFinite()) balance.coerceIn(-1f, 1f) else 0f
+        _state.update { current ->
+            current.copy(balance = resolved)
+        }
+        pushToDsp(_state.value)
+    }
+
+    fun updateStereoWidth(stereoWidth: StereoWidthParams) {
+        _state.update { current ->
+            current.copy(stereoWidth = stereoWidth)
         }
         pushToDsp(_state.value)
     }
@@ -432,9 +626,46 @@ class AudioLabStore @Inject constructor(
             .map { (it / 100f).coerceIn(-12f, 12f) }
     }
 
+    private fun resolvedGraphicBandCount(eq: AudioLabEqSettings): Int =
+        when (eq.graphicBandCount) {
+            15, 31 -> eq.graphicBandCount
+            else -> 10
+        }
+
+    private fun resolvedGraphicBandCount(preset: AudioLabEqPreset): Int {
+        val explicit = preset.graphicBandCount.takeIf { it == 10 || it == 15 || it == 31 }
+        if (explicit != null && explicit != 10) return explicit
+        val fromGains = preset.gainsDb.size.takeIf { it == 10 || it == 15 || it == 31 }
+        return fromGains ?: explicit ?: 10
+    }
+
+    private fun AudioLabEqSettings.withPreset(preset: AudioLabEqPreset): AudioLabEqSettings {
+        return when (preset.mode) {
+            EqMode.PARAMETRIC -> copy(
+                presetId = preset.id,
+                preampDb = preset.preampDb,
+                mode = EqMode.PARAMETRIC,
+                parametricBands = preset.parametricBands.take(ParametricEQ.MAX_BANDS),
+            )
+            EqMode.GRAPHIC -> {
+                val count = resolvedGraphicBandCount(preset)
+                val gains = normalizeBandGainsDb(preset.gainsDb, count)
+                copy(
+                    presetId = preset.id,
+                    preampDb = preset.preampDb,
+                    mode = EqMode.GRAPHIC,
+                    graphicBandCount = count,
+                    bandGainsDb = if (count == 10) gains else bandGainsDb,
+                    graphic15Db = if (count == 15) gains else graphic15Db,
+                    graphic31Db = if (count == 31) gains else graphic31Db,
+                )
+            }
+        }
+    }
+
     private fun AudioLabEqPreset.normalized(): AudioLabEqPreset = copy(
         name = name.trim().ifBlank { "Custom" },
-        gainsDb = normalizeBandGainsDb(gainsDb),
+        gainsDb = normalizeBandGainsDb(gainsDb, resolvedGraphicBandCount(this)),
         preampDb = preampDb.coerceIn(-12f, 12f),
     )
 }

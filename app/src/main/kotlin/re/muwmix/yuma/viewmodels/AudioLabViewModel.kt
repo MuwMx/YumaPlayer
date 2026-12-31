@@ -12,9 +12,15 @@ import kotlinx.coroutines.flow.StateFlow
 import re.muwmix.yuma.audiodsp.AudioLabEqPreset
 import re.muwmix.yuma.audiodsp.AudioLabState
 import re.muwmix.yuma.audiodsp.EightDParams
+import re.muwmix.yuma.audiodsp.EqFilterMode
+import re.muwmix.yuma.audiodsp.EqMode
+import re.muwmix.yuma.audiodsp.LimiterParams
 import re.muwmix.yuma.audiodsp.LoudnessParams
+import re.muwmix.yuma.audiodsp.ParametricEQBand
 import re.muwmix.yuma.audiodsp.ReverbParams
 import re.muwmix.yuma.audiodsp.SpatialParams
+import re.muwmix.yuma.audiodsp.StereoWidthParams
+import re.muwmix.yuma.audiodsp.ToneParams
 import re.muwmix.yuma.audiodsp.StageListener
 import re.muwmix.yuma.audiodsp.StageObject
 import re.muwmix.yuma.audiodsp.StagePreset
@@ -41,6 +47,9 @@ class AudioLabViewModel @Inject constructor(
     val loudnessReductionDb: Float
         get() = audioFxService.loudnessReductionDb
 
+    val limiterReductionDb: Float
+        get() = audioFxService.limiterReductionDb
+
     fun setEqEnabled(enabled: Boolean) {
         store.setEqEnabled(enabled)
     }
@@ -49,12 +58,48 @@ class AudioLabViewModel @Inject constructor(
         store.applyEqPreset(preset)
     }
 
+    fun setEqMode(mode: EqMode) {
+        store.setEqMode(mode)
+    }
+
+    fun setEqFilterMode(filterMode: EqFilterMode) {
+        store.setEqFilterMode(filterMode)
+    }
+
+    fun setGraphicBandCount(bandCount: Int) {
+        store.setGraphicBandCount(bandCount)
+    }
+
+    fun setEqOutputGain(gainDb: Float) {
+        store.setEqOutputGain(gainDb)
+    }
+
+    fun setEqAutoPreamp(enabled: Boolean) {
+        store.setEqAutoPreamp(enabled)
+    }
+
     fun setEqPreamp(preampDb: Float) {
         store.setEqPreamp(preampDb)
     }
 
     fun setEqBandGain(bandIndex: Int, gainDb: Float) {
         store.setEqBandGain(bandIndex, gainDb)
+    }
+
+    fun setParametricBands(bands: List<ParametricEQBand>) {
+        store.setParametricBands(bands)
+    }
+
+    fun addParametricBand(band: ParametricEQBand): Boolean {
+        return store.addParametricBand(band)
+    }
+
+    fun updateParametricBand(index: Int, band: ParametricEQBand): Boolean {
+        return store.updateParametricBand(index, band)
+    }
+
+    fun removeParametricBand(index: Int): Boolean {
+        return store.removeParametricBand(index)
     }
 
     fun resetEq() {
@@ -77,12 +122,32 @@ class AudioLabViewModel @Inject constructor(
         return store.importEqPresets(profiles)
     }
 
+    fun importAutoEqText(rawText: String, name: String): AudioLabEqPreset? {
+        return store.importAutoEqText(rawText, name)
+    }
+
     fun updateReverb(transform: (ReverbParams) -> ReverbParams) {
         store.updateReverb(transform)
     }
 
     fun updateLoudness(transform: (LoudnessParams) -> LoudnessParams) {
         store.updateLoudness(transform)
+    }
+
+    fun updateTone(tone: ToneParams) {
+        store.updateTone(tone)
+    }
+
+    fun updateLimiter(limiter: LimiterParams) {
+        store.updateLimiter(limiter)
+    }
+
+    fun setBalance(balance: Float) {
+        store.setBalance(balance)
+    }
+
+    fun updateStereoWidth(stereoWidth: StereoWidthParams) {
+        store.updateStereoWidth(stereoWidth)
     }
 
     fun updateSpatial(transform: (SpatialParams) -> SpatialParams) {

@@ -237,6 +237,40 @@ class CustomEqualizerAudioProcessorTest {
     }
 
     @Test
+    fun autoPreampDoesNotCancelOutputGainDb() {
+        val frames = 8192
+        val input = stereoSine(frames, 1000.0, 4000.0)
+        val band = ParametricEQBand(1000.0, 6.0, 1.41, FilterType.PK, true)
+        val flatOutput = runProfile(
+            ParametricEQ(preamp = 0.0, bands = listOf(band), outputGain = 0.0, autoPreamp = true),
+            input,
+        )
+        val boostedOutput = runProfile(
+            ParametricEQ(preamp = 0.0, bands = listOf(band), outputGain = 4.0, autoPreamp = true),
+            input,
+        )
+        val from = frames / 2
+        val flatPeak = maxAbs(flatOutput, 2, 0, from)
+        val boostedPeak = maxAbs(boostedOutput, 2, 0, from)
+        val ratio = boostedPeak.toDouble() / flatPeak.coerceAtLeast(1)
+        assertTrue(
+            "Expected +4 dB outputGain to remain intact, ratio=$ratio (flat=$flatPeak boosted=$boostedPeak)",
+            ratio > 1.4,
+        )
+
+        val processor = CustomEqualizerAudioProcessor(useLegacyLimiter = false)
+        assertEquals(stereoFormat, processor.configure(stereoFormat))
+        processor.applyProfile(
+            ParametricEQ(preamp = 0.0, bands = listOf(band), outputGain = 4.0, autoPreamp = true),
+        )
+        processor.flush()
+        processor.queueInput(pcm16Buffer(input))
+        processor.output
+        val cutDb = processor.lastAutoPreampCutDb
+        assertTrue("Expected auto preamp cut around EQ peak, got $cutDb", cutDb in 4.0..8.0)
+    }
+
+    @Test
     fun softClipToPcmIsBoundedAndSmoothAboveKnee() {
         assertEquals(toPcm(0.5), CustomEqualizerAudioProcessor.softClipToPcm(0.5))
         assertEquals((-toPcm(0.5)).toShort(), CustomEqualizerAudioProcessor.softClipToPcm(-0.5))

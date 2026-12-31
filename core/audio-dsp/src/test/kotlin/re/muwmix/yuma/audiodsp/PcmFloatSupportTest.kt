@@ -234,6 +234,36 @@ class PcmFloatSupportTest {
     }
 
     @Test
+    fun loudnessExtendedCompressor_producesGainReductionAndFiniteFloat() {
+        val config = TestConfigProvider(
+            loudness = LoudnessParams(
+                enabled = true,
+                boostDb = 0f,
+                compression = 1f,
+                thresholdDb = -30f,
+                ratio = 4f,
+                attackMs = 5f,
+                releaseMs = 50f,
+                kneeDb = 4f,
+                makeupDb = 0f,
+                sidechainHz = 24_000f,
+            ),
+        )
+        val processor = LoudnessAudioProcessor(config, useLegacyLimiter = false)
+        assertEquals(floatStereoFormat, processor.configure(floatStereoFormat))
+        processor.flush()
+        val frames = 4_096
+        processor.queueInput(floatBuffer(FloatArray(frames * 2) { 0.8f }))
+        val out = processor.output
+        assertFiniteFloatOutput(out, frames * 2 * 4)
+        assertTrue(
+            "Expected extended compressor gain reduction > 0, got ${config.loudnessReductionDb}",
+            config.loudnessReductionDb > 0f,
+        )
+        assertTrue("Gain reduction telemetry must be finite", config.loudnessReductionDb.isFinite())
+    }
+
+    @Test
     fun stageFloatPreScaleGainPreservesHeadroomWithoutClipping() {
         assertEquals(1f, StageAudioProcessor.floatPreScaleGain(1f), 0f)
         assertEquals(1f, StageAudioProcessor.floatPreScaleGain(0.5f), 0f)

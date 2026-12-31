@@ -53,6 +53,7 @@ import re.muwmix.yuma.audiodsp.MasterLimiterAudioProcessor
 import re.muwmix.yuma.audiodsp.ReverbAudioProcessor
 import re.muwmix.yuma.audiodsp.SpatialAudioProcessor
 import re.muwmix.yuma.audiodsp.StageAudioProcessor
+import re.muwmix.yuma.audiodsp.ToneStereoAudioProcessor
 import re.muwmix.yuma.audiodsp.VarispeedAudioProcessorChain
 import re.muwmix.yuma.audiodsp.VarispeedEffectsAudioProcessor
 import re.muwmix.yuma.extensions.setOffloadEnabled
@@ -295,6 +296,23 @@ class PlayerEngineHolder {
     ): DefaultRenderersFactory {
         val eq = CustomEqualizerAudioProcessor(useLegacyLimiter = false)
         equalizerService?.addAudioProcessor(eq)
+        val toneStereo = audioFxService?.let { fx ->
+            ToneStereoAudioProcessor(
+                config = fx,
+                externalDspActive = {
+                    isEqualizerActive() ||
+                        fx.reverb.enabled ||
+                        fx.loudness.enabled ||
+                        fx.spatial.enabled ||
+                        fx.spatial.mono ||
+                        fx.eightD.enabled ||
+                        fx.stage.enabled ||
+                        fx.tone.enabled ||
+                        fx.stereoWidth.enabled ||
+                        fx.balance != 0f
+                },
+            )
+        }
         val stage = audioFxService?.let(::StageAudioProcessor)
         val spatial = audioFxService?.let(::SpatialAudioProcessor)
         val reverb = audioFxService?.let(::ReverbAudioProcessor)
@@ -305,6 +323,7 @@ class PlayerEngineHolder {
             context = context,
             djFilter = djFilter,
             customEq = eq,
+            toneStereo = toneStereo,
             stage = stage,
             spatial = spatial,
             reverb = reverb,
@@ -324,6 +343,7 @@ class PlayerEngineHolder {
         context: Context,
         djFilter: DjFilterAudioProcessor,
         customEq: CustomEqualizerAudioProcessor? = null,
+        toneStereo: ToneStereoAudioProcessor? = null,
         stage: StageAudioProcessor? = null,
         spatial: SpatialAudioProcessor? = null,
         reverb: ReverbAudioProcessor? = null,
@@ -357,6 +377,7 @@ class PlayerEngineHolder {
                             audioProcessors = listOfNotNull(
                                 djFilter,
                                 customEq,
+                                toneStereo,
                                 stage,
                                 spatial,
                                 reverb,

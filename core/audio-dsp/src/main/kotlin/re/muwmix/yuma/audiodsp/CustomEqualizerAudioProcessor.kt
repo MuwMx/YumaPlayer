@@ -31,6 +31,10 @@ class CustomEqualizerAudioProcessor(
     @Volatile private var designVersion = 0
     private var builtVersion = -1
 
+    @Volatile
+    var lastAutoPreampCutDb: Double = 0.0
+        private set
+
     private var bank: FilterBank? = null
     private var fadingFrom: FilterBank? = null
     private var fading = false
@@ -217,6 +221,7 @@ class CustomEqualizerAudioProcessor(
             channels,
         )
         val next = design?.let { FilterBank.build(it, sampleRate, channels) }
+        lastAutoPreampCutDb = design?.let { FilterBank.computeAutoPreampCutDb(it, sampleRate) } ?: 0.0
         if (snapNextDesign || sampleRate <= 0) {
             bank = next
             fading = false
@@ -380,20 +385,22 @@ class CustomEqualizerAudioProcessor(
         fun reset() = state.fill(0.0)
 
         companion object {
+            fun computeAutoPreampCutDb(eq: ParametricEQ, sampleRate: Int): Double {
+                if (!eq.autoPreamp || sampleRate <= 0) return 0.0
+                val bands = eq.bands.filter { Biquad.isAudible(it) && it.frequency < sampleRate / 2.0 }
+                return EqMath.computeAutoPreampCutDb(
+                    bands = bands,
+                    preampDb = eq.preamp,
+                    outputBoostDb = 0.0,
+                    filterMode = eq.filterMode,
+                    sampleRate = sampleRate,
+                )
+            }
+
             fun build(eq: ParametricEQ, sampleRate: Int, channels: Int): FilterBank? {
                 if (sampleRate <= 0 || channels <= 0) return null
                 val bands = eq.bands.filter { Biquad.isAudible(it) && it.frequency < sampleRate / 2.0 }
-                val autoPreampCutDb = if (eq.autoPreamp) {
-                    EqMath.computeAutoPreampCutDb(
-                        bands = bands,
-                        preampDb = eq.preamp,
-                        outputBoostDb = eq.outputGain,
-                        filterMode = eq.filterMode,
-                        sampleRate = sampleRate,
-                    )
-                } else {
-                    0.0
-                }
+                val autoPreampCutDb = computeAutoPreampCutDb(eq, sampleRate)
                 val effectivePreampDb = eq.preamp - autoPreampCutDb
                 val preampGain = 10.0.pow((if (effectivePreampDb.isFinite()) effectivePreampDb else 0.0) / 20.0)
                 val outputGain = 10.0.pow((if (eq.outputGain.isFinite()) eq.outputGain else 0.0) / 20.0)
@@ -409,7 +416,14 @@ class CustomEqualizerAudioProcessor(
                         filterMode = eq.filterMode,
                     )
                 }
-                return FilterBank(bands.size, channels, coefficients, bandChannels, preampGain, outputGain)
+                return FilterBank(
+                    bands.size,
+                    channels,
+                    coefficients,
+                    bandChannels,
+                    preampGain,
+                    outputGain,
+                )
             }
         }
     }

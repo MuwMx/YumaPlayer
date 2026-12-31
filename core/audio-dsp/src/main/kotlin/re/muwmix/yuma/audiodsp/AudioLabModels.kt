@@ -97,13 +97,31 @@ data class AudioLabEqSettings(
 }
 
 fun AudioLabEqSettings.lowMidHighAverages(): Triple<Float, Float, Float> {
-    val b = bandGainsDb
-    val lowSum = (0..2).sumOf { b.getOrElse(it) { 0f }.toDouble() }.toFloat()
-    val midSum = (3..6).sumOf { b.getOrElse(it) { 0f }.toDouble() }.toFloat()
-    val highSum = (7..9).sumOf { b.getOrElse(it) { 0f }.toDouble() }.toFloat()
-    val lowAvg = (lowSum / 3f / 12f).coerceIn(-1f, 1f)
-    val midAvg = (midSum / 4f / 12f).coerceIn(-1f, 1f)
-    val highAvg = (highSum / 3f / 12f).coerceIn(-1f, 1f)
+    val gains = when (mode) {
+        EqMode.PARAMETRIC -> parametricBands
+            .filter { it.enabled && it.frequency.isFinite() && it.gain.isFinite() }
+            .sortedBy { it.frequency }
+            .map { it.gain.toFloat() }
+        EqMode.GRAPHIC -> when (graphicBandCount) {
+            15 -> graphic15Db
+            31 -> graphic31Db
+            else -> bandGainsDb
+        }
+    }
+    if (gains.isEmpty()) return Triple(0f, 0f, 0f)
+    val lowCount = (gains.size / 3).coerceAtLeast(if (gains.size >= 3) 1 else 0)
+    val highCount = lowCount
+    val midStart = lowCount
+    val midEnd = gains.size - highCount
+    fun average(from: Int, until: Int): Float {
+        if (until <= from) return 0f
+        var sum = 0f
+        for (i in from until until) sum += gains.getOrElse(i) { 0f }
+        return (sum / (until - from) / 12f).coerceIn(-1f, 1f)
+    }
+    val lowAvg = average(0, lowCount)
+    val midAvg = average(midStart, midEnd)
+    val highAvg = average(midEnd, gains.size)
     return Triple(lowAvg, midAvg, highAvg)
 }
 
@@ -174,6 +192,62 @@ object AudioLabEqPresets {
         preampDb = -1f,
     )
 
+    val Rock = AudioLabEqPreset(
+        id = "rock",
+        name = "Rock",
+        gainsDb = listOf(4.0f, 3.0f, 1.5f, 0.0f, -1.0f, 0.0f, 1.5f, 2.5f, 3.0f, 3.5f),
+        preampDb = -1.5f,
+    )
+
+    val Pop = AudioLabEqPreset(
+        id = "pop",
+        name = "Pop",
+        gainsDb = listOf(2.5f, 2.0f, 1.0f, 0.5f, -0.5f, 0.5f, 1.5f, 2.0f, 2.5f, 2.5f),
+        preampDb = -1f,
+    )
+
+    val Electronic = AudioLabEqPreset(
+        id = "electronic",
+        name = "Electronic",
+        gainsDb = listOf(5.0f, 4.0f, 2.0f, 0.0f, -1.0f, 0.5f, 1.5f, 2.5f, 3.5f, 4.0f),
+        preampDb = -2f,
+    )
+
+    val Classical = AudioLabEqPreset(
+        id = "classical",
+        name = "Classical",
+        gainsDb = listOf(2.0f, 1.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.5f, 1.0f, 1.5f, 2.0f),
+        preampDb = 0f,
+    )
+
+    val Jazz = AudioLabEqPreset(
+        id = "jazz",
+        name = "Jazz",
+        gainsDb = listOf(3.0f, 2.0f, 1.0f, 0.5f, -0.5f, 0.0f, 1.0f, 1.5f, 2.0f, 2.5f),
+        preampDb = -1f,
+    )
+
+    val HipHop = AudioLabEqPreset(
+        id = "hip_hop",
+        name = "Hip-Hop",
+        gainsDb = listOf(5.5f, 5.0f, 3.5f, 1.0f, -0.5f, 0.0f, 1.0f, 2.0f, 2.5f, 3.0f),
+        preampDb = -2f,
+    )
+
+    val Podcast = AudioLabEqPreset(
+        id = "podcast",
+        name = "Podcast",
+        gainsDb = listOf(-2.0f, -1.5f, 0.0f, 1.0f, 2.5f, 3.5f, 2.5f, 1.0f, 0.0f, -1.0f),
+        preampDb = 0f,
+    )
+
+    val DeepBass = AudioLabEqPreset(
+        id = "deep_bass",
+        name = "Deep Bass",
+        gainsDb = listOf(7.0f, 6.0f, 4.0f, 1.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f),
+        preampDb = -3f,
+    )
+
     val All: List<AudioLabEqPreset> = listOf(
         Flat,
         BassBoost,
@@ -183,6 +257,14 @@ object AudioLabEqPresets {
         Studio,
         Club,
         Acoustic,
+        Rock,
+        Pop,
+        Electronic,
+        Classical,
+        Jazz,
+        HipHop,
+        Podcast,
+        DeepBass,
     )
 
     fun byId(id: String): AudioLabEqPreset? = All.firstOrNull { it.id.equals(id, ignoreCase = true) }
@@ -235,6 +317,8 @@ object AudioLabSoundProfiles {
                         presetId = eqPreset.id,
                         preampDb = eqPreset.preampDb,
                         bandGainsDb = eqPreset.gainsDb,
+                        mode = EqMode.GRAPHIC,
+                        graphicBandCount = 10,
                     ),
                     stage = StagePresets.apply(current.stage, stagePreset).copy(enabled = true),
                     reverb = current.reverb.copy(enabled = false),
@@ -262,6 +346,8 @@ object AudioLabSoundProfiles {
                         presetId = warmPreset.id,
                         preampDb = warmPreset.preampDb,
                         bandGainsDb = warmPreset.gainsDb,
+                        mode = EqMode.GRAPHIC,
+                        graphicBandCount = 10,
                     ),
                     stage = current.stage.copy(enabled = false),
                     reverb = current.reverb.copy(enabled = false),
@@ -278,6 +364,8 @@ object AudioLabSoundProfiles {
                         presetId = clubPreset.id,
                         preampDb = clubPreset.preampDb,
                         bandGainsDb = clubPreset.gainsDb,
+                        mode = EqMode.GRAPHIC,
+                        graphicBandCount = 10,
                     ),
                     stage = current.stage.copy(enabled = false),
                     reverb = current.reverb.copy(enabled = false),

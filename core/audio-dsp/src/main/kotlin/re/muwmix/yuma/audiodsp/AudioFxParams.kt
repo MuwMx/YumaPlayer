@@ -63,4 +63,8 @@ interface AudioFxConfigProvider {
     var limiterReductionDb: Float
         get() = 0f
         set(_) {}
+    val tone: ToneParams get() = ToneParams()
+    val balance: Float get() = 0f
+    val stereoWidth: StereoWidthParams get() = StereoWidthParams()
+    val eqFilterMode: EqFilterMode get() = EqFilterMode.RBJ
 }
