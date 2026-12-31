@@ -13,7 +13,6 @@
 
 package re.muwmix.yuma.playback.engine
 
-import android.os.SystemClock
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.exoplayer.ExoPlayer
@@ -34,7 +33,6 @@ import re.muwmix.yuma.playback.audio.reconcileAudioEffectSession
 import re.muwmix.yuma.playback.createSecondaryCrossfadePlayer
 import re.muwmix.yuma.playback.crossfade.beatmatchPlaybackParameters
 import timber.log.Timber
-import java.util.Locale
 
 class ExoDeckController(
     private val service: MusicService,
@@ -188,9 +186,6 @@ class ExoDeckController(
         val incomingPlayer = incomingDeck.player
         val outgoingPlayer = outgoingDeck.player
         val outgoingSessionId = outgoingPlayer.audioSessionId
-        val incomingSessionBefore = incomingPlayer.audioSessionId
-        val activeVolBefore = incomingPlayer.volume
-        val activeSpeedBefore = incomingPlayer.playbackParameters.speed
 
         outgoingPlayer.pauseAtEndOfMediaItems = false
 
@@ -230,36 +225,15 @@ class ExoDeckController(
 
         outgoingPlayer.playWhenReady = false
         outgoingPlayer.volume = 0f
-        val stopStart = System.nanoTime()
         outgoingPlayer.stop()
-        val stopMs = (System.nanoTime() - stopStart) / 1_000_000.0
         outgoingPlayer.clearMediaItems()
-        var reconcileMs = 0.0
         if (outgoingSessionId != C.AUDIO_SESSION_ID_UNSET && outgoingSessionId == incomingPlayer.audioSessionId) {
-            val reconcileStart = System.nanoTime()
             service.reconcileAudioEffectSession(forceReopen = true)
-            reconcileMs = (System.nanoTime() - reconcileStart) / 1_000_000.0
         }
         reserveDeck = outgoingDeck
 
         outgoingDeck.clearAutomation()
         incomingDeck.clearAutomation()
-        val incomingSessionAfter = incomingPlayer.audioSessionId
-        val activeVolAfter = incomingPlayer.volume
-        val activeSpeedAfter = incomingPlayer.playbackParameters.speed
-        Timber.tag("GlitchDiag").d(
-            "completeHandoff outgoingSession=%d activeSession=%d->%d activeVol=%s->%s activeSpeed=%s->%s stopMs=%s reconcileMs=%s t=%d",
-            outgoingSessionId,
-            incomingSessionBefore,
-            incomingSessionAfter,
-            "%.3f".format(Locale.US, activeVolBefore),
-            "%.3f".format(Locale.US, activeVolAfter),
-            "%.3f".format(Locale.US, activeSpeedBefore),
-            "%.3f".format(Locale.US, activeSpeedAfter),
-            "%.2f".format(Locale.US, stopMs),
-            "%.2f".format(Locale.US, reconcileMs),
-            SystemClock.elapsedRealtime(),
-        )
     }
 
     override fun cancel() {
@@ -299,9 +273,6 @@ class ExoDeckController(
 
     fun releaseTransitionDeck() {
         val deckToRelease = transitionDeck ?: return
-        val activeSessionBefore = activeDeck.player.audioSessionId
-        val activeVolBefore = activeDeck.player.volume
-        val activeSpeedBefore = activeDeck.player.playbackParameters.speed
         transitionDeck = null
         secondaryCrossfadeTarget = null
         deckToRelease.clearAutomation()
@@ -310,54 +281,21 @@ class ExoDeckController(
         runCatching { playerToRelease.removeListener(service.secondaryCrossfadeListener) }
         runCatching { playerToRelease.playWhenReady = false }
         runCatching { playerToRelease.volume = 0f }
-        var stopMs = 0.0
-        runCatching {
-            val stopStart = System.nanoTime()
-            playerToRelease.stop()
-            stopMs = (System.nanoTime() - stopStart) / 1_000_000.0
-        }
+        runCatching { playerToRelease.stop() }
         runCatching { playerToRelease.clearMediaItems() }
-        var releaseMs = 0.0
-        runCatching {
-            val releaseStart = System.nanoTime()
-            playerToRelease.release()
-            releaseMs = (System.nanoTime() - releaseStart) / 1_000_000.0
-        }
-        var reconcileMs = 0.0
+        runCatching { playerToRelease.release() }
         if (releasedSessionId != C.AUDIO_SESSION_ID_UNSET && releasedSessionId == activeDeck.player.audioSessionId) {
-            val reconcileStart = System.nanoTime()
             service.reconcileAudioEffectSession(forceReopen = true)
-            reconcileMs = (System.nanoTime() - reconcileStart) / 1_000_000.0
         }
         service.unregisterStreamInspector(playerToRelease)
         service.playerEngineHolder.djFilterByPlayer.remove(playerToRelease)
         service.crossmixProcessorByPlayer.remove(playerToRelease)
         service.playerEngineHolder.varispeedFor(playerToRelease)?.pinnedEffect = null
         service.playerEngineHolder.varispeedByPlayer.remove(playerToRelease)
-        val activeSessionAfter = activeDeck.player.audioSessionId
-        val activeVolAfter = activeDeck.player.volume
-        val activeSpeedAfter = activeDeck.player.playbackParameters.speed
-        Timber.tag("GlitchDiag").d(
-            "releaseTransitionDeck releasedSession=%d activeSession=%d->%d activeVol=%s->%s activeSpeed=%s->%s stopMs=%s releaseMs=%s reconcileMs=%s t=%d",
-            releasedSessionId,
-            activeSessionBefore,
-            activeSessionAfter,
-            "%.3f".format(Locale.US, activeVolBefore),
-            "%.3f".format(Locale.US, activeVolAfter),
-            "%.3f".format(Locale.US, activeSpeedBefore),
-            "%.3f".format(Locale.US, activeSpeedAfter),
-            "%.2f".format(Locale.US, stopMs),
-            "%.2f".format(Locale.US, releaseMs),
-            "%.2f".format(Locale.US, reconcileMs),
-            SystemClock.elapsedRealtime(),
-        )
     }
 
     fun releaseReserveDeck() {
         val deck = reserveDeck ?: return
-        val activeSessionBefore = activeDeck.player.audioSessionId
-        val activeVolBefore = activeDeck.player.volume
-        val activeSpeedBefore = activeDeck.player.playbackParameters.speed
         reserveDeck = null
         deck.clearAutomation()
         val player = deck.player
@@ -367,33 +305,9 @@ class ExoDeckController(
         runCatching { service.crossmixProcessorByPlayer.remove(player) }
         runCatching { service.playerEngineHolder.varispeedFor(player)?.pinnedEffect = null }
         runCatching { service.playerEngineHolder.varispeedByPlayer.remove(player) }
-        var releaseMs = 0.0
-        runCatching {
-            val releaseStart = System.nanoTime()
-            player.release()
-            releaseMs = (System.nanoTime() - releaseStart) / 1_000_000.0
-        }
-        var reconcileMs = 0.0
+        runCatching { player.release() }
         if (releasedSessionId != C.AUDIO_SESSION_ID_UNSET && releasedSessionId == activeDeck.player.audioSessionId) {
-            val reconcileStart = System.nanoTime()
             service.reconcileAudioEffectSession(forceReopen = true)
-            reconcileMs = (System.nanoTime() - reconcileStart) / 1_000_000.0
         }
-        val activeSessionAfter = activeDeck.player.audioSessionId
-        val activeVolAfter = activeDeck.player.volume
-        val activeSpeedAfter = activeDeck.player.playbackParameters.speed
-        Timber.tag("GlitchDiag").d(
-            "releaseReserveDeck releasedSession=%d activeSession=%d->%d activeVol=%s->%s activeSpeed=%s->%s releaseMs=%s reconcileMs=%s t=%d",
-            releasedSessionId,
-            activeSessionBefore,
-            activeSessionAfter,
-            "%.3f".format(Locale.US, activeVolBefore),
-            "%.3f".format(Locale.US, activeVolAfter),
-            "%.3f".format(Locale.US, activeSpeedBefore),
-            "%.3f".format(Locale.US, activeSpeedAfter),
-            "%.2f".format(Locale.US, releaseMs),
-            "%.2f".format(Locale.US, reconcileMs),
-            SystemClock.elapsedRealtime(),
-        )
     }
 }

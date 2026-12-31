@@ -6,12 +6,10 @@
 
 package re.muwmix.yuma.playback.crossmix
 
-import android.os.SystemClock
 import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.util.UnstableApi
 import re.muwmix.yuma.constants.TransportEffect
-import timber.log.Timber
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
@@ -124,17 +122,6 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
         targetDelayMs = 0.0
         this.script = script
         idle = false
-        Timber.tag("GlitchDiag").d(
-            "crossmix arm role=%s style=%s variation=%d lengthBeats=%s anchorMs=%s endBeat=%s delayMs=%s t=%d",
-            script.role,
-            script.style,
-            script.variation,
-            script.lengthBeats,
-            script.anchorMs,
-            script.endBeat,
-            targetDelayMs,
-            SystemClock.elapsedRealtime(),
-        )
     }
 
     /** where the beat lock wants this side, in ms of delay */
@@ -150,41 +137,12 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
     fun finish() {
         finishing = true
         targetDelayMs = 0.0
-        val active = script
-        Timber.tag("GlitchDiag").d(
-            "crossmix finish role=%s style=%s beat=%s delayMs=%s t=%d",
-            active?.role,
-            active?.style,
-            currentBeat,
-            currentDelayMs,
-            SystemClock.elapsedRealtime(),
-        )
     }
 
     /** the outgoing side going away early (a skip or a seek): fade it to silence quickly */
-    fun fadeOutNow() {
-        fadingOut = true
-        val active = script
-        Timber.tag("GlitchDiag").d(
-            "crossmix fadeOutNow role=%s style=%s beat=%s delayMs=%s t=%d",
-            active?.role,
-            active?.style,
-            currentBeat,
-            currentDelayMs,
-            SystemClock.elapsedRealtime(),
-        )
-    }
+    fun fadeOutNow() { fadingOut = true }
 
     fun clear() {
-        val active = script
-        Timber.tag("GlitchDiag").d(
-            "crossmix clear role=%s style=%s beat=%s delayMs=%s t=%d",
-            active?.role,
-            active?.style,
-            currentBeat,
-            currentDelayMs,
-            SystemClock.elapsedRealtime(),
-        )
         script?.let { JointLevel.release(it.role) }
         script = null
         finishing = false
@@ -288,15 +246,6 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
         // a discontinuity (a seek) after the transition has been heard ends it for this side: the
         // track carries on untouched rather than replaying the transition from wherever it landed
         if (scriptHeard) {
-            val active = script
-            Timber.tag("GlitchDiag").d(
-                "crossmix flush role=%s style=%s beat=%s delayMs=%s t=%d",
-                active?.role,
-                active?.style,
-                currentBeat,
-                currentDelayMs,
-                SystemClock.elapsedRealtime(),
-            )
             if (script?.role == CrossmixRole.Incoming) clear() else fadingOut = true
         }
     }
@@ -388,7 +337,6 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
         private var width = 1f
         private var noiseLevel = 0f
         private var started = false
-        private var gainJumpLogged = false
 
         fun ready(sampleRate: Int) = rate == sampleRate && historyL.isNotEmpty()
 
@@ -489,15 +437,6 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
             val done = !currentBeat.isNaN() && currentBeat > s.endBeat && delayFrames == 0.0 && targetDelayMs == 0.0 && tailsQuiet()
             val settledDelay = delayFrames == 0.0
             if (s.role == CrossmixRole.Incoming && ((finishing && finishMix >= 1f && settledDelay) || done)) {
-                Timber.tag("GlitchDiag").d(
-                    "crossmix autoComplete role=%s style=%s beat=%s delayMs=%s finishMix=%s t=%d",
-                    s.role,
-                    s.style,
-                    currentBeat,
-                    delayMs,
-                    finishMix,
-                    SystemClock.elapsedRealtime(),
-                )
                 this@CrossmixTransitionAudioProcessor.script = null
                 idle = true
             }
@@ -633,22 +572,7 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
                 // the track as it is before any tone shaping: what finishing glides back to
                 val plainL = l; val plainR = r
 
-                val prevGain = gain
                 gain += (gainT - gain) * inv * 4f
-                if (!gainJumpLogged) {
-                    val gainDelta = gain - prevGain
-                    if (gainDelta > 0.05f || gainDelta < -0.05f) {
-                        gainJumpLogged = true
-                        Timber.tag("GlitchDiag").d(
-                            "crossmix gainStep prevGain=%s newGain=%s delta=%s beat=%s t=%d",
-                            prevGain,
-                            gain,
-                            gainDelta,
-                            beat,
-                            SystemClock.elapsedRealtime(),
-                        )
-                    }
-                }
                 lowBand += (lowT - lowBand) * inv * 4f; midBand += (midT - midBand) * inv * 4f; highBand += (highT - highBand) * inv * 4f
                 echoSend += (echoT - echoSend) * inv * 4f; reverbSend += (reverbT - reverbSend) * inv * 4f
                 flangerMix += (flangerT - flangerMix) * inv * 4f; crush += (crushT - crush) * inv * 4f

@@ -4,21 +4,15 @@
 
 package re.muwmix.yuma.playback.crossmix
 
-import android.os.SystemClock
 import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor
-import io.mockk.every
-import io.mockk.mockkStatic
-import io.mockk.unmockkStatic
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Test
 
 /**
@@ -31,17 +25,6 @@ class CrossmixAutoCompleteTest {
     private val bufferTimestampUs = framesPerBlock * 1_000_000L / sampleRate
     private val mediaPerBeatMs = 60_000.0
     private val startTimestampUs = 180_000_000L
-
-    @Before
-    fun setup() {
-        mockkStatic(SystemClock::class)
-        every { SystemClock.elapsedRealtime() } returns 1_000L
-    }
-
-    @After
-    fun teardown() {
-        unmockkStatic(SystemClock::class)
-    }
 
     @Test
     fun incomingDelaySettlesToExactZeroBeforeIdle() {

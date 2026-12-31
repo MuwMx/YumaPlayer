@@ -17,7 +17,6 @@ import android.media.audiofx.BassBoost
 import android.media.audiofx.Equalizer
 import android.media.audiofx.LoudnessEnhancer
 import android.media.audiofx.Virtualizer
-import android.os.SystemClock
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
@@ -27,7 +26,6 @@ import kotlinx.coroutines.launch
 import re.muwmix.yuma.audiodsp.FALL
 import re.muwmix.yuma.audiodsp.RISE
 import timber.log.Timber
-import java.util.Locale
 import kotlin.math.abs
 
 internal inline fun <T> readAudioEffectValue(
@@ -223,16 +221,7 @@ internal fun MusicService.rebindAudioEffectSession(newSessionId: Int, forceReope
                 oldSessionId,
                 newSessionId,
             )
-            val ensureStart = System.nanoTime()
             ensureAudioEffects(newSessionId)
-            val ensureMs = (System.nanoTime() - ensureStart) / 1_000_000.0
-            Timber.tag("GlitchDiag").d(
-                "rebind NoOp ensureAudioEffects ms=%s sessionId=%d oldSessionId=%s t=%d",
-                "%.2f".format(Locale.US, ensureMs),
-                newSessionId,
-                oldSessionId,
-                SystemClock.elapsedRealtime(),
-            )
         }
         AudioEffectRebindAction.Reopen -> {
             Timber.tag(PlaybackConstants.TAG).i(
@@ -240,29 +229,8 @@ internal fun MusicService.rebindAudioEffectSession(newSessionId: Int, forceReope
                 oldSessionId,
                 newSessionId,
             )
-            val ensureStart = System.nanoTime()
             ensureAudioEffects(newSessionId)
-            val ensureMs = (System.nanoTime() - ensureStart) / 1_000_000.0
-            Timber.tag("GlitchDiag").d(
-                "rebind Reopen ensureAudioEffects ms=%s sessionId=%d oldSessionId=%s t=%d",
-                "%.2f".format(Locale.US, ensureMs),
-                newSessionId,
-                oldSessionId,
-                SystemClock.elapsedRealtime(),
-            )
-            val openStart = System.nanoTime()
-            val openBefore = SystemClock.elapsedRealtime()
             sendOpenAudioEffectSessionBroadcast(newSessionId)
-            val openAfter = SystemClock.elapsedRealtime()
-            val openMs = (System.nanoTime() - openStart) / 1_000_000.0
-            Timber.tag("GlitchDiag").d(
-                "rebind Reopen openBroadcast before=%d after=%d elapsedMs=%s sessionId=%d t=%d",
-                openBefore,
-                openAfter,
-                "%.2f".format(Locale.US, openMs),
-                newSessionId,
-                SystemClock.elapsedRealtime(),
-            )
         }
         AudioEffectRebindAction.CloseAndOpen -> {
             Timber.tag(PlaybackConstants.TAG).i(
@@ -270,46 +238,10 @@ internal fun MusicService.rebindAudioEffectSession(newSessionId: Int, forceReope
                 oldSessionId,
                 newSessionId,
             )
-            if (oldSessionId != null && oldSessionId > 0) {
-                val closeStart = System.nanoTime()
-                val closeBefore = SystemClock.elapsedRealtime()
-                sendCloseAudioEffectSessionBroadcast(oldSessionId)
-                val closeAfter = SystemClock.elapsedRealtime()
-                val closeMs = (System.nanoTime() - closeStart) / 1_000_000.0
-                Timber.tag("GlitchDiag").d(
-                    "rebind CloseAndOpen closeBroadcast before=%d after=%d elapsedMs=%s sessionId=%d oldSessionId=%d t=%d",
-                    closeBefore,
-                    closeAfter,
-                    "%.2f".format(Locale.US, closeMs),
-                    newSessionId,
-                    oldSessionId,
-                    SystemClock.elapsedRealtime(),
-                )
-            }
+            if (oldSessionId != null && oldSessionId > 0) sendCloseAudioEffectSessionBroadcast(oldSessionId)
             audioPolicyHolder.openedAudioSessionId = newSessionId
-            val ensureStart = System.nanoTime()
             ensureAudioEffects(newSessionId)
-            val ensureMs = (System.nanoTime() - ensureStart) / 1_000_000.0
-            Timber.tag("GlitchDiag").d(
-                "rebind CloseAndOpen ensureAudioEffects ms=%s sessionId=%d oldSessionId=%s t=%d",
-                "%.2f".format(Locale.US, ensureMs),
-                newSessionId,
-                oldSessionId,
-                SystemClock.elapsedRealtime(),
-            )
-            val openStart = System.nanoTime()
-            val openBefore = SystemClock.elapsedRealtime()
             sendOpenAudioEffectSessionBroadcast(newSessionId)
-            val openAfter = SystemClock.elapsedRealtime()
-            val openMs = (System.nanoTime() - openStart) / 1_000_000.0
-            Timber.tag("GlitchDiag").d(
-                "rebind CloseAndOpen openBroadcast before=%d after=%d elapsedMs=%s sessionId=%d t=%d",
-                openBefore,
-                openAfter,
-                "%.2f".format(Locale.US, openMs),
-                newSessionId,
-                SystemClock.elapsedRealtime(),
-            )
         }
         AudioEffectRebindAction.Close -> closeAudioEffectSession()
     }
@@ -381,19 +313,6 @@ internal fun MusicService.shouldRampEffectiveVolume(finalVolume: Float): Boolean
 internal fun MusicService.applyEffectiveVolumeImmediately(finalVolume: Float = currentEffectivePlayerVolume()) {
     audioPolicyHolder.effectiveVolumeRampJob?.cancel()
     audioPolicyHolder.effectiveVolumeRampJob = null
-    val prevVol = localPlayer.volume
-    val delta = finalVolume - prevVol
-    if (abs(delta) > 0.05f) {
-        Timber.tag("GlitchDiag").d(
-            "applyEffectiveVolumeImmediately prevVol=%s finalVolume=%s delta=%s isCrossfading=%b crossfadeHandoffInProgress=%b t=%d",
-            "%.3f".format(Locale.US, prevVol),
-            "%.3f".format(Locale.US, finalVolume),
-            "%.3f".format(Locale.US, delta),
-            crossfadeState.isCrossfading,
-            crossfadeState.crossfadeHandoffInProgress,
-            SystemClock.elapsedRealtime(),
-        )
-    }
     renderEffectiveVolume(finalVolume)
 }
 
