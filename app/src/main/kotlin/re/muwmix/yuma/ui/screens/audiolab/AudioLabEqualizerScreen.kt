@@ -17,8 +17,8 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -56,6 +56,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -79,6 +80,7 @@ import re.muwmix.yuma.playback.toEqProfile
 import re.muwmix.yuma.ui.component.TextFieldDialog
 import re.muwmix.yuma.ui.component.YumaChip
 import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.SwitchPreference
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
 import re.muwmix.yuma.ui.settings.SettingsAnimations
@@ -204,31 +206,33 @@ fun AudioLabEqualizerScreen(
 
         Spacer(Modifier.height(SettingsDimensions.SectionSpacing))
 
-        EqControlPills(
-            eqEnabled = state.eq.enabled,
+        PreferenceGroup {
+            item {
+                EqMasterSwitchRow(
+                    eqEnabled = state.eq.enabled,
+                    anyDspActive = viewModel.isAnyDspActive(state, bypassed),
+                    onToggleEq = viewModel::setEqEnabled,
+                )
+            }
+        }
+
+        Spacer(Modifier.height(SettingsDimensions.SectionSpacing))
+
+        EqControlChips(
             limiterEnabled = state.limiter.enabled,
             autoPreampEnabled = state.eq.autoPreamp,
-            anyDspActive = viewModel.isAnyDspActive(state, bypassed),
-            onToggleEq = { viewModel.setEqEnabled(!state.eq.enabled) },
+            mode = state.eq.mode,
+            graphicBandCount = state.eq.graphicBandCount,
             onToggleLimiter = {
                 viewModel.updateLimiter(state.limiter.copy(enabled = !state.limiter.enabled))
             },
             onToggleAutoPreamp = { viewModel.setEqAutoPreamp(!state.eq.autoPreamp) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding),
-        )
-
-        Spacer(Modifier.height(SettingsDimensions.SectionSpacing))
-
-        EqModeRow(
-            mode = state.eq.mode,
-            graphicBandCount = state.eq.graphicBandCount,
             onModeSelected = viewModel::setEqMode,
             onBandCountSelected = viewModel::setGraphicBandCount,
             onPresetsClick = { showPresetsSheet = true },
             modifier = Modifier
                 .fillMaxWidth()
+                .animateContentSize(SettingsAnimations.resizeSpring())
                 .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding),
         )
 
@@ -427,102 +431,122 @@ fun AudioLabEqualizerScreen(
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun EqControlPills(
+private fun EqMasterSwitchRow(
     eqEnabled: Boolean,
-    limiterEnabled: Boolean,
-    autoPreampEnabled: Boolean,
     anyDspActive: Boolean,
-    onToggleEq: () -> Unit,
-    onToggleLimiter: () -> Unit,
-    onToggleAutoPreamp: () -> Unit,
-    modifier: Modifier = Modifier,
+    onToggleEq: (Boolean) -> Unit,
 ) {
-    FlowRow(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
-        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
-    ) {
-        YumaChip(
-            label = stringResource(R.string.audio_lab_eq_pill_eq),
-            selected = eqEnabled,
-            onClick = onToggleEq,
-        )
-        YumaChip(
-            label = stringResource(R.string.audio_lab_eq_pill_limiter),
-            selected = limiterEnabled,
-            onClick = onToggleLimiter,
-        )
-        YumaChip(
-            label = stringResource(R.string.audio_lab_eq_pill_auto_preamp),
-            selected = autoPreampEnabled,
-            onClick = onToggleAutoPreamp,
-        )
-        Box(
-            modifier = Modifier.height(SettingsDimensions.YumaChipHeight),
-            contentAlignment = Alignment.Center,
-        ) {
-            StatusBadgePill(
-                label = stringResource(
-                    if (anyDspActive) {
-                        R.string.audio_lab_eq_status_dsp_active
-                    } else {
-                        R.string.audio_lab_eq_status_system_active
-                    },
-                ),
-                active = anyDspActive,
-            )
-        }
-    }
+    SwitchPreference(
+        title = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.BadgeSpacing),
+            ) {
+                Text(
+                    text = stringResource(R.string.audio_lab_eq_enabled),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                StatusBadgePill(
+                    label = stringResource(
+                        if (anyDspActive) {
+                            R.string.audio_lab_eq_status_dsp_active
+                        } else {
+                            R.string.audio_lab_eq_status_system_active
+                        },
+                    ),
+                    active = anyDspActive,
+                )
+            }
+        },
+        description = stringResource(R.string.audio_lab_eq_subtitle),
+        checked = eqEnabled,
+        onCheckedChange = onToggleEq,
+    )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun EqModeRow(
+private fun EqControlChips(
+    limiterEnabled: Boolean,
+    autoPreampEnabled: Boolean,
     mode: EqMode,
     graphicBandCount: Int,
+    onToggleLimiter: () -> Unit,
+    onToggleAutoPreamp: () -> Unit,
     onModeSelected: (EqMode) -> Unit,
     onBandCountSelected: (Int) -> Unit,
     onPresetsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FlowRow(
+    Column(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
         verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
     ) {
-        YumaChip(
-            label = stringResource(R.string.audio_lab_eq_mode_graphic),
-            selected = mode == EqMode.GRAPHIC,
-            onClick = { onModeSelected(EqMode.GRAPHIC) },
-        )
-        YumaChip(
-            label = stringResource(R.string.audio_lab_eq_mode_parametric),
-            selected = mode == EqMode.PARAMETRIC,
-            onClick = { onModeSelected(EqMode.PARAMETRIC) },
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            YumaChip(
+                label = stringResource(R.string.audio_lab_eq_pill_limiter),
+                selected = limiterEnabled,
+                onClick = onToggleLimiter,
+                modifier = Modifier.weight(1f),
+            )
+            YumaChip(
+                label = stringResource(R.string.audio_lab_eq_pill_auto_preamp),
+                selected = autoPreampEnabled,
+                onClick = onToggleAutoPreamp,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            YumaChip(
+                label = stringResource(R.string.audio_lab_eq_mode_graphic),
+                selected = mode == EqMode.GRAPHIC,
+                onClick = { onModeSelected(EqMode.GRAPHIC) },
+                modifier = Modifier.weight(1f),
+            )
+            YumaChip(
+                label = stringResource(R.string.audio_lab_eq_mode_parametric),
+                selected = mode == EqMode.PARAMETRIC,
+                onClick = { onModeSelected(EqMode.PARAMETRIC) },
+                modifier = Modifier.weight(1f),
+            )
+            YumaChip(
+                label = stringResource(R.string.eq_presets),
+                selected = false,
+                onClick = onPresetsClick,
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(R.drawable.tune),
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                },
+            )
+        }
         if (mode == EqMode.GRAPHIC) {
-            ModeBandCounts.forEach { count ->
-                YumaChip(
-                    label = count.toString(),
-                    selected = graphicBandCount == count,
-                    onClick = { onBandCountSelected(count) },
-                )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ModeBandCounts.forEach { count ->
+                    YumaChip(
+                        label = count.toString(),
+                        selected = graphicBandCount == count,
+                        onClick = { onBandCountSelected(count) },
+                    )
+                }
             }
         }
-        YumaChip(
-            label = stringResource(R.string.eq_presets),
-            selected = false,
-            onClick = onPresetsClick,
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(R.drawable.tune),
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                )
-            },
-        )
     }
 }
 

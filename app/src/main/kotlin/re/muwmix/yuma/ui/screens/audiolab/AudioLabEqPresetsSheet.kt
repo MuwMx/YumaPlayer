@@ -11,8 +11,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -45,6 +43,7 @@ import kotlinx.coroutines.withContext
 import re.muwmix.yuma.R
 import re.muwmix.yuma.audiodsp.AudioLabEqPreset
 import re.muwmix.yuma.audiodsp.AudioLabEqPresets
+import re.muwmix.yuma.audiodsp.EqMode
 import re.muwmix.yuma.ui.component.PreferenceSelectionOption
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
@@ -64,7 +63,6 @@ private val PresetsActionButtonPadding = PaddingValues(
     vertical = SettingsDimensions.BannerButtonPaddingV,
 )
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AudioLabEqPresetsSheet(
     visible: Boolean,
@@ -98,45 +96,81 @@ internal fun AudioLabEqPresetsSheet(
             }
         }
 
-        FlowRow(
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
             verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
         ) {
-            YumaButton(
-                onClick = onSaveClick,
-                variant = YumaButtonVariant.Primary,
-                contentPadding = PresetsActionButtonPadding,
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(stringResource(R.string.eq_save))
+                YumaButton(
+                    onClick = onSaveClick,
+                    variant = YumaButtonVariant.Primary,
+                    contentPadding = PresetsActionButtonPadding,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        text = stringResource(R.string.eq_save),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                YumaButton(
+                    onClick = onResetClick,
+                    variant = YumaButtonVariant.Secondary,
+                    contentPadding = PresetsActionButtonPadding,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        text = stringResource(R.string.reset),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
-            YumaButton(
-                onClick = onResetClick,
-                variant = YumaButtonVariant.Secondary,
-                contentPadding = PresetsActionButtonPadding,
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(stringResource(R.string.reset))
-            }
-            YumaButton(
-                onClick = onExportClick,
-                variant = YumaButtonVariant.Secondary,
-                contentPadding = PresetsActionButtonPadding,
-            ) {
-                Text(stringResource(R.string.audio_lab_eq_export_json))
-            }
-            YumaButton(
-                onClick = onImportClick,
-                variant = YumaButtonVariant.Secondary,
-                contentPadding = PresetsActionButtonPadding,
-            ) {
-                Text(stringResource(R.string.audio_lab_eq_import_json))
+                YumaButton(
+                    onClick = onExportClick,
+                    variant = YumaButtonVariant.Secondary,
+                    contentPadding = PresetsActionButtonPadding,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        text = stringResource(R.string.audio_lab_eq_export_json),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                YumaButton(
+                    onClick = onImportClick,
+                    variant = YumaButtonVariant.Secondary,
+                    contentPadding = PresetsActionButtonPadding,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        text = stringResource(R.string.audio_lab_eq_import_json),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             YumaButton(
                 onClick = onImportAutoEqClick,
                 variant = YumaButtonVariant.Secondary,
                 contentPadding = PresetsActionButtonPadding,
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(stringResource(R.string.audio_lab_eq_import_autoeq))
+                Text(
+                    text = stringResource(R.string.audio_lab_eq_import_autoeq),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
 
@@ -161,7 +195,7 @@ internal fun AudioLabEqPresetsSheet(
                 }
                 PreferenceSelectionOption(
                     text = eqPresetLabel(preset),
-                    description = eqPresetSummary(preset),
+                    description = if (preset.mode == EqMode.PARAMETRIC) eqPresetSummary(preset) else null,
                     selected = preset.id == activePresetId,
                     shape = shape,
                     position = position,
