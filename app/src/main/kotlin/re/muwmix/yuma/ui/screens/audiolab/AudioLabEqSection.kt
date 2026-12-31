@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,18 +61,23 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.audiodsp.AudioLabEqPreset
-import re.muwmix.yuma.audiodsp.AudioLabEqPresets
 import re.muwmix.yuma.audiodsp.AudioLabEqSettings
+import re.muwmix.yuma.audiodsp.EqMode
+import re.muwmix.yuma.audiodsp.ParametricEQ
+import re.muwmix.yuma.audiodsp.ParametricEQBand
+import re.muwmix.yuma.audiodsp.StandardEq15Frequencies
+import re.muwmix.yuma.audiodsp.StandardEq31Frequencies
 import re.muwmix.yuma.audiodsp.StandardEqFrequencies
-import re.muwmix.yuma.ui.component.ListPreference
 import re.muwmix.yuma.ui.component.PreferenceEntry
 import re.muwmix.yuma.ui.component.PreferenceGroup
-import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.component.YumaElasticSlider
+import re.muwmix.yuma.ui.component.YumaGooSwitch
 import re.muwmix.yuma.ui.haptics.LocalYumaHaptics
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
@@ -79,6 +85,7 @@ import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 private val EqBandWidth = 44.dp
 private val EqBandSpacing = 6.dp
@@ -100,106 +107,23 @@ private const val EqGainMaxDb = 12f
 private const val EqGainSpanDb = 24f
 
 @Composable
-internal fun AudioLabEqSection(
+internal fun EqBandsCard(
     eq: AudioLabEqSettings,
-    onEnabledChange: (Boolean) -> Unit,
-    onPresetSelected: (AudioLabEqPreset) -> Unit,
-    onPreampChange: (Float) -> Unit,
-    onBandGainChange: (Int, Float) -> Unit,
-    onReset: () -> Unit,
-    customPresets: List<AudioLabEqPreset> = emptyList(),
-    onCustomPresetSelected: (AudioLabEqPreset) -> Unit = onPresetSelected,
-    onSaveProfileClick: () -> Unit = {},
-    onExportClick: () -> Unit = {},
-    onImportClick: () -> Unit = {},
-    onPreampPreview: (Float) -> Unit = {},
-    onBandGainPreview: (Int, Float) -> Unit = { _, _ -> },
-    modifier: Modifier = Modifier,
-) {
-    val builtinIds = AudioLabEqPresets.All.map { it.id }.toSet()
-    val customIds = customPresets.map { it.id }.toSet()
-    val allPresets = AudioLabEqPresets.All + customPresets.filterNot { it.id in builtinIds }
-    PreferenceGroup(
-        title = stringResource(R.string.audio_lab_eq_title),
-        modifier = modifier.animateContentSize(SettingsAnimations.resizeSpring()),
-    ) {
-        item {
-            SwitchPreference(
-                title = { Text(stringResource(R.string.audio_lab_eq_enabled)) },
-                description = stringResource(
-                    if (eq.enabled) R.string.audio_lab_eq_status_dsp_active else R.string.audio_lab_eq_status_system_active,
-                ),
-                icon = { Icon(painterResource(R.drawable.equalizer), null) },
-                checked = eq.enabled,
-                onCheckedChange = onEnabledChange,
-            )
-        }
-        item(visible = eq.enabled) {
-            ListPreference(
-                title = { Text(stringResource(R.string.audio_lab_eq_preset)) },
-                icon = { Icon(painterResource(R.drawable.tune), null) },
-                selectedValue = allPresets.firstOrNull { it.id == eq.presetId } ?: AudioLabEqPresets.Flat,
-                values = allPresets,
-                valueText = { preset -> eqPresetLabel(preset) },
-                onValueSelected = { preset ->
-                    if (preset.id in customIds) {
-                        onCustomPresetSelected(preset)
-                    } else {
-                        onPresetSelected(preset)
-                    }
-                },
-            )
-        }
-        item(visible = eq.enabled) {
-            EqBandsCard(
-                preampDb = eq.preampDb,
-                bandGainsDb = eq.bandGainsDb,
-                onPreampChange = onPreampChange,
-                onBandGainChange = onBandGainChange,
-                onPreampPreview = onPreampPreview,
-                onBandGainPreview = onBandGainPreview,
-            )
-        }
-        item(visible = eq.enabled) {
-            PreferenceEntry(
-                title = { Text(stringResource(R.string.audio_lab_eq_reset)) },
-                icon = { Icon(painterResource(R.drawable.replay), null) },
-                onClick = onReset,
-            )
-        }
-        item(visible = eq.enabled) {
-            PreferenceEntry(
-                title = { Text(stringResource(R.string.eq_save_profile)) },
-                icon = { Icon(painterResource(R.drawable.bookmark), null) },
-                onClick = onSaveProfileClick,
-            )
-        }
-        item(visible = eq.enabled) {
-            PreferenceEntry(
-                title = { Text(stringResource(R.string.eq_export)) },
-                icon = { Icon(painterResource(R.drawable.download), null) },
-                onClick = onExportClick,
-            )
-        }
-        item(visible = eq.enabled) {
-            PreferenceEntry(
-                title = { Text(stringResource(R.string.eq_import)) },
-                icon = { Icon(painterResource(R.drawable.playlist_import), null) },
-                onClick = onImportClick,
-            )
-        }
-    }
-}
-
-@Composable
-private fun EqBandsCard(
-    preampDb: Float,
-    bandGainsDb: List<Float>,
     onPreampChange: (Float) -> Unit,
     onBandGainChange: (Int, Float) -> Unit,
     onPreampPreview: (Float) -> Unit,
     onBandGainPreview: (Int, Float) -> Unit,
 ) {
+    val frequencies = when (eq.graphicBandCount) {
+        15 -> StandardEq15Frequencies
+        31 -> StandardEq31Frequencies
+        else -> StandardEqFrequencies
+    }
+    val bandGainsDb = when (eq.graphicBandCount) {
+        15 -> eq.graphic15Db
+        31 -> eq.graphic31Db
+        else -> eq.bandGainsDb
+    }
     val scrollState = rememberScrollState()
     val colorScheme = MaterialTheme.colorScheme
     val gridColor = colorScheme.onSurfaceVariant.copy(alpha = 0.12f)
@@ -219,7 +143,7 @@ private fun EqBandsCard(
                 verticalAlignment = Alignment.Top,
             ) {
                 EqFaderColumn(
-                    value = preampDb.coerceIn(EqGainMinDb, EqGainMaxDb),
+                    value = eq.preampDb.coerceIn(EqGainMinDb, EqGainMaxDb),
                     onPreviewChange = onPreampPreview,
                     onValueChangeFinished = onPreampChange,
                     label = preampLabel,
@@ -291,15 +215,14 @@ private fun EqBandsCard(
                             .padding(horizontal = 2.dp),
                         horizontalArrangement = Arrangement.spacedBy(EqBandSpacing),
                     ) {
-                        StandardEqFrequencies.forEachIndexed { index, freq ->
+                        frequencies.forEachIndexed { index, freq ->
                             val gain = bandGainsDb.getOrElse(index) { 0f }
                                 .coerceIn(EqGainMinDb, EqGainMaxDb)
-                            val freqLabel = if (freq >= 1000) "${freq / 1000}k" else "$freq"
                             EqFaderColumn(
                                 value = gain,
                                 onPreviewChange = { value -> onBandGainPreview(index, value) },
                                 onValueChangeFinished = { value -> onBandGainChange(index, value) },
-                                label = freqLabel,
+                                label = eqBandFrequencyLabel(freq),
                                 isPreamp = false,
                                 width = EqBandWidth,
                             )
@@ -310,6 +233,18 @@ private fun EqBandsCard(
         },
     )
 }
+
+private fun eqBandFrequencyLabel(freqHz: Int): String =
+    if (freqHz >= 1000) {
+        val khz = freqHz / 1000.0
+        if (freqHz % 1000 == 0) {
+            String.format(Locale.US, "%.0fk", khz)
+        } else {
+            String.format(Locale.US, "%.1fk", khz)
+        }
+    } else {
+        freqHz.toString()
+    }
 
 @Composable
 private fun EqScaleColumn(modifier: Modifier = Modifier) {
@@ -628,13 +563,170 @@ private fun EqFaderColumn(
     }
 }
 
-private fun formatEqGainDb(value: Float): String {
+@Composable
+internal fun ParametricBandsCard(
+    bands: List<ParametricEQBand>,
+    onBandEnabledChange: (Int, Boolean) -> Unit,
+    onBandClick: (Int) -> Unit,
+    onAddBand: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val canAdd = bands.size < ParametricEQ.MAX_BANDS
+    PreferenceGroup(
+        modifier = modifier.animateContentSize(SettingsAnimations.resizeSpring()),
+    ) {
+        if (bands.isEmpty()) {
+            item {
+                PreferenceEntry(
+                    title = { Text(stringResource(R.string.audio_lab_eq_no_bands)) },
+                    description = stringResource(R.string.audio_lab_eq_no_bands_hint),
+                )
+            }
+        }
+        bands.forEachIndexed { index, band ->
+            item {
+                val gainColor = when {
+                    band.gain > 0.0 -> MaterialTheme.colorScheme.primary
+                    band.gain < 0.0 -> MaterialTheme.colorScheme.error
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                }
+                val description = buildString {
+                    append(band.filterType.name)
+                    append(" · Q ")
+                    append(formatEqQ(band.q))
+                    append(" · ")
+                    append(band.channel.name)
+                }
+                PreferenceEntry(
+                    title = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+                        ) {
+                            Text(formatEqFrequency(band.frequency))
+                            Text(
+                                text = "${formatEqGainDb(band.gain.toFloat())} dB",
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    color = gainColor,
+                                    fontFeatureSettings = "tnum",
+                                ),
+                            )
+                        }
+                    },
+                    description = description,
+                    trailingContent = {
+                        YumaGooSwitch(
+                            checked = band.enabled,
+                            onCheckedChange = { enabled -> onBandEnabledChange(index, enabled) },
+                        )
+                    },
+                    onClick = { onBandClick(index) },
+                )
+            }
+        }
+        item {
+            PreferenceEntry(
+                title = { Text(stringResource(R.string.audio_lab_eq_add_band)) },
+                description = if (canAdd) null else stringResource(R.string.audio_lab_eq_band_limit_reached),
+                icon = { Icon(painterResource(R.drawable.add), null) },
+                isEnabled = canAdd,
+                onClick = onAddBand,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun EqSliderEntry(
+    title: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    valueText: (Float) -> String,
+    onValueChangeFinished: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    detent: Float? = null,
+    detentThreshold: Float = 0.4f,
+    steps: Int = 0,
+) {
+    val haptics = LocalYumaHaptics.current
+    var dragValue by remember { mutableStateOf<Float?>(null) }
+    val currentValue = (dragValue ?: value).coerceIn(range)
+    val valueLabel = valueText(currentValue)
+
+    LaunchedEffect(value) {
+        val drag = dragValue
+        if (drag != null && abs(value - drag) > 0.001f) dragValue = null
+    }
+
+    PreferenceEntry(
+        modifier = modifier,
+        title = { Text(title) },
+        trailingContent = {
+            Text(
+                text = valueLabel,
+                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.End,
+                maxLines = 1,
+                modifier = Modifier.widthIn(min = 64.dp),
+            )
+        },
+        content = {
+            YumaElasticSlider(
+                value = currentValue,
+                valueRange = range,
+                steps = steps,
+                onValueChange = { raw ->
+                    val snapped = if (detent != null && abs(raw - detent) <= detentThreshold) {
+                        detent
+                    } else {
+                        raw.coerceIn(range)
+                    }
+                    val previous = dragValue ?: value
+                    if (detent != null && snapped == detent && previous != detent) {
+                        haptics.segmentTick()
+                    }
+                    dragValue = snapped
+                },
+                onValueChangeFinished = {
+                    val committed = (dragValue ?: value).coerceIn(range)
+                    onValueChangeFinished(committed)
+                },
+            )
+        },
+    )
+}
+
+internal fun formatEqGainDb(value: Float): String {
     val clean = if (abs(value) < 0.05f) 0f else value
     return if (clean == 0f) "0.0" else String.format(Locale.US, "%+.1f", clean)
 }
 
+internal fun formatEqDbWithUnit(value: Float): String {
+    val clean = if (abs(value) < 0.05f) 0f else value
+    return if (clean == 0f) "0.0 dB" else String.format(Locale.US, "%+.1f dB", clean)
+}
+
+internal fun formatEqFrequency(frequencyHz: Double): String {
+    if (!frequencyHz.isFinite() || frequencyHz <= 0.0) return "0 Hz"
+    return if (frequencyHz >= 1000.0) {
+        val khz = frequencyHz / 1000.0
+        if (abs(khz - khz.roundToInt()) < 0.005f) {
+            String.format(Locale.US, "%.0f kHz", khz)
+        } else {
+            String.format(Locale.US, "%.2f kHz", khz)
+        }
+    } else {
+        "${frequencyHz.roundToInt()} Hz"
+    }
+}
+
+internal fun formatEqQ(q: Double): String =
+    if (!q.isFinite()) "0.00" else String.format(Locale.US, "%.2f", q)
+
 @Composable
-private fun eqPresetLabel(preset: AudioLabEqPreset): String = when (preset.id) {
+internal fun eqPresetLabel(preset: AudioLabEqPreset): String = when (preset.id) {
     "flat" -> stringResource(R.string.audio_lab_preset_flat)
     "bass_boost" -> stringResource(R.string.audio_lab_preset_bass_boost)
     "vocal" -> stringResource(R.string.audio_lab_preset_vocal)
@@ -643,5 +735,30 @@ private fun eqPresetLabel(preset: AudioLabEqPreset): String = when (preset.id) {
     "studio" -> stringResource(R.string.audio_lab_preset_studio)
     "club" -> stringResource(R.string.audio_lab_preset_club)
     "acoustic" -> stringResource(R.string.audio_lab_preset_acoustic)
+    "rock" -> stringResource(R.string.audio_lab_preset_rock)
+    "pop" -> stringResource(R.string.audio_lab_preset_pop)
+    "electronic" -> stringResource(R.string.audio_lab_preset_electronic)
+    "classical" -> stringResource(R.string.audio_lab_preset_classical)
+    "jazz" -> stringResource(R.string.audio_lab_preset_jazz)
+    "hip_hop" -> stringResource(R.string.audio_lab_preset_hip_hop)
+    "podcast" -> stringResource(R.string.audio_lab_preset_podcast)
+    "deep_bass" -> stringResource(R.string.audio_lab_preset_deep_bass)
     else -> preset.name
+}
+
+@Composable
+internal fun eqPresetSummary(preset: AudioLabEqPreset): String {
+    val bandCount = if (preset.mode == EqMode.PARAMETRIC) {
+        preset.parametricBands.size
+    } else {
+        val explicit = preset.graphicBandCount.takeIf { it == 10 || it == 15 || it == 31 }
+        val fromGains = preset.gainsDb.size.takeIf { it == 10 || it == 15 || it == 31 }
+        explicit ?: fromGains ?: 10
+    }
+    return when (preset.mode) {
+        EqMode.PARAMETRIC ->
+            stringResource(R.string.audio_lab_eq_preset_summary_parametric, bandCount)
+        EqMode.GRAPHIC ->
+            stringResource(R.string.audio_lab_eq_preset_summary_graphic, bandCount)
+    }
 }

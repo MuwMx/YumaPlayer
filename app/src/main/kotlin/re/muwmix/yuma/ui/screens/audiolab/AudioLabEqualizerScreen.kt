@@ -13,12 +13,18 @@ import android.media.audiofx.AudioEffect
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
@@ -42,6 +49,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -52,17 +60,26 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import re.muwmix.yuma.R
+import re.muwmix.yuma.audiodsp.AudioLabEqPresets
 import re.muwmix.yuma.audiodsp.AudioLabEqSettings
 import re.muwmix.yuma.audiodsp.EqMath
+import re.muwmix.yuma.audiodsp.EqMode
+import re.muwmix.yuma.audiodsp.FilterType
+import re.muwmix.yuma.audiodsp.ParametricEQ
+import re.muwmix.yuma.audiodsp.ParametricEQBand
 import re.muwmix.yuma.audiodsp.ResponseCurve
+import re.muwmix.yuma.audiodsp.StandardEq15Frequencies
+import re.muwmix.yuma.audiodsp.StandardEq31Frequencies
 import re.muwmix.yuma.audiodsp.StandardEqFrequencies
+import re.muwmix.yuma.audiodsp.ToneParams
 import re.muwmix.yuma.playback.EqProfilesPayload
 import re.muwmix.yuma.playback.toEqProfile
 import re.muwmix.yuma.ui.component.TextFieldDialog
-import re.muwmix.yuma.ui.component.YumaButton
-import re.muwmix.yuma.ui.component.YumaButtonVariant
+import re.muwmix.yuma.ui.component.YumaChip
+import re.muwmix.yuma.ui.component.PreferenceGroup
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
+import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
@@ -70,6 +87,7 @@ import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.viewmodels.AudioLabViewModel
+import kotlin.math.abs
 import kotlin.math.ln
 
 private val CurveDbLabels = listOf("+12", "+6", "0", "-6", "-12")
@@ -81,6 +99,13 @@ private val CurveFrequencyPoints = listOf(
     2000.0 to "2k",
     8000.0 to "8k",
     16000.0 to "16k",
+)
+private val ModeBandCounts = listOf(10, 15, 31)
+private const val ToneShelfQ = 0.707
+
+private data class CurveDot(
+    val frequency: Double,
+    val gainDb: Float,
 )
 
 @Stable
@@ -120,6 +145,8 @@ fun AudioLabEqualizerScreen(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     var showSaveProfileDialog by rememberSaveable { mutableStateOf(false) }
+    var showPresetsSheet by rememberSaveable { mutableStateOf(false) }
+    var editingBandIndex by rememberSaveable { mutableStateOf(-1) }
     var pendingExportJson by rememberSaveable { mutableStateOf<String?>(null) }
     val livePreviewState = remember { EqLivePreviewState() }
 
@@ -139,6 +166,12 @@ fun AudioLabEqualizerScreen(
         existingIdsProvider = { state.customEqPresets.map { it.id }.toSet() },
         onImported = { profiles -> viewModel.importEqPresets(profiles) },
     )
+    val autoEqLauncher = rememberAudioLabAutoEqImportLauncher(
+        coroutineScope = coroutineScope,
+        context = context,
+        onImported = viewModel::importAutoEqText,
+    )
+    val systemEqLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
 
     if (showSaveProfileDialog) {
         TextFieldDialog(
@@ -157,6 +190,7 @@ fun AudioLabEqualizerScreen(
     ) {
         EqResponseCurveCard(
             eq = state.eq,
+            tone = state.tone,
             previewState = livePreviewState,
             modifier = Modifier
                 .fillMaxWidth()
@@ -165,36 +199,139 @@ fun AudioLabEqualizerScreen(
 
         Spacer(Modifier.height(SettingsDimensions.SectionSpacing))
 
-        AudioLabEqSection(
-            eq = state.eq,
-            onEnabledChange = viewModel::setEqEnabled,
-            onPresetSelected = viewModel::applyEqPreset,
-            onPreampChange = viewModel::setEqPreamp,
-            onBandGainChange = viewModel::setEqBandGain,
-            onPreampPreview = livePreviewState::previewPreamp,
-            onBandGainPreview = { index, value ->
-                livePreviewState.previewBandGain(index, value, state.eq.bandGainsDb)
+        EqControlPills(
+            eqEnabled = state.eq.enabled,
+            limiterEnabled = state.limiter.enabled,
+            autoPreampEnabled = state.eq.autoPreamp,
+            onToggleEq = { viewModel.setEqEnabled(!state.eq.enabled) },
+            onToggleLimiter = {
+                viewModel.updateLimiter(state.limiter.copy(enabled = !state.limiter.enabled))
             },
-            onReset = viewModel::resetEq,
-            customPresets = state.customEqPresets,
-            onCustomPresetSelected = viewModel::applyCustomEqPreset,
-            onSaveProfileClick = { showSaveProfileDialog = true },
-            onExportClick = {
-                val activeName = state.customEqPresets.firstOrNull { it.id == state.eq.presetId }?.name
-                    ?: state.eq.presetId.ifBlank { "Custom" }
-                val profile = state.eq.toEqProfile(id = state.eq.presetId.ifBlank { "custom" }, name = activeName)
-                pendingExportJson = encodeEqProfilesPayload(EqProfilesPayload(listOf(profile)))
-                exportLauncher.launch("equalizer-eq.json")
-            },
-            onImportClick = { importLauncher.launch(arrayOf("application/json")) },
+            onToggleAutoPreamp = { viewModel.setEqAutoPreamp(!state.eq.autoPreamp) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding),
         )
 
         Spacer(Modifier.height(SettingsDimensions.SectionSpacing))
 
-        val activityResultLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
+        EqModeRow(
+            mode = state.eq.mode,
+            graphicBandCount = state.eq.graphicBandCount,
+            onModeSelected = viewModel::setEqMode,
+            onBandCountSelected = viewModel::setGraphicBandCount,
+            onPresetsClick = { showPresetsSheet = true },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding),
+        )
 
-        YumaButton(
-            onClick = {
+        Spacer(Modifier.height(SettingsDimensions.SectionSpacing))
+
+        if (state.eq.mode == EqMode.GRAPHIC) {
+            PreferenceGroup(
+                modifier = Modifier.animateContentSize(SettingsAnimations.resizeSpring()),
+            ) {
+                item {
+                    EqBandsCard(
+                        eq = state.eq,
+                        onPreampChange = viewModel::setEqPreamp,
+                        onBandGainChange = viewModel::setEqBandGain,
+                        onPreampPreview = livePreviewState::previewPreamp,
+                        onBandGainPreview = { index, value ->
+                            livePreviewState.previewBandGain(index, value, state.eq.activeBandGains)
+                        },
+                    )
+                }
+            }
+        } else {
+            ParametricBandsCard(
+                bands = state.eq.parametricBands,
+                onBandEnabledChange = { index, enabled ->
+                    state.eq.parametricBands.getOrNull(index)?.let { band ->
+                        viewModel.updateParametricBand(index, band.copy(enabled = enabled))
+                    }
+                },
+                onBandClick = { index -> editingBandIndex = index },
+                onAddBand = {
+                    val newIndex = state.eq.parametricBands.size
+                    if (viewModel.addParametricBand(ParametricEQBand(frequency = 1000.0, gain = 0.0, q = 1.41))) {
+                        editingBandIndex = newIndex
+                    }
+                },
+            )
+        }
+
+        Spacer(Modifier.height(SettingsDimensions.SectionSpacing))
+
+        PreferenceGroup(
+            title = stringResource(R.string.audio_lab_tone_title),
+            modifier = Modifier.animateContentSize(SettingsAnimations.resizeSpring()),
+        ) {
+            item {
+                EqSliderEntry(
+                    title = stringResource(R.string.audio_lab_tone_bass),
+                    value = state.tone.bassDb,
+                    range = -12f..12f,
+                    valueText = { formatEqDbWithUnit(it) },
+                    onValueChangeFinished = { value ->
+                        val clamped = value.coerceIn(-12f, 12f)
+                        val updated = state.tone.copy(bassDb = clamped)
+                        viewModel.updateTone(updated.copy(enabled = updated.bassDb != 0f || updated.trebleDb != 0f))
+                    },
+                    detent = 0f,
+                )
+            }
+            item {
+                EqSliderEntry(
+                    title = stringResource(R.string.audio_lab_tone_treble),
+                    value = state.tone.trebleDb,
+                    range = -12f..12f,
+                    valueText = { formatEqDbWithUnit(it) },
+                    onValueChangeFinished = { value ->
+                        val clamped = value.coerceIn(-12f, 12f)
+                        val updated = state.tone.copy(trebleDb = clamped)
+                        viewModel.updateTone(updated.copy(enabled = updated.bassDb != 0f || updated.trebleDb != 0f))
+                    },
+                    detent = 0f,
+                )
+            }
+            item {
+                EqSliderEntry(
+                    title = stringResource(R.string.eq_output_gain),
+                    value = state.eq.outputGainDb,
+                    range = -12f..12f,
+                    valueText = { formatEqDbWithUnit(it) },
+                    onValueChangeFinished = viewModel::setEqOutputGain,
+                    detent = 0f,
+                )
+            }
+        }
+
+        Spacer(Modifier.height(SettingsDimensions.SectionSpacing))
+
+        AudioLabLimiterSection(
+            limiter = state.limiter,
+            isPlaying = isPlaying,
+            reductionDbProvider = { viewModel.limiterReductionDb },
+            onUpdate = viewModel::updateLimiter,
+        )
+
+        Spacer(Modifier.height(SettingsDimensions.SectionSpacing))
+
+        AudioLabBalanceStereoSection(
+            balance = state.balance,
+            stereoWidth = state.stereoWidth,
+            onBalanceChange = viewModel::setBalance,
+            onUpdateStereoWidth = viewModel::updateStereoWidth,
+        )
+
+        Spacer(Modifier.height(SettingsDimensions.SectionSpacing))
+
+        AudioLabEngineSection(
+            filterMode = state.eq.filterMode,
+            onFilterModeChange = viewModel::setEqFilterMode,
+            onOpenSystemEqualizer = {
                 try {
                     val intent = Intent(AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL).apply {
                         playerConnection?.localPlayer?.audioSessionId?.let { sessionId ->
@@ -204,7 +341,7 @@ fun AudioLabEqualizerScreen(
                         putExtra(AudioEffect.EXTRA_CONTENT_TYPE, AudioEffect.CONTENT_TYPE_MUSIC)
                     }
                     if (intent.resolveActivity(context.packageManager) != null) {
-                        activityResultLauncher.launch(intent)
+                        systemEqLauncher.launch(intent)
                     } else {
                         Toast.makeText(
                             context,
@@ -220,19 +357,172 @@ fun AudioLabEqualizerScreen(
                     ).show()
                 }
             },
-            variant = YumaButtonVariant.Secondary,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding),
+        )
+    }
+
+    val editingBand = state.eq.parametricBands.getOrNull(editingBandIndex)
+    AudioLabParametricBandSheet(
+        visible = editingBandIndex >= 0 && editingBand != null,
+        band = editingBand,
+        onUpdate = { updated ->
+            if (editingBandIndex >= 0) {
+                viewModel.updateParametricBand(editingBandIndex, updated)
+            }
+        },
+        onDelete = {
+            if (editingBandIndex >= 0) {
+                viewModel.removeParametricBand(editingBandIndex)
+            }
+            editingBandIndex = -1
+        },
+        onDismiss = { editingBandIndex = -1 },
+    )
+
+    AudioLabEqPresetsSheet(
+        visible = showPresetsSheet,
+        activePresetId = state.eq.presetId,
+        customPresets = state.customEqPresets,
+        onSelectPreset = { preset ->
+            viewModel.applyEqPreset(preset)
+            viewModel.setEqEnabled(true)
+            showPresetsSheet = false
+        },
+        onSelectCustomPreset = { preset ->
+            viewModel.applyCustomEqPreset(preset)
+            showPresetsSheet = false
+        },
+        onDeleteCustomPreset = viewModel::deleteCustomEqPreset,
+        onSaveClick = {
+            showPresetsSheet = false
+            showSaveProfileDialog = true
+        },
+        onResetClick = viewModel::resetEq,
+        onExportClick = {
+            val activeName = state.customEqPresets.firstOrNull { it.id == state.eq.presetId }?.name
+                ?: AudioLabEqPresets.byId(state.eq.presetId)?.name
+                ?: state.eq.presetId.ifBlank { "Custom" }
+            val profile = state.eq.toEqProfile(
+                id = state.eq.presetId.ifBlank { "custom" },
+                name = activeName,
+            )
+            pendingExportJson = encodeEqProfilesPayload(EqProfilesPayload(listOf(profile)))
+            showPresetsSheet = false
+            exportLauncher.launch("equalizer-eq.json")
+        },
+        onImportClick = {
+            showPresetsSheet = false
+            importLauncher.launch(arrayOf("application/json"))
+        },
+        onImportAutoEqClick = {
+            showPresetsSheet = false
+            autoEqLauncher.launch(arrayOf("text/plain", "*/*"))
+        },
+        onDismiss = { showPresetsSheet = false },
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EqControlPills(
+    eqEnabled: Boolean,
+    limiterEnabled: Boolean,
+    autoPreampEnabled: Boolean,
+    onToggleEq: () -> Unit,
+    onToggleLimiter: () -> Unit,
+    onToggleAutoPreamp: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+    ) {
+        YumaChip(
+            label = stringResource(R.string.audio_lab_eq_pill_eq),
+            selected = eqEnabled,
+            onClick = onToggleEq,
+        )
+        YumaChip(
+            label = stringResource(R.string.audio_lab_eq_pill_limiter),
+            selected = limiterEnabled,
+            onClick = onToggleLimiter,
+        )
+        YumaChip(
+            label = stringResource(R.string.audio_lab_eq_pill_auto_preamp),
+            selected = autoPreampEnabled,
+            onClick = onToggleAutoPreamp,
+        )
+        Box(
+            modifier = Modifier.height(SettingsDimensions.YumaChipHeight),
+            contentAlignment = Alignment.Center,
         ) {
-            Text(stringResource(R.string.eq_open_system_equalizer))
+            StatusBadgePill(
+                label = stringResource(
+                    if (eqEnabled) {
+                        R.string.audio_lab_eq_status_dsp_active
+                    } else {
+                        R.string.audio_lab_eq_status_system_active
+                    },
+                ),
+                active = eqEnabled,
+            )
         }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EqModeRow(
+    mode: EqMode,
+    graphicBandCount: Int,
+    onModeSelected: (EqMode) -> Unit,
+    onBandCountSelected: (Int) -> Unit,
+    onPresetsClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+    ) {
+        YumaChip(
+            label = stringResource(R.string.audio_lab_eq_mode_graphic),
+            selected = mode == EqMode.GRAPHIC,
+            onClick = { onModeSelected(EqMode.GRAPHIC) },
+        )
+        YumaChip(
+            label = stringResource(R.string.audio_lab_eq_mode_parametric),
+            selected = mode == EqMode.PARAMETRIC,
+            onClick = { onModeSelected(EqMode.PARAMETRIC) },
+        )
+        if (mode == EqMode.GRAPHIC) {
+            ModeBandCounts.forEach { count ->
+                YumaChip(
+                    label = count.toString(),
+                    selected = graphicBandCount == count,
+                    onClick = { onBandCountSelected(count) },
+                )
+            }
+        }
+        YumaChip(
+            label = stringResource(R.string.eq_presets),
+            selected = false,
+            onClick = onPresetsClick,
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(R.drawable.tune),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+            },
+        )
     }
 }
 
 @Composable
 private fun EqResponseCurveCard(
     eq: AudioLabEqSettings,
+    tone: ToneParams,
     previewState: EqLivePreviewState,
     modifier: Modifier = Modifier,
 ) {
@@ -250,21 +540,95 @@ private fun EqResponseCurveCard(
     val textMeasurer = rememberTextMeasurer()
 
     val effectivePreampDb = previewState.preampDb ?: eq.preampDb
-    val effectiveBandGainsDb = previewState.bandGainsDb ?: eq.bandGainsDb
+    val effectiveBandGainsDb = previewState.bandGainsDb
 
+    val graphicFrequencies = remember(eq.graphicBandCount) {
+        when (eq.graphicBandCount) {
+            15 -> StandardEq15Frequencies
+            31 -> StandardEq31Frequencies
+            else -> StandardEqFrequencies
+        }
+    }
+    val curveBands = remember(eq, tone, effectiveBandGainsDb, graphicFrequencies) {
+        val bands = ArrayList<ParametricEQBand>(16)
+        if (eq.enabled) {
+            when (eq.mode) {
+                EqMode.PARAMETRIC -> {
+                    eq.parametricBands.take(ParametricEQ.MAX_BANDS).forEach { bands.add(it) }
+                }
+                EqMode.GRAPHIC -> {
+                    val gains = effectiveBandGainsDb ?: eq.activeBandGains
+                    val q = EqMath.graphicPeakQ(graphicFrequencies.size)
+                    graphicFrequencies.forEachIndexed { index, freq ->
+                        bands.add(
+                            ParametricEQBand(
+                                frequency = freq.toDouble(),
+                                gain = gains.getOrElse(index) { 0f }.toDouble(),
+                                q = q,
+                                filterType = FilterType.PK,
+                                enabled = true,
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+        if (tone.enabled) {
+            if (abs(tone.bassDb) >= 0.04f) {
+                bands.add(
+                    ParametricEQBand(
+                        frequency = tone.bassHz.toDouble(),
+                        gain = tone.bassDb.toDouble(),
+                        q = ToneShelfQ,
+                        filterType = FilterType.LSC,
+                        enabled = true,
+                    ),
+                )
+            }
+            if (abs(tone.trebleDb) >= 0.04f) {
+                bands.add(
+                    ParametricEQBand(
+                        frequency = tone.trebleHz.toDouble(),
+                        gain = tone.trebleDb.toDouble(),
+                        q = ToneShelfQ,
+                        filterType = FilterType.HSC,
+                        enabled = true,
+                    ),
+                )
+            }
+        }
+        bands
+    }
     val curveFrequencies = remember { ResponseCurve.logSpaced(128) }
-    val magnitudes = remember(eq, effectivePreampDb, effectiveBandGainsDb) {
-        val bands = eq.copy(
-            preampDb = effectivePreampDb,
-            bandGainsDb = effectiveBandGainsDb,
-        ).toParametricEq().bands
+    val magnitudes = remember(eq, curveBands, effectivePreampDb) {
         EqMath.computeResponseCurve(
-            bands = bands,
-            preampDb = effectivePreampDb.toDouble(),
+            bands = curveBands,
+            preampDb = if (eq.enabled) effectivePreampDb.toDouble() else 0.0,
             points = curveFrequencies.size,
             filterMode = eq.filterMode,
         )
     }
+    val curveDots = remember(eq, effectiveBandGainsDb, graphicFrequencies) {
+        if (eq.mode == EqMode.PARAMETRIC) {
+            eq.parametricBands
+                .filter { it.enabled }
+                .map { band ->
+                    CurveDot(
+                        frequency = band.frequency,
+                        gainDb = if (eq.enabled) band.gain.toFloat() else 0f,
+                    )
+                }
+        } else {
+            val gains = effectiveBandGainsDb ?: eq.activeBandGains
+            graphicFrequencies.mapIndexed { index, freq ->
+                CurveDot(
+                    frequency = freq.toDouble(),
+                    gainDb = if (eq.enabled) gains.getOrElse(index) { 0f } else 0f,
+                )
+            }
+        }
+    }
+    val curveActive = eq.enabled || tone.enabled
 
     val axisTextStyle = MaterialTheme.typography.labelSmall.copy(
         color = onSurfaceVariant.copy(alpha = 0.72f),
@@ -308,9 +672,13 @@ private fun EqResponseCurveCard(
                     val maxLog = ln(20_000.0)
                     val gridLineColor = onSurfaceVariant.copy(alpha = 0.14f)
                     val zeroLineColor = onSurfaceVariant.copy(alpha = 0.32f)
-                    val strokeColor = if (eq.enabled) primary else onSurfaceVariant.copy(alpha = 0.45f)
+                    val strokeColor = if (curveActive) primary else onSurfaceVariant.copy(alpha = 0.45f)
                     val strokeWidth = 2.4.dp.toPx()
-                    val dotRadius = 3.5.dp.toPx()
+                    val dotRadius = (if (eq.mode == EqMode.GRAPHIC && eq.graphicBandCount == 31) {
+                        2.4.dp
+                    } else {
+                        3.5.dp
+                    }).toPx()
                     val dotRing = 1.2.dp.toPx()
                     val gridStroke = 1.dp.toPx()
                     val labelGap = 6.dp.toPx()
@@ -329,7 +697,7 @@ private fun EqResponseCurveCard(
                     val linePath = Path().apply {
                         curveFrequencies.forEachIndexed { index, freq ->
                             val x = xForFreq(freq)
-                            val db = if (eq.enabled) magnitudes[index].toFloat() else 0f
+                            val db = if (curveActive) magnitudes[index].toFloat() else 0f
                             val y = yForDb(db)
                             if (index == 0) moveTo(x, y) else lineTo(x, y)
                         }
@@ -337,7 +705,7 @@ private fun EqResponseCurveCard(
                     val fillPath = Path().apply {
                         curveFrequencies.forEachIndexed { index, freq ->
                             val x = xForFreq(freq)
-                            val db = if (eq.enabled) magnitudes[index].toFloat() else 0f
+                            val db = if (curveActive) magnitudes[index].toFloat() else 0f
                             val y = yForDb(db)
                             if (index == 0) {
                                 moveTo(x, midY)
@@ -354,13 +722,9 @@ private fun EqResponseCurveCard(
                         startY = plotTop,
                         endY = plotBottom,
                     )
-                    val dotCenters = StandardEqFrequencies.mapIndexed { index, freq ->
-                        val gain = if (eq.enabled) {
-                            effectiveBandGainsDb.getOrElse(index) { 0f }.coerceIn(-12f, 12f)
-                        } else {
-                            0f
-                        }
-                        Offset(xForFreq(freq.toDouble()), yForDb(gain))
+                    val dotCenters = curveDots.map { dot ->
+                        val gain = dot.gainDb.coerceIn(-12f, 12f)
+                        Offset(xForFreq(dot.frequency), yForDb(gain))
                     }
 
                     onDrawBehind {

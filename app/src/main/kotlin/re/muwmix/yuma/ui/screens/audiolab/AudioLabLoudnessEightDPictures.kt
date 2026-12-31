@@ -213,7 +213,7 @@ internal fun LoudnessPicture(
         drawLine(ceilColor, Offset(10.dp.toPx(), mid - half), Offset(w - 10.dp.toPx(), mid - half), 1.dp.toPx(), pathEffect = dash)
         drawLine(ceilColor, Offset(10.dp.toPx(), mid + half), Offset(w - 10.dp.toPx(), mid + half), 1.dp.toPx(), pathEffect = dash)
 
-        val reduction = (-reductionDbProvider()).coerceIn(0f, 12f) / 12f * on
+        val reduction = reductionDbProvider().coerceIn(0f, 12f) / 12f * on
         if (reduction > 0.01f) {
             val meterH = (bottom - top) * reduction
             drawRoundRect(

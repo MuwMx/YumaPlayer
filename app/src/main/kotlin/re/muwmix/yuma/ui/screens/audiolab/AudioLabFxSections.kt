@@ -248,6 +248,76 @@ internal fun AudioLabLoudnessSection(
                 onValueChange = { v -> onUpdate { it.copy(compression = v) } },
             )
         }
+        item(visible = loudness.enabled) {
+            ReductionReadoutEntry(
+                title = stringResource(R.string.audio_lab_loudness_reduction),
+                isPlaying = isPlaying,
+                reductionDbProvider = reductionDbProvider,
+            )
+        }
+        item(visible = loudness.enabled) {
+            FxSliderEntry(
+                title = stringResource(R.string.audio_lab_loudness_threshold),
+                value = loudness.thresholdDb,
+                range = -60f..0f,
+                valueText = String.format(Locale.US, "%.1f dB", loudness.thresholdDb),
+                onValueChange = { v -> onUpdate { it.copy(thresholdDb = v) } },
+            )
+        }
+        item(visible = loudness.enabled) {
+            FxSliderEntry(
+                title = stringResource(R.string.audio_lab_loudness_ratio),
+                value = loudness.ratio,
+                range = 1f..20f,
+                valueText = String.format(Locale.US, "%.1f:1", loudness.ratio),
+                onValueChange = { v -> onUpdate { it.copy(ratio = v) } },
+            )
+        }
+        item(visible = loudness.enabled) {
+            FxSliderEntry(
+                title = stringResource(R.string.audio_lab_loudness_attack),
+                value = loudness.attackMs,
+                range = 0.5f..200f,
+                valueText = String.format(Locale.US, "%.0f ms", loudness.attackMs),
+                onValueChange = { v -> onUpdate { it.copy(attackMs = v) } },
+            )
+        }
+        item(visible = loudness.enabled) {
+            FxSliderEntry(
+                title = stringResource(R.string.audio_lab_loudness_release),
+                value = loudness.releaseMs,
+                range = 5f..1000f,
+                valueText = String.format(Locale.US, "%.0f ms", loudness.releaseMs),
+                onValueChange = { v -> onUpdate { it.copy(releaseMs = v) } },
+            )
+        }
+        item(visible = loudness.enabled) {
+            FxSliderEntry(
+                title = stringResource(R.string.audio_lab_loudness_knee),
+                value = loudness.kneeDb,
+                range = 0f..24f,
+                valueText = String.format(Locale.US, "%.1f dB", loudness.kneeDb),
+                onValueChange = { v -> onUpdate { it.copy(kneeDb = v) } },
+            )
+        }
+        item(visible = loudness.enabled) {
+            FxSliderEntry(
+                title = stringResource(R.string.audio_lab_loudness_makeup),
+                value = loudness.makeupDb,
+                range = 0f..24f,
+                valueText = String.format(Locale.US, "%.1f dB", loudness.makeupDb),
+                onValueChange = { v -> onUpdate { it.copy(makeupDb = v) } },
+            )
+        }
+        item(visible = loudness.enabled) {
+            FxSliderEntry(
+                title = stringResource(R.string.audio_lab_loudness_sidechain),
+                value = loudness.sidechainHz,
+                range = 20f..2000f,
+                valueText = "${loudness.sidechainHz.roundToInt()} Hz",
+                onValueChange = { v -> onUpdate { it.copy(sidechainHz = v) } },
+            )
+        }
     }
 }
 
