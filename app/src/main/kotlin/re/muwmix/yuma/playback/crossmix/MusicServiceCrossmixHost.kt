@@ -267,6 +267,7 @@ internal class MusicServiceCrossmixHost(
     }
 
     override fun release(outgoing: ExoPlayer) {
+        val releasedSessionId = outgoing.audioSessionId
         service.unregisterStreamInspector(outgoing)
         runCatching {
             outgoing.stop()
@@ -277,6 +278,9 @@ internal class MusicServiceCrossmixHost(
         service.playerEngineHolder.varispeedByPlayer.remove(outgoing)
         service.crossmixProcessorByPlayer.remove(outgoing)
         service.playerEngineHolder.djFilterByPlayer.remove(outgoing)
+        if (releasedSessionId != C.AUDIO_SESSION_ID_UNSET && releasedSessionId == service.localPlayer.audioSessionId) {
+            service.reconcileAudioEffectSession(forceReopen = true)
+        }
     }
 
     override fun discard(incoming: ExoPlayer) {

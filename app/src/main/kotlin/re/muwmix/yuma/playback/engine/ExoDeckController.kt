@@ -185,6 +185,7 @@ class ExoDeckController(
         val outgoingDeck = activeDeck
         val incomingPlayer = incomingDeck.player
         val outgoingPlayer = outgoingDeck.player
+        val outgoingSessionId = outgoingPlayer.audioSessionId
 
         outgoingPlayer.pauseAtEndOfMediaItems = false
 
@@ -226,6 +227,9 @@ class ExoDeckController(
         outgoingPlayer.volume = 0f
         outgoingPlayer.stop()
         outgoingPlayer.clearMediaItems()
+        if (outgoingSessionId != C.AUDIO_SESSION_ID_UNSET && outgoingSessionId == incomingPlayer.audioSessionId) {
+            service.reconcileAudioEffectSession(forceReopen = true)
+        }
         reserveDeck = outgoingDeck
 
         outgoingDeck.clearAutomation()
@@ -273,12 +277,16 @@ class ExoDeckController(
         secondaryCrossfadeTarget = null
         deckToRelease.clearAutomation()
         val playerToRelease = deckToRelease.player
+        val releasedSessionId = playerToRelease.audioSessionId
         runCatching { playerToRelease.removeListener(service.secondaryCrossfadeListener) }
         runCatching { playerToRelease.playWhenReady = false }
         runCatching { playerToRelease.volume = 0f }
         runCatching { playerToRelease.stop() }
         runCatching { playerToRelease.clearMediaItems() }
         runCatching { playerToRelease.release() }
+        if (releasedSessionId != C.AUDIO_SESSION_ID_UNSET && releasedSessionId == activeDeck.player.audioSessionId) {
+            service.reconcileAudioEffectSession(forceReopen = true)
+        }
         service.unregisterStreamInspector(playerToRelease)
         service.playerEngineHolder.djFilterByPlayer.remove(playerToRelease)
         service.crossmixProcessorByPlayer.remove(playerToRelease)
@@ -291,11 +299,15 @@ class ExoDeckController(
         reserveDeck = null
         deck.clearAutomation()
         val player = deck.player
+        val releasedSessionId = player.audioSessionId
         runCatching { service.unregisterStreamInspector(player) }
         runCatching { service.playerEngineHolder.djFilterByPlayer.remove(player) }
         runCatching { service.crossmixProcessorByPlayer.remove(player) }
         runCatching { service.playerEngineHolder.varispeedFor(player)?.pinnedEffect = null }
         runCatching { service.playerEngineHolder.varispeedByPlayer.remove(player) }
         runCatching { player.release() }
+        if (releasedSessionId != C.AUDIO_SESSION_ID_UNSET && releasedSessionId == activeDeck.player.audioSessionId) {
+            service.reconcileAudioEffectSession(forceReopen = true)
+        }
     }
 }

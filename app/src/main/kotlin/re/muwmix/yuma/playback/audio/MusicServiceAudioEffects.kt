@@ -17,6 +17,7 @@ import android.media.audiofx.BassBoost
 import android.media.audiofx.Equalizer
 import android.media.audiofx.LoudnessEnhancer
 import android.media.audiofx.Virtualizer
+import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import kotlinx.coroutines.delay
@@ -155,13 +156,13 @@ internal fun MusicService.shouldKeepAudioEffectSessionOpen(): Boolean {
     return playbackState == Player.STATE_BUFFERING || playbackState == Player.STATE_READY
 }
 
-internal fun MusicService.reconcileAudioEffectSession() {
+internal fun MusicService.reconcileAudioEffectSession(forceReopen: Boolean = false) {
     if (!shouldKeepAudioEffectSessionOpen()) {
         closeAudioEffectSession()
         return
     }
     val sessionId = localPlayer.audioSessionId
-    if (sessionId > 0) rebindAudioEffectSession(sessionId)
+    if (sessionId > 0) rebindAudioEffectSession(sessionId, forceReopen)
 }
 
 internal fun MusicService.openAudioEffectSession() {
@@ -185,7 +186,23 @@ internal fun MusicService.closeAudioEffectSession() {
     sendCloseAudioEffectSessionBroadcast(sessionId)
 }
 
-internal fun MusicService.rebindAudioEffectSession(newSessionId: Int) {
+internal enum class AudioEffectRebindAction { NoOp, Reopen, CloseAndOpen, Close }
+
+internal fun resolveAudioEffectRebindAction(
+    oldSessionId: Int?,
+    newSessionId: Int?,
+    forceReopen: Boolean,
+): AudioEffectRebindAction {
+    if (newSessionId == null || newSessionId == C.AUDIO_SESSION_ID_UNSET || newSessionId <= 0) {
+        return if (oldSessionId != null) AudioEffectRebindAction.Close else AudioEffectRebindAction.NoOp
+    }
+    if (oldSessionId == newSessionId) {
+        return if (forceReopen) AudioEffectRebindAction.Reopen else AudioEffectRebindAction.NoOp
+    }
+    return AudioEffectRebindAction.CloseAndOpen
+}
+
+internal fun MusicService.rebindAudioEffectSession(newSessionId: Int, forceReopen: Boolean = false) {
     if (newSessionId <= 0 || !shouldKeepAudioEffectSessionOpen()) return
     val oldSessionId = audioPolicyHolder.openedAudioSessionId
     if (!audioPolicyHolder.isAudioEffectSessionOpened) {
@@ -197,24 +214,37 @@ internal fun MusicService.rebindAudioEffectSession(newSessionId: Int) {
         openAudioEffectSession()
         return
     }
-    if (oldSessionId == newSessionId) {
-        Timber.tag(PlaybackConstants.TAG).i(
-            "rebindAudioEffectSession: %s -> %d (no-op, already bound)",
-            oldSessionId,
-            newSessionId,
-        )
-        ensureAudioEffects(newSessionId)
-        return
+    when (resolveAudioEffectRebindAction(oldSessionId, newSessionId, forceReopen)) {
+        AudioEffectRebindAction.NoOp -> {
+            Timber.tag(PlaybackConstants.TAG).i(
+                "rebindAudioEffectSession: %s -> %d (no-op, already bound)",
+                oldSessionId,
+                newSessionId,
+            )
+            ensureAudioEffects(newSessionId)
+        }
+        AudioEffectRebindAction.Reopen -> {
+            Timber.tag(PlaybackConstants.TAG).i(
+                "rebindAudioEffectSession: %s -> %d (force reopen after deck release)",
+                oldSessionId,
+                newSessionId,
+            )
+            ensureAudioEffects(newSessionId)
+            sendOpenAudioEffectSessionBroadcast(newSessionId)
+        }
+        AudioEffectRebindAction.CloseAndOpen -> {
+            Timber.tag(PlaybackConstants.TAG).i(
+                "rebindAudioEffectSession: %s -> %d (rebound)",
+                oldSessionId,
+                newSessionId,
+            )
+            if (oldSessionId != null && oldSessionId > 0) sendCloseAudioEffectSessionBroadcast(oldSessionId)
+            audioPolicyHolder.openedAudioSessionId = newSessionId
+            ensureAudioEffects(newSessionId)
+            sendOpenAudioEffectSessionBroadcast(newSessionId)
+        }
+        AudioEffectRebindAction.Close -> closeAudioEffectSession()
     }
-    Timber.tag(PlaybackConstants.TAG).i(
-        "rebindAudioEffectSession: %s -> %d (rebound)",
-        oldSessionId,
-        newSessionId,
-    )
-    if (oldSessionId != null && oldSessionId > 0) sendCloseAudioEffectSessionBroadcast(oldSessionId)
-    audioPolicyHolder.openedAudioSessionId = newSessionId
-    ensureAudioEffects(newSessionId)
-    sendOpenAudioEffectSessionBroadcast(newSessionId)
 }
 
 internal fun MusicService.sendOpenAudioEffectSessionBroadcast(sessionId: Int) {
