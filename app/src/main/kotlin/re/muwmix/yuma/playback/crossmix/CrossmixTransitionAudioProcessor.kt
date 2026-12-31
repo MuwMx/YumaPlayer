@@ -434,15 +434,13 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
             val delayMs = delayFrames * 1_000.0 / sr
             currentDelayMs = delayMs
             // done only once nothing is left ringing either: dropping out of the renderer cuts any tail
-            val done = !currentBeat.isNaN() && currentBeat > s.endBeat && abs(delayMs) < 0.05 && delayTargetIsZero() && tailsQuiet()
-            val settledDelay = abs(delayMs) < 0.05
+            val done = !currentBeat.isNaN() && currentBeat > s.endBeat && delayFrames == 0.0 && targetDelayMs == 0.0 && tailsQuiet()
+            val settledDelay = delayFrames == 0.0
             if (s.role == CrossmixRole.Incoming && ((finishing && finishMix >= 1f && settledDelay) || done)) {
                 this@CrossmixTransitionAudioProcessor.script = null
                 idle = true
             }
         }
-
-        private fun delayTargetIsZero() = targetDelayMs <= 0.05
 
         private fun tailsQuiet() = !reverb.ringing && abs(echoToneL) < 1e-6f && abs(echoToneR) < 1e-6f
 
@@ -540,7 +538,7 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
 
                 when (deckMode) {
                     FxParams.Deck.Live -> {
-                        if (delayFrames > 0.01) {
+                        if (delayFrames > 0.0) {
                             val pos = writeHead - 1 - delayFrames
                             l = readHistory(historyL, pos); r = readHistory(historyR, pos)
                         }
@@ -693,6 +691,10 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
                 mixL *= duck; mixR *= duck
 
                 mixL = limit(mixL); mixR = limit(mixR)
+                if (finishing && s.role == CrossmixRole.Incoming) {
+                    mixL += (plainL - mixL) * finishMix
+                    mixR += (plainR - mixR) * finishMix
+                }
                 if (mixL.isNaN() || mixR.isNaN()) { mixL = 0f; mixR = 0f; clearState() }
                 output.putShort((mixL * 32_767f).roundToInt().coerceIn(-32_768, 32_767).toShort())
                 if (channelCount == 2) output.putShort((mixR * 32_767f).roundToInt().coerceIn(-32_768, 32_767).toShort())
