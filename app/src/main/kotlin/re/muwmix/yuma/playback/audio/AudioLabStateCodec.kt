@@ -6,11 +6,20 @@
 
 package re.muwmix.yuma.playback.audio
 
+import org.json.JSONArray
+import org.json.JSONObject
 import re.muwmix.yuma.audiodsp.AudioLabEqPreset
 import re.muwmix.yuma.audiodsp.AudioLabEqSettings
 import re.muwmix.yuma.audiodsp.AudioLabState
 import re.muwmix.yuma.audiodsp.EightDParams
+import re.muwmix.yuma.audiodsp.EqChannel
+import re.muwmix.yuma.audiodsp.EqFilterMode
+import re.muwmix.yuma.audiodsp.EqMode
+import re.muwmix.yuma.audiodsp.FilterType
+import re.muwmix.yuma.audiodsp.LimiterParams
 import re.muwmix.yuma.audiodsp.LoudnessParams
+import re.muwmix.yuma.audiodsp.ParametricEQ
+import re.muwmix.yuma.audiodsp.ParametricEQBand
 import re.muwmix.yuma.audiodsp.ReverbParams
 import re.muwmix.yuma.audiodsp.SpatialMode
 import re.muwmix.yuma.audiodsp.SpatialParams
@@ -21,20 +30,32 @@ import re.muwmix.yuma.audiodsp.StageSettings
 import re.muwmix.yuma.audiodsp.StageSource
 import re.muwmix.yuma.audiodsp.StageSpeakers
 import re.muwmix.yuma.audiodsp.StageWalls
-import org.json.JSONArray
-import org.json.JSONObject
+import re.muwmix.yuma.audiodsp.StereoWidthParams
+import re.muwmix.yuma.audiodsp.ToneParams
+import timber.log.Timber
 
 internal object AudioLabStateCodec {
+    private const val SCHEMA_VERSION = 2
+    private const val LEGACY_SCHEMA_VERSION = 1
+    private val GRAPHIC_BAND_COUNTS = setOf(10, 15, 31)
+
     fun encode(state: AudioLabState): String {
         val root = JSONObject()
+        root.put("schemaVersion", SCHEMA_VERSION)
 
         val eqObj = JSONObject()
         eqObj.put("enabled", state.eq.enabled)
         eqObj.put("presetId", state.eq.presetId)
         eqObj.put("preampDb", state.eq.preampDb.toDouble())
-        val bandsArr = JSONArray()
-        state.eq.bandGainsDb.forEach { bandsArr.put(it.toDouble()) }
-        eqObj.put("bandGainsDb", bandsArr)
+        eqObj.put("mode", state.eq.mode.name)
+        eqObj.put("filterMode", state.eq.filterMode.name)
+        eqObj.put("graphicBandCount", state.eq.graphicBandCount)
+        eqObj.put("outputGainDb", state.eq.outputGainDb.toDouble())
+        eqObj.put("autoPreamp", state.eq.autoPreamp)
+        eqObj.put("bandGainsDb", floatArray(state.eq.bandGainsDb, 10))
+        eqObj.put("graphic15Db", floatArray(state.eq.graphic15Db, 15))
+        eqObj.put("graphic31Db", floatArray(state.eq.graphic31Db, 31))
+        eqObj.put("parametricBands", encodeParametricBands(state.eq.parametricBands))
         root.put("eq", eqObj)
 
         val customEqArr = JSONArray()
@@ -43,9 +64,11 @@ internal object AudioLabStateCodec {
             p.put("id", preset.id)
             p.put("name", preset.name)
             p.put("preampDb", preset.preampDb.toDouble())
-            val gainsArr = JSONArray()
-            preset.gainsDb.forEach { gainsArr.put(it.toDouble()) }
-            p.put("bandGainsDb", gainsArr)
+            p.put("mode", preset.mode.name)
+            val presetBandCount = normalizeBandCount(preset.graphicBandCount)
+            p.put("graphicBandCount", presetBandCount)
+            p.put("bandGainsDb", floatArray(preset.gainsDb, presetBandCount))
+            p.put("parametricBands", encodeParametricBands(preset.parametricBands))
             customEqArr.put(p)
         }
         root.put("customEqPresets", customEqArr)
@@ -66,6 +89,13 @@ internal object AudioLabStateCodec {
         loudObj.put("enabled", state.loudness.enabled)
         loudObj.put("boostDb", state.loudness.boostDb.toDouble())
         loudObj.put("compression", state.loudness.compression.toDouble())
+        loudObj.put("thresholdDb", state.loudness.thresholdDb.toDouble())
+        loudObj.put("ratio", state.loudness.ratio.toDouble())
+        loudObj.put("attackMs", state.loudness.attackMs.toDouble())
+        loudObj.put("releaseMs", state.loudness.releaseMs.toDouble())
+        loudObj.put("kneeDb", state.loudness.kneeDb.toDouble())
+        loudObj.put("makeupDb", state.loudness.makeupDb.toDouble())
+        loudObj.put("sidechainHz", state.loudness.sidechainHz.toDouble())
         root.put("loudness", loudObj)
 
         val spatObj = JSONObject()
@@ -119,30 +149,83 @@ internal object AudioLabStateCodec {
         stageObj.put("objects", objectsArr)
         root.put("stage", stageObj)
 
+        val toneObj = JSONObject()
+        toneObj.put("enabled", state.tone.enabled)
+        toneObj.put("bassDb", state.tone.bassDb.toDouble())
+        toneObj.put("bassHz", state.tone.bassHz.toDouble())
+        toneObj.put("trebleDb", state.tone.trebleDb.toDouble())
+        toneObj.put("trebleHz", state.tone.trebleHz.toDouble())
+        root.put("tone", toneObj)
+
+        val limiterObj = JSONObject()
+        limiterObj.put("enabled", state.limiter.enabled)
+        limiterObj.put("ceilingDb", state.limiter.ceilingDb.toDouble())
+        limiterObj.put("releaseMs", state.limiter.releaseMs.toDouble())
+        root.put("limiter", limiterObj)
+
+        root.put("balance", state.balance.toDouble())
+
+        val stereoWidthObj = JSONObject()
+        stereoWidthObj.put("enabled", state.stereoWidth.enabled)
+        stereoWidthObj.put("width", state.stereoWidth.width.toDouble())
+        stereoWidthObj.put("crossoverHz", state.stereoWidth.crossoverHz.toDouble())
+        root.put("stereoWidth", stereoWidthObj)
+
         return root.toString()
     }
 
     fun decode(json: String): AudioLabState {
-        return runCatching {
-            val root = JSONObject(json)
+        val root = try {
+            JSONObject(json)
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to decode AudioLabState root JSON")
+            return AudioLabState()
+        }
 
-            val eq = if (root.has("eq")) {
+        val defaults = AudioLabState()
+        val schemaVersion = runCatching { root.optInt("schemaVersion", LEGACY_SCHEMA_VERSION) }
+            .getOrDefault(LEGACY_SCHEMA_VERSION)
+        val isLegacy = schemaVersion < SCHEMA_VERSION
+
+        val eq = decodeSection("eq", defaults.eq) {
+            if (root.has("eq")) {
                 val o = root.getJSONObject("eq")
-                val bands = mutableListOf<Float>()
-                val arr = o.optJSONArray("bandGainsDb")
-                if (arr != null) {
-                    for (i in 0 until arr.length()) bands.add(arr.optDouble(i, 0.0).toFloat())
+                val mode = if (isLegacy) {
+                    EqMode.GRAPHIC
+                } else {
+                    parseEnum(o.optString("mode"), EqMode.GRAPHIC)
                 }
-                while (bands.size < 10) bands.add(0f)
+                val filterMode = if (isLegacy) {
+                    EqFilterMode.RBJ
+                } else {
+                    parseEnum(o.optString("filterMode"), EqFilterMode.RBJ)
+                }
+                val graphicBandCount = if (isLegacy) {
+                    10
+                } else {
+                    normalizeBandCount(o.optInt("graphicBandCount", 10))
+                }
                 AudioLabEqSettings(
                     enabled = o.optBoolean("enabled", false),
                     presetId = o.optString("presetId", "flat"),
                     preampDb = o.optDouble("preampDb", 0.0).toFloat(),
-                    bandGainsDb = bands.take(10),
+                    bandGainsDb = resizeFloats(readFloats(o.optJSONArray("bandGainsDb")), 10),
+                    mode = mode,
+                    filterMode = filterMode,
+                    graphicBandCount = graphicBandCount,
+                    graphic15Db = resizeFloats(readFloats(o.optJSONArray("graphic15Db")), 15),
+                    graphic31Db = resizeFloats(readFloats(o.optJSONArray("graphic31Db")), 31),
+                    parametricBands = decodeParametricBands(o.optJSONArray("parametricBands")),
+                    outputGainDb = o.optDouble("outputGainDb", 0.0).toFloat(),
+                    autoPreamp = o.optBoolean("autoPreamp", false),
                 )
-            } else AudioLabEqSettings()
+            } else {
+                defaults.eq
+            }
+        }
 
-            val reverb = if (root.has("reverb")) {
+        val reverb = decodeSection("reverb", defaults.reverb) {
+            if (root.has("reverb")) {
                 val o = root.getJSONObject("reverb")
                 ReverbParams(
                     enabled = o.optBoolean("enabled", false),
@@ -155,20 +238,35 @@ internal object AudioLabStateCodec {
                     preDelayMs = o.optDouble("preDelayMs", 12.0).toFloat(),
                     lowCutHz = o.optDouble("lowCutHz", 180.0).toFloat(),
                 )
-            } else ReverbParams()
+            } else {
+                defaults.reverb
+            }
+        }
 
-            val loudness = if (root.has("loudness")) {
+        val loudness = decodeSection("loudness", defaults.loudness) {
+            if (root.has("loudness")) {
                 val o = root.getJSONObject("loudness")
                 LoudnessParams(
                     enabled = o.optBoolean("enabled", false),
                     boostDb = o.optDouble("boostDb", 4.0).toFloat(),
                     compression = o.optDouble("compression", 0.3).toFloat(),
+                    thresholdDb = o.optDouble("thresholdDb", -16.0).toFloat(),
+                    ratio = o.optDouble("ratio", 3.0).toFloat(),
+                    attackMs = o.optDouble("attackMs", 8.0).toFloat(),
+                    releaseMs = o.optDouble("releaseMs", 180.0).toFloat(),
+                    kneeDb = o.optDouble("kneeDb", 4.0).toFloat(),
+                    makeupDb = o.optDouble("makeupDb", 0.0).toFloat(),
+                    sidechainHz = o.optDouble("sidechainHz", 120.0).toFloat(),
                 )
-            } else LoudnessParams()
+            } else {
+                defaults.loudness
+            }
+        }
 
-            val spatial = if (root.has("spatial")) {
+        val spatial = decodeSection("spatial", defaults.spatial) {
+            if (root.has("spatial")) {
                 val o = root.getJSONObject("spatial")
-                val mode = runCatching { SpatialMode.valueOf(o.optString("mode")) }.getOrDefault(SpatialMode.Crossfeed)
+                val mode = parseEnum(o.optString("mode"), SpatialMode.Crossfeed)
                 SpatialParams(
                     enabled = o.optBoolean("enabled", false),
                     mode = mode,
@@ -179,9 +277,13 @@ internal object AudioLabStateCodec {
                     surround = o.optBoolean("surround", false),
                     mono = o.optBoolean("mono", false),
                 )
-            } else SpatialParams()
+            } else {
+                defaults.spatial
+            }
+        }
 
-            val eightD = if (root.has("eightD")) {
+        val eightD = decodeSection("eightD", defaults.eightD) {
+            if (root.has("eightD")) {
                 val o = root.getJSONObject("eightD")
                 EightDParams(
                     enabled = o.optBoolean("enabled", false),
@@ -189,13 +291,17 @@ internal object AudioLabStateCodec {
                     depth = o.optDouble("depth", 0.85).toFloat(),
                     reverbLevel = o.optDouble("reverbLevel", 0.4).toFloat(),
                 )
-            } else EightDParams()
+            } else {
+                defaults.eightD
+            }
+        }
 
-            val stage = if (root.has("stage")) {
+        val stage = decodeSection("stage", defaults.stage) {
+            if (root.has("stage")) {
                 val o = root.getJSONObject("stage")
                 val presetId = if (o.has("presetId")) o.optString("presetId") else null
-                val walls = runCatching { StageWalls.valueOf(o.optString("walls")) }.getOrDefault(StagePresets.Default.walls)
-                val speakers = runCatching { StageSpeakers.valueOf(o.optString("onSpeakers")) }.getOrDefault(StageSpeakers.Stereo)
+                val walls = parseEnum(o.optString("walls"), StagePresets.Default.walls)
+                val speakers = parseEnum(o.optString("onSpeakers"), StageSpeakers.Stereo)
 
                 val listener = if (o.has("listener")) {
                     val l = o.getJSONObject("listener")
@@ -205,14 +311,16 @@ internal object AudioLabStateCodec {
                         z = l.optDouble("z", 0.0).toFloat(),
                         yaw = l.optDouble("yaw", 0.0).toFloat(),
                     )
-                } else StagePresets.Default.listener
+                } else {
+                    StagePresets.Default.listener
+                }
 
                 val objects = mutableListOf<StageObject>()
                 val arr = o.optJSONArray("objects")
                 if (arr != null && arr.length() > 0) {
                     for (i in 0 until arr.length()) {
                         val item = arr.getJSONObject(i)
-                        val source = runCatching { StageSource.valueOf(item.optString("source")) }.getOrDefault(StageSource.Vocal)
+                        val source = parseEnum(item.optString("source"), StageSource.Vocal)
                         objects.add(
                             StageObject(
                                 id = item.optInt("id", i),
@@ -239,43 +347,184 @@ internal object AudioLabStateCodec {
                     levelDb = o.optDouble("levelDb", 0.0).toFloat(),
                     onSpeakers = speakers,
                 )
-            } else StageSettings()
-
-            val customEqPresets = mutableListOf<AudioLabEqPreset>()
-            val customEqArr = root.optJSONArray("customEqPresets")
-            if (customEqArr != null) {
-                for (i in 0 until customEqArr.length()) {
-                    val p = customEqArr.optJSONObject(i) ?: continue
-                    val gains = mutableListOf<Float>()
-                    val gainsArr = p.optJSONArray("bandGainsDb")
-                    if (gainsArr != null) {
-                        for (j in 0 until gainsArr.length()) {
-                            gains.add(gainsArr.optDouble(j, 0.0).toFloat().coerceIn(-12f, 12f))
-                        }
-                    }
-                    while (gains.size < 10) gains.add(0f)
-                    val presetId = p.optString("id").trim()
-                    if (presetId.isBlank()) continue
-                    customEqPresets.add(
-                        AudioLabEqPreset(
-                            id = presetId,
-                            name = p.optString("name").trim().ifBlank { "Custom" },
-                            gainsDb = gains.take(10),
-                            preampDb = p.optDouble("preampDb", 0.0).toFloat().coerceIn(-12f, 12f),
-                        ),
-                    )
-                }
+            } else {
+                defaults.stage
             }
+        }
 
-            AudioLabState(
-                customEqPresets = customEqPresets.distinctBy { it.id },
-                eq = eq,
-                reverb = reverb,
-                loudness = loudness,
-                spatial = spatial,
-                eightD = eightD,
-                stage = stage,
+        val tone = decodeSection("tone", defaults.tone) {
+            if (root.has("tone")) {
+                val o = root.getJSONObject("tone")
+                ToneParams(
+                    enabled = o.optBoolean("enabled", false),
+                    bassDb = o.optDouble("bassDb", 0.0).toFloat(),
+                    bassHz = o.optDouble("bassHz", 90.0).toFloat(),
+                    trebleDb = o.optDouble("trebleDb", 0.0).toFloat(),
+                    trebleHz = o.optDouble("trebleHz", 8000.0).toFloat(),
+                )
+            } else {
+                defaults.tone
+            }
+        }
+
+        val limiter = decodeSection("limiter", defaults.limiter) {
+            if (root.has("limiter")) {
+                val o = root.getJSONObject("limiter")
+                LimiterParams(
+                    enabled = o.optBoolean("enabled", true),
+                    ceilingDb = o.optDouble("ceilingDb", -0.2).toFloat(),
+                    releaseMs = o.optDouble("releaseMs", 115.0).toFloat(),
+                )
+            } else {
+                defaults.limiter
+            }
+        }
+
+        val balance = decodeSection("balance", defaults.balance) {
+            if (root.has("balance")) root.getDouble("balance").toFloat() else defaults.balance
+        }
+
+        val stereoWidth = decodeSection("stereoWidth", defaults.stereoWidth) {
+            if (root.has("stereoWidth")) {
+                val o = root.getJSONObject("stereoWidth")
+                StereoWidthParams(
+                    enabled = o.optBoolean("enabled", false),
+                    width = o.optDouble("width", 1.0).toFloat(),
+                    crossoverHz = o.optDouble("crossoverHz", 150.0).toFloat(),
+                )
+            } else {
+                defaults.stereoWidth
+            }
+        }
+
+        val customEqPresets = decodeSection("customEqPresets", defaults.customEqPresets) {
+            if (!root.has("customEqPresets")) {
+                defaults.customEqPresets
+            } else {
+                val arr = root.getJSONArray("customEqPresets")
+                val presets = mutableListOf<AudioLabEqPreset>()
+                for (i in 0 until arr.length()) {
+                    val p = arr.optJSONObject(i) ?: continue
+                    val preset = try {
+                        decodePreset(p)
+                    } catch (e: Exception) {
+                        Timber.w(e, "Failed to decode AudioLab custom EQ preset at index %d", i)
+                        null
+                    }
+                    if (preset != null) presets.add(preset)
+                }
+                presets
+            }
+        }
+
+        return AudioLabState(
+            customEqPresets = customEqPresets.distinctBy { it.id },
+            eq = eq,
+            reverb = reverb,
+            loudness = loudness,
+            spatial = spatial,
+            eightD = eightD,
+            stage = stage,
+            tone = tone,
+            limiter = limiter,
+            balance = balance,
+            stereoWidth = stereoWidth,
+        )
+    }
+
+    private fun decodePreset(p: JSONObject): AudioLabEqPreset? {
+        val presetId = p.optString("id").trim()
+        if (presetId.isBlank()) return null
+        val gainsRaw = readFloats(p.optJSONArray("bandGainsDb"))
+        val explicitCount = if (p.has("graphicBandCount")) p.optInt("graphicBandCount", 10) else null
+        val bandCount = normalizeBandCountOrNull(explicitCount)
+            ?: normalizeBandCountOrNull(gainsRaw.size)
+            ?: 10
+        return AudioLabEqPreset(
+            id = presetId,
+            name = p.optString("name").trim().ifBlank { "Custom" },
+            gainsDb = resizeFloats(gainsRaw, bandCount).map { it.coerceIn(-12f, 12f) },
+            preampDb = p.optDouble("preampDb", 0.0).toFloat().coerceIn(-12f, 12f),
+            mode = parseEnum(p.optString("mode"), EqMode.GRAPHIC),
+            graphicBandCount = bandCount,
+            parametricBands = decodeParametricBands(p.optJSONArray("parametricBands")),
+        )
+    }
+
+    private inline fun <T> decodeSection(
+        name: String,
+        default: T,
+        block: () -> T,
+    ): T = try {
+        block()
+    } catch (e: Exception) {
+        Timber.w(e, "Failed to decode AudioLabState section: %s", name)
+        default
+    }
+
+    private fun floatArray(values: List<Float>, targetCount: Int): JSONArray {
+        val arr = JSONArray()
+        for (i in 0 until targetCount) {
+            arr.put(values.getOrElse(i) { 0f }.toDouble())
+        }
+        return arr
+    }
+
+    private fun readFloats(arr: JSONArray?): List<Float> {
+        if (arr == null) return emptyList()
+        val result = ArrayList<Float>(arr.length())
+        for (i in 0 until arr.length()) {
+            val value = arr.optDouble(i, Double.NaN)
+            result.add(if (value.isFinite()) value.toFloat() else 0f)
+        }
+        return result
+    }
+
+    private fun resizeFloats(values: List<Float>, targetCount: Int): List<Float> =
+        List(targetCount) { index -> values.getOrElse(index) { 0f } }
+
+    private fun encodeParametricBands(bands: List<ParametricEQBand>): JSONArray {
+        val arr = JSONArray()
+        bands.take(ParametricEQ.MAX_BANDS).forEach { band ->
+            val o = JSONObject()
+            o.put("frequency", band.frequency)
+            o.put("gain", band.gain)
+            o.put("q", band.q)
+            o.put("filterType", band.filterType.name)
+            o.put("enabled", band.enabled)
+            o.put("channel", band.channel.name)
+            arr.put(o)
+        }
+        return arr
+    }
+
+    private fun decodeParametricBands(arr: JSONArray?): List<ParametricEQBand> {
+        if (arr == null) return emptyList()
+        val bands = mutableListOf<ParametricEQBand>()
+        val limit = minOf(arr.length(), ParametricEQ.MAX_BANDS)
+        for (i in 0 until limit) {
+            val o = arr.optJSONObject(i) ?: continue
+            bands.add(
+                ParametricEQBand(
+                    frequency = o.optDouble("frequency", 1000.0),
+                    gain = o.optDouble("gain", 0.0),
+                    q = o.optDouble("q", 1.41),
+                    filterType = parseEnum(o.optString("filterType"), FilterType.PK),
+                    enabled = o.optBoolean("enabled", true),
+                    channel = parseEnum(o.optString("channel"), EqChannel.STEREO),
+                ),
             )
-        }.getOrDefault(AudioLabState())
+        }
+        return bands
+    }
+
+    private fun normalizeBandCount(value: Int): Int = normalizeBandCountOrNull(value) ?: 10
+
+    private fun normalizeBandCountOrNull(value: Int?): Int? =
+        value?.takeIf { it in GRAPHIC_BAND_COUNTS }
+
+    private inline fun <reified T : Enum<T>> parseEnum(raw: String?, fallback: T): T {
+        if (raw.isNullOrBlank()) return fallback
+        return enumValues<T>().firstOrNull { it.name.equals(raw, ignoreCase = true) } ?: fallback
     }
 }

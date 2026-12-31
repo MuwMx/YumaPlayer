@@ -8,12 +8,63 @@ package re.muwmix.yuma.audiodsp
 
 val StandardEqFrequencies = listOf(31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)
 
+val StandardEq15Frequencies = listOf(
+    31, 50, 80, 125, 200, 315, 500, 800, 1250, 2000, 3150, 5000, 8000, 12500, 16000,
+)
+
+val StandardEq31Frequencies = listOf(
+    31, 38, 47, 58, 71, 88, 108, 133, 164, 202, 249, 307, 378, 465, 573, 706,
+    869, 1070, 1318, 1623, 1999, 2462, 3032, 3734, 4599, 5664, 6976, 8591, 10581, 13031, 16000,
+)
+
+enum class EqMode { GRAPHIC, PARAMETRIC }
+
+enum class EqFilterMode { RBJ, MATCHED_VICANEK }
+
+data class ToneParams(
+    val enabled: Boolean = false,
+    val bassDb: Float = 0f,
+    val bassHz: Float = 90f,
+    val trebleDb: Float = 0f,
+    val trebleHz: Float = 8000f,
+)
+
+data class LimiterParams(
+    val enabled: Boolean = true,
+    val ceilingDb: Float = -0.2f,
+    val releaseMs: Float = 115f,
+)
+
+data class StereoWidthParams(
+    val enabled: Boolean = false,
+    val width: Float = 1f,
+    val crossoverHz: Float = 150f,
+)
+
 data class AudioLabEqSettings(
     val enabled: Boolean = false,
     val presetId: String = "flat",
     val preampDb: Float = 0f,
     val bandGainsDb: List<Float> = List(10) { 0f },
+    val mode: EqMode = EqMode.GRAPHIC,
+    val filterMode: EqFilterMode = EqFilterMode.RBJ,
+    val graphicBandCount: Int = 10,
+    val graphic15Db: List<Float> = List(15) { 0f },
+    val graphic31Db: List<Float> = List(31) { 0f },
+    val parametricBands: List<ParametricEQBand> = emptyList(),
+    val outputGainDb: Float = 0f,
+    val autoPreamp: Boolean = false,
 ) {
+    val activeBandGains: List<Float>
+        get() = when (mode) {
+            EqMode.PARAMETRIC -> parametricBands.map { it.gain.toFloat() }
+            EqMode.GRAPHIC -> when (graphicBandCount) {
+                15 -> graphic15Db
+                31 -> graphic31Db
+                else -> bandGainsDb
+            }
+        }
+
     fun toParametricEq(): ParametricEQ {
         val bands = StandardEqFrequencies.mapIndexed { index, freq ->
             val gain = bandGainsDb.getOrElse(index) { 0f }.toDouble()
@@ -49,6 +100,9 @@ data class AudioLabEqPreset(
     val name: String,
     val gainsDb: List<Float>,
     val preampDb: Float = 0f,
+    val mode: EqMode = EqMode.GRAPHIC,
+    val graphicBandCount: Int = 10,
+    val parametricBands: List<ParametricEQBand> = emptyList(),
 )
 
 object AudioLabEqPresets {
@@ -130,6 +184,10 @@ data class AudioLabState(
     val spatial: SpatialParams = SpatialParams(),
     val eightD: EightDParams = EightDParams(),
     val stage: StageSettings = StageSettings(),
+    val tone: ToneParams = ToneParams(),
+    val limiter: LimiterParams = LimiterParams(),
+    val balance: Float = 0f,
+    val stereoWidth: StereoWidthParams = StereoWidthParams(),
 )
 
 data class AudioLabSoundProfile(

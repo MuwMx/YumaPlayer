@@ -35,6 +35,13 @@ data class LoudnessParams(
     val enabled: Boolean = false,
     val boostDb: Float = 4f,
     val compression: Float = 0.3f,
+    val thresholdDb: Float = -16f,
+    val ratio: Float = 3f,
+    val attackMs: Float = 8f,
+    val releaseMs: Float = 180f,
+    val kneeDb: Float = 4f,
+    val makeupDb: Float = 0f,
+    val sidechainHz: Float = 120f,
 )
 
 data class EightDParams(

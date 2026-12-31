@@ -14,7 +14,18 @@ import re.muwmix.yuma.audiodsp.AudioLabEqSettings
 import re.muwmix.yuma.audiodsp.StandardEqFrequencies
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.ln
 import kotlin.math.roundToInt
+
+@Serializable
+data class EqParametricBandDto(
+    val frequency: Double = 1000.0,
+    val gain: Double = 0.0,
+    val q: Double = 1.41,
+    val filterType: String = "PK",
+    val enabled: Boolean = true,
+    val channel: String = "STEREO",
+)
 
 @Serializable
 data class EqProfile(
@@ -26,6 +37,10 @@ data class EqProfile(
     val preampDb: Float? = null,
     val bassBoostStrength: Int = 0,
     val virtualizerStrength: Int = 0,
+    val schemaVersion: Int? = null,
+    val mode: String? = null,
+    val filterMode: String? = null,
+    val parametricBands: List<EqParametricBandDto>? = null,
 )
 
 fun AudioLabEqSettings.toEqProfile(id: String, name: String): EqProfile = EqProfile(
@@ -39,14 +54,59 @@ fun AudioLabEqSettings.toEqProfile(id: String, name: String): EqProfile = EqProf
 
 fun EqProfile.toAudioLabEqSettings(enabled: Boolean = true): AudioLabEqSettings {
     val preamp = (preampDb ?: (outputGainMb / 100f)).coerceIn(-12f, 12f)
-    val gainsDb = resampleLevelsByIndex(bandLevelsMb, StandardEqFrequencies.size)
-        .map { (it / 100f).coerceIn(-12f, 12f) }
+    val levelsMb = if (bandCenterFreqHz.size != StandardEqFrequencies.size) {
+        remapLevelsByLogFrequency(bandCenterFreqHz, bandLevelsMb, StandardEqFrequencies)
+            ?: resampleLevelsByIndex(bandLevelsMb, StandardEqFrequencies.size)
+    } else {
+        resampleLevelsByIndex(bandLevelsMb, StandardEqFrequencies.size)
+    }
+    val gainsDb = levelsMb.map { (it / 100f).coerceIn(-12f, 12f) }
     return AudioLabEqSettings(
         enabled = enabled,
         presetId = id,
         preampDb = preamp,
         bandGainsDb = gainsDb,
     )
+}
+
+private fun remapLevelsByLogFrequency(
+    frequenciesHz: List<Int>,
+    levelsMb: List<Int>,
+    targetFrequenciesHz: List<Int>,
+): List<Int>? {
+    if (frequenciesHz.isEmpty() || frequenciesHz.size != levelsMb.size) return null
+    if (frequenciesHz.any { it <= 0 }) return null
+
+    val points = frequenciesHz
+        .zip(levelsMb)
+        .sortedBy { it.first }
+    val logFrequencies = points.map { ln(it.first.toDouble()) }
+
+    return targetFrequenciesHz.map { target ->
+        val targetLog = ln(target.toDouble())
+        when {
+            target <= points.first().first -> points.first().second
+            target >= points.last().first -> points.last().second
+            else -> {
+                var upper = 1
+                while (upper < points.lastIndex && points[upper].first < target) {
+                    upper++
+                }
+                val lower = upper - 1
+                val lowerLog = logFrequencies[lower]
+                val upperLog = logFrequencies[upper]
+                val span = upperLog - lowerLog
+                if (span <= 0.0) {
+                    points[lower].second
+                } else {
+                    val t = (targetLog - lowerLog) / span
+                    val lowerLevel = points[lower].second
+                    val upperLevel = points[upper].second
+                    (lowerLevel + (upperLevel - lowerLevel) * t).roundToInt()
+                }
+            }
+        }
+    }
 }
 
 fun EqProfile.toAudioLabEqPreset(): AudioLabEqPreset {

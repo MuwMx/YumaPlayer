@@ -38,6 +38,7 @@ import re.muwmix.yuma.audiodsp.StagePresets
 import re.muwmix.yuma.audiodsp.StageSettings
 import re.muwmix.yuma.audiodsp.StageSource
 import re.muwmix.yuma.audiodsp.StageSpeakers
+import re.muwmix.yuma.audiodsp.StandardEqFrequencies
 import re.muwmix.yuma.playback.EqProfile
 import re.muwmix.yuma.playback.toAudioLabEqPreset
 import re.muwmix.yuma.constants.AudioLabStateJsonKey
@@ -393,11 +394,20 @@ class AudioLabStore @Inject constructor(
         pushToDsp(_state.value)
     }
 
-    private fun normalizeBandGainsDb(gainsDb: List<Float>): List<Float> {
+    private fun normalizeBandGainsDb(
+        gainsDb: List<Float>,
+        targetCount: Int = StandardEqFrequencies.size,
+    ): List<Float> {
         val clamped = gainsDb.map { it.coerceIn(-12f, 12f) }
-        if (clamped.size == 10) return clamped
+        val ownCount = clamped.size.takeIf { it == 10 || it == 15 || it == 31 }
+        val resolvedCount = if (targetCount == StandardEqFrequencies.size && ownCount != null) {
+            ownCount
+        } else {
+            targetCount
+        }
+        if (clamped.size == resolvedCount) return clamped
         val levelsMb = clamped.map { (it * 100f).roundToInt() }
-        return re.muwmix.yuma.playback.resampleLevelsByIndex(levelsMb, 10)
+        return re.muwmix.yuma.playback.resampleLevelsByIndex(levelsMb, resolvedCount)
             .map { (it / 100f).coerceIn(-12f, 12f) }
     }
 

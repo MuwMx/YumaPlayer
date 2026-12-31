@@ -6,12 +6,15 @@
 
 package re.muwmix.yuma.audiodsp
 
+enum class EqChannel { STEREO, LEFT, RIGHT }
+
 data class ParametricEQBand(
     val frequency: Double,
     val gain: Double,
     val q: Double = 1.41,
     val filterType: FilterType = FilterType.PK,
-    val enabled: Boolean = true
+    val enabled: Boolean = true,
+    val channel: EqChannel = EqChannel.STEREO,
 )
 
 data class ParametricEQ(
