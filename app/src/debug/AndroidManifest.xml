@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver
+            android:name="re.muwmix.yuma.debug.DebugAuthTestReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="re.muwmix.yuma.DEBUG_AUTH_TEST" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
