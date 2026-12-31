@@ -19,6 +19,7 @@ class PeakLimiter {
         private set
 
     private var channels = 0
+    private var bytesPerSample = 2
     private var window = 0
     private var holdFrames = 0
     private var releaseStep = 0.0
@@ -46,14 +47,15 @@ class PeakLimiter {
     val isResting: Boolean
         get() = envelope == 1.0 && heldOnes == window
 
-    fun configure(sampleRate: Int, channels: Int) {
+    fun configure(sampleRate: Int, channels: Int, bytesPerSample: Int = 2) {
         this.channels = channels
+        this.bytesPerSample = bytesPerSample
         latencyFrames = (sampleRate * LookaheadSeconds).toInt().coerceAtLeast(1)
         window = latencyFrames + 1
         holdFrames = (sampleRate * HoldSeconds).toInt()
         releaseStep = 1.0 - exp(-1.0 / (ReleaseSeconds * sampleRate))
         delay = DoubleArray(latencyFrames * channels)
-        pcmDelay = ByteArray(latencyFrames * channels * 2)
+        pcmDelay = ByteArray(latencyFrames * channels * bytesPerSample)
         minGain = DoubleArray(window)
         minFrame = LongArray(window)
         held = DoubleArray(window)
@@ -149,7 +151,7 @@ class PeakLimiter {
             System.arraycopy(pcmDelay, bytes, pcmDelay, 0, held - bytes)
             input.get(pcmDelay, held - bytes, bytes)
         }
-        frame += bytes / (2 * channels)
+        frame += bytes / (bytesPerSample * channels)
         minSize = 0
     }
 
@@ -158,14 +160,18 @@ class PeakLimiter {
         for (k in delay.indices) {
             var d = delayPos + k
             if (d >= delay.size) d -= delay.size
-            pcm.putShort(toPcm(delay[d]))
+            if (bytesPerSample == 4) pcm.putFloat(delay[d].toFloat()) else pcm.putShort(toPcm(delay[d]))
         }
         inPcm = true
     }
 
     private fun pcmToDoubles() {
         val pcm = ByteBuffer.wrap(pcmDelay).order(ByteOrder.nativeOrder())
-        for (k in delay.indices) delay[k] = pcm.getShort() / 32768.0
+        if (bytesPerSample == 4) {
+            for (k in delay.indices) delay[k] = pcm.getFloat().toDouble()
+        } else {
+            for (k in delay.indices) delay[k] = pcm.getShort() / 32768.0
+        }
         delayPos = 0
         inPcm = false
     }

@@ -91,6 +91,8 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
 
     private var sampleRate = 0
     private var channels = 0
+    private var encoding = C.ENCODING_PCM_16BIT
+    private var bytesPerSample = 2
     private var outputBuffer = EmptyBuffer
     private var buffer = EmptyBuffer
     private var inputEnded = false
@@ -162,14 +164,17 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
     }
 
     override fun configure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
-        // anything but 16-bit mono or stereo (a 5.1 file, say) passes straight by: the processor
+        // anything but 16-bit/float mono or stereo (a 5.1 file, say) passes straight by: the processor
         // steps out of the chain, and Crossmix sees it can't render this track and doesn't try
-        val takes = inputAudioFormat.encoding == C.ENCODING_PCM_16BIT && inputAudioFormat.channelCount in 1..2
+        val supportedEncoding = inputAudioFormat.encoding == C.ENCODING_PCM_16BIT ||
+            inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT
+        val takes = supportedEncoding && inputAudioFormat.channelCount in 1..2
         format = "${inputAudioFormat.sampleRate} Hz, ${inputAudioFormat.channelCount} ch, encoding ${inputAudioFormat.encoding}"
         // taken up at the next flush: the last song's audio still coming through keeps its own rate and channels until then
         pendingSupported = takes
         pendingRate = if (takes) inputAudioFormat.sampleRate else 0
         pendingChannels = if (takes) inputAudioFormat.channelCount else 0
+        pendingEncoding = if (takes) inputAudioFormat.encoding else C.ENCODING_INVALID
         return if (takes) inputAudioFormat else AudioProcessor.AudioFormat.NOT_SET
     }
 
@@ -177,6 +182,7 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
     @Volatile private var pendingSupported = true
     private var pendingRate = 0
     private var pendingChannels = 0
+    private var pendingEncoding = C.ENCODING_PCM_16BIT
 
     /** the format the renderer was last set up for, for the log when it can't be mixed */
     @Volatile var format = "not set up yet"
@@ -185,7 +191,7 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
     /** the renderer has been set up for this side's track (a paused player can be READY before) */
     val configured: Boolean get() = sampleRate > 0 || !supported
 
-    /** set up for a format it can't mix (5.1, float...): the track plays through untouched */
+    /** set up for a format it can't mix (5.1, 24-bit...): the track plays through untouched */
     val unsupported: Boolean get() = !supported
 
     /** whether this side can play a transition: its track is a format the renderer handles */
@@ -197,7 +203,7 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
         val size = inputBuffer.remaining()
         if (size == 0) return
         val output = replaceOutputBuffer(size)
-        val frames = size / (channels * 2)
+        val frames = if (channels > 0) size / (channels * bytesPerSample) else 0
 
         val timestamp = pendingTimestampUs
         if (timestamp != Long.MIN_VALUE) {
@@ -217,7 +223,10 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
 
         if (silenced) {
             JointLevel.release(active.role)
-            for (i in 0 until frames * channels) output.putShort(0)
+            val isFloat = encoding == C.ENCODING_PCM_FLOAT
+            for (i in 0 until frames * channels) {
+                if (isFloat) output.putFloat(0f) else output.putShort(0)
+            }
             inputBuffer.position(inputBuffer.limit())
             output.flip()
             mediaFrame += frames
@@ -238,6 +247,8 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
         supported = pendingSupported
         sampleRate = pendingRate
         channels = pendingChannels
+        encoding = if (pendingSupported) pendingEncoding else C.ENCODING_INVALID
+        bytesPerSample = if (encoding == C.ENCODING_PCM_FLOAT) 4 else 2
         if (script != null && sampleRate > 0) dsp.ensure(sampleRate)
         outputBuffer = EmptyBuffer
         inputEnded = false
@@ -255,10 +266,13 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
         pendingSupported = true
         pendingRate = 0
         pendingChannels = 0
+        pendingEncoding = C.ENCODING_PCM_16BIT
         flush()
         clear()
         sampleRate = 0
         channels = 0
+        encoding = C.ENCODING_PCM_16BIT
+        bytesPerSample = 2
         dsp.release()
         idle = true
     }
@@ -522,9 +536,17 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
             val crushStep = 1f + crushT * 15f
             val crushLevels = 65_536f / (1 shl (crushT * 11f).toInt().coerceIn(0, 11))
 
+            val isFloat = encoding == C.ENCODING_PCM_FLOAT
             for (i in 0 until block) {
-                var l = input.getShort() / 32_768f
-                var r = if (channelCount == 2) input.getShort() / 32_768f else l
+                var l: Float
+                var r: Float
+                if (isFloat) {
+                    l = input.getFloat()
+                    r = if (channelCount == 2) input.getFloat() else l
+                } else {
+                    l = input.getShort() / 32_768f
+                    r = if (channelCount == 2) input.getShort() / 32_768f else l
+                }
                 val dryL = l; val dryR = r
 
                 // record what just arrived, then read the deck
@@ -696,8 +718,13 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
                     mixR += (plainR - mixR) * finishMix
                 }
                 if (mixL.isNaN() || mixR.isNaN()) { mixL = 0f; mixR = 0f; clearState() }
-                output.putShort((mixL * 32_767f).roundToInt().coerceIn(-32_768, 32_767).toShort())
-                if (channelCount == 2) output.putShort((mixR * 32_767f).roundToInt().coerceIn(-32_768, 32_767).toShort())
+                if (isFloat) {
+                    output.putFloat(mixL)
+                    if (channelCount == 2) output.putFloat(mixR)
+                } else {
+                    output.putShort((mixL * 32_767f).roundToInt().coerceIn(-32_768, 32_767).toShort())
+                    if (channelCount == 2) output.putShort((mixR * 32_767f).roundToInt().coerceIn(-32_768, 32_767).toShort())
+                }
             }
             JointLevel.publish(s.role, peak)
             // faded all the way out: off, and fresh for the next time it's wanted

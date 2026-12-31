@@ -28,6 +28,10 @@ class SpatialAudioProcessor(private val config: AudioFxConfigProvider) : AudioPr
     private var sampleRate = 0
     private var inChannels = 0
     private var surround = false
+    private var encoding = C.ENCODING_INVALID
+    private var bytesPerSample = 2
+    private var surroundFrame = FloatArray(0)
+    private val stereoFrame = FloatArray(2)
 
     private var buffer: ByteBuffer = EMPTY_BUFFER
     private var outputBuffer: ByteBuffer = EMPTY_BUFFER
@@ -41,7 +45,11 @@ class SpatialAudioProcessor(private val config: AudioFxConfigProvider) : AudioPr
 
     override fun configure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
         val params = config.spatial
-        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT) return notSet()
+        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT &&
+            inputAudioFormat.encoding != C.ENCODING_PCM_FLOAT
+        ) {
+            return notSet()
+        }
         return when (inputAudioFormat.channelCount) {
             2 -> {
                 pendingSurround = false
@@ -51,7 +59,7 @@ class SpatialAudioProcessor(private val config: AudioFxConfigProvider) : AudioPr
             in 3..8 -> if (params.surround) {
                 pendingSurround = true
                 pendingFormat = inputAudioFormat
-                AudioProcessor.AudioFormat(inputAudioFormat.sampleRate, 2, C.ENCODING_PCM_16BIT)
+                AudioProcessor.AudioFormat(inputAudioFormat.sampleRate, 2, inputAudioFormat.encoding)
             } else notSet()
             else -> notSet()
         }
@@ -71,19 +79,30 @@ class SpatialAudioProcessor(private val config: AudioFxConfigProvider) : AudioPr
             inputBuffer.position(inputBuffer.limit())
             return
         }
-        val frames = bytes / (2 * inChannels)
+        val frames = bytes / (bytesPerSample * inChannels)
         val params = config.spatial
         val scale = 1f / 32768f
+        val isFloat = encoding == C.ENCODING_PCM_FLOAT
+        val input = inputBuffer.order(ByteOrder.nativeOrder())
 
         if (surround) {
             val renderer = head ?: HeadRenderer(sampleRate, surroundAzimuths(inChannels)).also { head = it }
-            val out = replaceOutputBuffer(frames * 4)
-            val frame = FloatArray(inChannels)
+            val out = replaceOutputBuffer(frames * 2 * bytesPerSample)
+            val frame = surroundFrame
             for (f in 0 until frames) {
-                for (c in 0 until inChannels) frame[c] = inputBuffer.getShort() * scale
+                if (isFloat) {
+                    for (c in 0 until inChannels) frame[c] = input.getFloat()
+                } else {
+                    for (c in 0 until inChannels) frame[c] = input.getShort() * scale
+                }
                 renderer.render(frame)
-                out.putShort(toPcm(renderer.left * SurroundGain))
-                out.putShort(toPcm(renderer.right * SurroundGain))
+                if (isFloat) {
+                    out.putFloat(renderer.left * SurroundGain)
+                    out.putFloat(renderer.right * SurroundGain)
+                } else {
+                    out.putShort(toPcm(renderer.left * SurroundGain))
+                    out.putShort(toPcm(renderer.right * SurroundGain))
+                }
             }
             out.flip()
             return
@@ -103,8 +122,15 @@ class SpatialAudioProcessor(private val config: AudioFxConfigProvider) : AudioPr
                 val cf = crossfeed?.takeIf { it.matches(params.cutoffHz, params.feedDb) }
                     ?: Crossfeed(sampleRate, params.cutoffHz, params.feedDb, crossfeed).also { crossfeed = it }
                 for (f in 0 until frames) {
-                    var l = inputBuffer.getShort() * scale
-                    var r = inputBuffer.getShort() * scale
+                    var l: Float
+                    var r: Float
+                    if (isFloat) {
+                        l = input.getFloat()
+                        r = input.getFloat()
+                    } else {
+                        l = input.getShort() * scale
+                        r = input.getShort() * scale
+                    }
                     monoAmount = glide(monoAmount, monoTarget, step)
                     if (monoAmount > 0f) {
                         val mono = (l + r) * 0.5f
@@ -115,8 +141,13 @@ class SpatialAudioProcessor(private val config: AudioFxConfigProvider) : AudioPr
                     cf.feed(l, r)
                     val wetL = cf.outLeft
                     val wetR = cf.outRight
-                    out.putShort(toPcm(l + (wetL - l) * amount))
-                    out.putShort(toPcm(r + (wetR - r) * amount))
+                    if (isFloat) {
+                        out.putFloat(l + (wetL - l) * amount)
+                        out.putFloat(r + (wetR - r) * amount)
+                    } else {
+                        out.putShort(toPcm(l + (wetL - l) * amount))
+                        out.putShort(toPcm(r + (wetR - r) * amount))
+                    }
                 }
             }
             SpatialMode.Speakers -> {
@@ -126,10 +157,17 @@ class SpatialAudioProcessor(private val config: AudioFxConfigProvider) : AudioPr
                         head = it
                         headAngle = angle
                     }
-                val stereo = FloatArray(2)
+                val stereo = stereoFrame
                 for (f in 0 until frames) {
-                    var l = inputBuffer.getShort() * scale
-                    var r = inputBuffer.getShort() * scale
+                    var l: Float
+                    var r: Float
+                    if (isFloat) {
+                        l = input.getFloat()
+                        r = input.getFloat()
+                    } else {
+                        l = input.getShort() * scale
+                        r = input.getShort() * scale
+                    }
                     monoAmount = glide(monoAmount, monoTarget, step)
                     if (monoAmount > 0f) {
                         val mono = (l + r) * 0.5f
@@ -140,8 +178,13 @@ class SpatialAudioProcessor(private val config: AudioFxConfigProvider) : AudioPr
                     stereo[0] = l
                     stereo[1] = r
                     renderer.render(stereo)
-                    out.putShort(toPcm(l + (renderer.left - l) * amount))
-                    out.putShort(toPcm(r + (renderer.right - r) * amount))
+                    if (isFloat) {
+                        out.putFloat(l + (renderer.left - l) * amount)
+                        out.putFloat(r + (renderer.right - r) * amount)
+                    } else {
+                        out.putShort(toPcm(l + (renderer.left - l) * amount))
+                        out.putShort(toPcm(r + (renderer.right - r) * amount))
+                    }
                 }
             }
         }
@@ -182,6 +225,9 @@ class SpatialAudioProcessor(private val config: AudioFxConfigProvider) : AudioPr
             sampleRate = format.sampleRate
             inChannels = format.channelCount
             surround = pendingSurround
+            encoding = format.encoding
+            bytesPerSample = if (encoding == C.ENCODING_PCM_FLOAT) 4 else 2
+            if (surroundFrame.size != inChannels) surroundFrame = FloatArray(inChannels)
         }
         crossfeed?.clear()
         head?.clear()
@@ -196,6 +242,9 @@ class SpatialAudioProcessor(private val config: AudioFxConfigProvider) : AudioPr
         sampleRate = 0
         inChannels = 0
         surround = false
+        encoding = C.ENCODING_INVALID
+        bytesPerSample = 2
+        surroundFrame = FloatArray(0)
         crossfeed = null
         head = null
         headAngle = Float.NaN

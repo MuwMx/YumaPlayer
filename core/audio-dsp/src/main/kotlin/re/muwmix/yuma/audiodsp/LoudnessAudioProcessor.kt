@@ -25,6 +25,8 @@ class LoudnessAudioProcessor(private val config: AudioFxConfigProvider) : AudioP
     private var pendingFormat = AudioProcessor.AudioFormat.NOT_SET
     private var sampleRate = 0
     private var channels = 0
+    private var encoding = C.ENCODING_INVALID
+    private var bytesPerSample = 2
 
     private var buffer: ByteBuffer = EMPTY_BUFFER
     private var outputBuffer: ByteBuffer = EMPTY_BUFFER
@@ -39,7 +41,10 @@ class LoudnessAudioProcessor(private val config: AudioFxConfigProvider) : AudioP
     private var limiterRelease = 0f
 
     override fun configure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
-        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT || inputAudioFormat.channelCount !in 1..2) {
+        if ((inputAudioFormat.encoding != C.ENCODING_PCM_16BIT &&
+                inputAudioFormat.encoding != C.ENCODING_PCM_FLOAT) ||
+            inputAudioFormat.channelCount !in 1..2
+        ) {
             pendingFormat = AudioProcessor.AudioFormat.NOT_SET
             return AudioProcessor.AudioFormat.NOT_SET
         }
@@ -73,8 +78,10 @@ class LoudnessAudioProcessor(private val config: AudioFxConfigProvider) : AudioP
         val boost = params.boostDb.coerceIn(0f, 12f)
         val toggleStep = 1f / (sampleRate * ToggleSeconds)
 
-        val frames = bytes / (2 * channels)
+        val frames = bytes / (bytesPerSample * channels)
         val scale = 1f / 32768f
+        val isFloat = encoding == C.ENCODING_PCM_FLOAT
+        val input = inputBuffer.order(ByteOrder.nativeOrder())
         var deepest = 1f
         var mostReduction = 0f
         var f = 0
@@ -86,8 +93,15 @@ class LoudnessAudioProcessor(private val config: AudioFxConfigProvider) : AudioP
             val targetGain = 10f.pow((boost + makeup + reduction) / 20f)
             val gainStep = (targetGain - gain) / block
             for (b in 0 until block) {
-                val inL = inputBuffer.getShort() * scale
-                val inR = if (channels == 2) inputBuffer.getShort() * scale else inL
+                val inL: Float
+                val inR: Float
+                if (isFloat) {
+                    inL = input.getFloat()
+                    inR = if (channels == 2) input.getFloat() else inL
+                } else {
+                    inL = input.getShort() * scale
+                    inR = if (channels == 2) input.getShort() * scale else inL
+                }
                 val peakIn = max(abs(inL), abs(inR))
                 envelope = if (peakIn > envelope) envelope + (peakIn - envelope) * attack
                 else envelope + (peakIn - envelope) * release
@@ -103,8 +117,13 @@ class LoudnessAudioProcessor(private val config: AudioFxConfigProvider) : AudioP
                 l *= limiterGain
                 r *= limiterGain
 
-                out.putShort(toPcm(inL + (l - inL) * amount))
-                if (channels == 2) out.putShort(toPcm(inR + (r - inR) * amount))
+                if (isFloat) {
+                    out.putFloat(inL + (l - inL) * amount)
+                    if (channels == 2) out.putFloat(inR + (r - inR) * amount)
+                } else {
+                    out.putShort(toPcm(inL + (l - inL) * amount))
+                    if (channels == 2) out.putShort(toPcm(inR + (r - inR) * amount))
+                }
             }
             f += block
         }
@@ -142,6 +161,8 @@ class LoudnessAudioProcessor(private val config: AudioFxConfigProvider) : AudioP
         if (format != AudioProcessor.AudioFormat.NOT_SET) {
             sampleRate = format.sampleRate
             channels = format.channelCount
+            encoding = format.encoding
+            bytesPerSample = if (encoding == C.ENCODING_PCM_FLOAT) 4 else 2
             attack = 1f - exp(-1f / (0.008f * sampleRate))
             release = 1f - exp(-1f / (0.18f * sampleRate))
             limiterRelease = 1f - exp(-1f / (0.08f * sampleRate))
@@ -158,6 +179,8 @@ class LoudnessAudioProcessor(private val config: AudioFxConfigProvider) : AudioP
         pendingFormat = AudioProcessor.AudioFormat.NOT_SET
         sampleRate = 0
         channels = 0
+        encoding = C.ENCODING_INVALID
+        bytesPerSample = 2
     }
 
     companion object {

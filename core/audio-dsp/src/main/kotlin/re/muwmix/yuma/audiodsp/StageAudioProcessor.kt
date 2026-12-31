@@ -23,18 +23,35 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
     private var pendingFormat = AudioProcessor.AudioFormat.NOT_SET
     private var sampleRate = 0
     private var channels = 0
+    private var encoding = C.ENCODING_INVALID
+    private var bytesPerSample = 2
     private var handle = 0L
 
     private var buffer: ByteBuffer = EMPTY_BUFFER
     private var outputBuffer: ByteBuffer = EMPTY_BUFFER
     private var directCopy: ByteBuffer = EMPTY_BUFFER
+    private var nativeOutput: ByteBuffer = EMPTY_BUFFER
     private var inputEnded = false
 
     private var pushed: StageParams? = null
     private var idle = true
 
+    private val slots = Array(StageNativeConstants.ObjectCount) { SourceSlot() }
+    private val sourcePower = FloatArray(StageNativeConstants.Kinds)
+
+    private class SourceSlot {
+        var sourceIdx = 0
+        var gainL = 0f
+        var gainR = 0f
+        var gain = 0f
+    }
+
     override fun configure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
-        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT) return notSet()
+        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT &&
+            inputAudioFormat.encoding != C.ENCODING_PCM_FLOAT
+        ) {
+            return notSet()
+        }
         if (!StageNative.loaded) {
             return if (inputAudioFormat.channelCount == 2) {
                 pendingFormat = inputAudioFormat
@@ -48,7 +65,7 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
             }
             in 3..8 -> if (config.stage.enabled) {
                 pendingFormat = inputAudioFormat
-                AudioProcessor.AudioFormat(inputAudioFormat.sampleRate, 2, C.ENCODING_PCM_16BIT)
+                AudioProcessor.AudioFormat(inputAudioFormat.sampleRate, 2, inputAudioFormat.encoding)
             } else notSet()
             else -> notSet()
         }
@@ -75,11 +92,26 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
                 StageNative.setParams(handle, params.values)
                 pushed = params
             }
-            val frames = bytes / (2 * channels)
+            val frames = bytes / (bytesPerSample * channels)
             if (channels == 2 && idle && !params.enabled) {
                 val out = replaceOutputBuffer(bytes)
                 out.put(inputBuffer)
                 out.flip()
+                return
+            }
+
+            if (encoding == C.ENCODING_PCM_FLOAT) {
+                val source = convertToPcm16(inputBuffer, frames * channels)
+                val native = replaceNativeOutput(frames * 4)
+                idle = StageNative.process(handle, source, 0, native, frames)
+                native.position(0)
+                native.limit(frames * 4)
+                val out = replaceOutputBuffer(frames * 8)
+                val samples = native.order(ByteOrder.nativeOrder())
+                for (i in 0 until frames * 2) out.putFloat(samples.getShort() / 32768f)
+                out.flip()
+                inputBuffer.position(inputBuffer.limit())
+                if (!idle) StageNative.levels(handle, config.stageLevels)
                 return
             }
 
@@ -93,6 +125,16 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
         } else {
             processKotlinFallback(inputBuffer, bytes)
         }
+    }
+
+    private fun convertToPcm16(inputBuffer: ByteBuffer, sampleCount: Int): ByteBuffer {
+        val size = sampleCount * 2
+        if (directCopy.capacity() < size) directCopy = ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder())
+        directCopy.clear()
+        val input = inputBuffer.order(ByteOrder.nativeOrder())
+        for (i in 0 until sampleCount) directCopy.putShort(toPcm(input.getFloat()))
+        directCopy.flip()
+        return directCopy
     }
 
     private fun processKotlinFallback(inputBuffer: ByteBuffer, bytes: Int) {
@@ -111,7 +153,7 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
             return
         }
 
-        val frames = bytes / 4
+        val frames = bytes / (bytesPerSample * 2)
         val values = params.values
         if (values.size < StageNativeConstants.ParamCount) {
             val out = replaceOutputBuffer(bytes)
@@ -131,14 +173,13 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
         val sinYaw = sin(-listenerYaw)
         val directRoomGain = (1f - 0.25f * roomAmount)
 
-        class SourceSlot(val sourceIdx: Int, val gainL: Float, val gainR: Float, val gain: Float)
-        val activeSlots = ArrayList<SourceSlot>(StageNativeConstants.ObjectCount)
+        var activeCount = 0
         val pcmScale = 1f / 32768f
 
         for (source in 0 until StageNativeConstants.Kinds) {
             for (copy in 0 until StageNativeConstants.Copies) {
-                val slot = source * StageNativeConstants.Copies + copy
-                val at = StageNativeConstants.Objects + slot * StageNativeConstants.ObjectStride
+                val slotIndex = source * StageNativeConstants.Copies + copy
+                val at = StageNativeConstants.Objects + slotIndex * StageNativeConstants.ObjectStride
                 val objX = values[at]
                 val objY = values[at + 1]
                 val objZ = values[at + 2]
@@ -162,23 +203,36 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
                 val gainL = (baseL + (1f - baseL) * (objWidth * 0.2f)) * totalG
                 val gainR = (baseR + (1f - baseR) * (objWidth * 0.2f)) * totalG
 
-                activeSlots.add(SourceSlot(source, gainL, gainR, totalG))
+                val slot = slots[activeCount]
+                slot.sourceIdx = source
+                slot.gainL = gainL
+                slot.gainR = gainR
+                slot.gain = totalG
+                activeCount++
             }
         }
 
         val out = replaceOutputBuffer(bytes)
         val input = inputBuffer.order(ByteOrder.nativeOrder())
-        val sourcePower = FloatArray(StageNativeConstants.Kinds)
+        sourcePower.fill(0f)
+        val isFloat = encoding == C.ENCODING_PCM_FLOAT
 
         for (f in 0 until frames) {
-            val inL = input.getShort() * pcmScale
-            val inR = input.getShort() * pcmScale
+            val inL: Float
+            val inR: Float
+            if (isFloat) {
+                inL = input.getFloat()
+                inR = input.getFloat()
+            } else {
+                inL = input.getShort() * pcmScale
+                inR = input.getShort() * pcmScale
+            }
 
             var outL = 0f
             var outR = 0f
 
-            for (i in 0 until activeSlots.size) {
-                val slot = activeSlots[i]
+            for (i in 0 until activeCount) {
+                val slot = slots[i]
                 val s = when (slot.sourceIdx) {
                     StageSource.Vocal.ordinal -> (inL + inR) * 0.5f
                     StageSource.Center.ordinal -> (inL + inR) * 0.5f
@@ -194,10 +248,15 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
                 sourcePower[slot.sourceIdx] += weighted * weighted
             }
 
-            val pcmL = (outL * 32767f).toInt().coerceIn(-32768, 32767).toShort()
-            val pcmR = (outR * 32767f).toInt().coerceIn(-32768, 32767).toShort()
-            out.putShort(pcmL)
-            out.putShort(pcmR)
+            if (isFloat) {
+                out.putFloat(outL)
+                out.putFloat(outR)
+            } else {
+                val pcmL = (outL * 32767f).toInt().coerceIn(-32768, 32767).toShort()
+                val pcmR = (outR * 32767f).toInt().coerceIn(-32768, 32767).toShort()
+                out.putShort(pcmL)
+                out.putShort(pcmR)
+            }
         }
         out.flip()
 
@@ -212,9 +271,18 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
         val size = input.remaining()
         if (directCopy.capacity() < size) directCopy = ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder())
         directCopy.clear()
-        directCopy.put(input.duplicate())
+        directCopy.put(input)
         directCopy.flip()
         return directCopy
+    }
+
+    private fun replaceNativeOutput(size: Int): ByteBuffer {
+        if (nativeOutput.capacity() < size) {
+            nativeOutput = ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder())
+        } else {
+            nativeOutput.clear()
+        }
+        return nativeOutput
     }
 
     private fun replaceOutputBuffer(size: Int): ByteBuffer {
@@ -245,6 +313,8 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
         inputEnded = false
         val format = pendingFormat
         if (format == AudioProcessor.AudioFormat.NOT_SET) return
+        encoding = format.encoding
+        bytesPerSample = if (encoding == C.ENCODING_PCM_FLOAT) 4 else 2
         if (StageNative.loaded) {
             if (handle == 0L || format.sampleRate != sampleRate || format.channelCount != channels) {
                 release()
@@ -269,6 +339,8 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
         pendingFormat = AudioProcessor.AudioFormat.NOT_SET
         sampleRate = 0
         channels = 0
+        encoding = C.ENCODING_INVALID
+        bytesPerSample = 2
     }
 
     private fun release() {

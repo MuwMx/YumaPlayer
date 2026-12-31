@@ -20,6 +20,8 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
     private var pendingFormat = AudioProcessor.AudioFormat.NOT_SET
     private var sampleRate = 0
     private var channels = 0
+    private var encoding = C.ENCODING_INVALID
+    private var bytesPerSample = 2
 
     @Volatile private var design: ParametricEQ? = null
     @Volatile private var designVersion = 0
@@ -64,7 +66,9 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
     fun isEnabled(): Boolean = design != null
 
     override fun configure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
-        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT) {
+        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT &&
+            inputAudioFormat.encoding != C.ENCODING_PCM_FLOAT
+        ) {
             Timber.tag("CustomEqualizer").d(
                 "bypass: unsupported encoding=%d (sampleRate=%d, channels=%d)",
                 inputAudioFormat.encoding,
@@ -112,13 +116,16 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
             outputBuffer.flip()
             return
         }
-        val frames = bytes / (2 * channels)
+        val frames = bytes / (bytesPerSample * channels)
         val count = frames * channels
         ensureWork(count)
-        val scale = 1.0 / 32768.0
-        inputBuffer.asShortBuffer().get(pcm, 0, count)
-        inputBuffer.position(inputBuffer.position() + count * 2)
-        for (i in 0 until count) work[i] = pcm[i] * scale
+        val input = inputBuffer.order(ByteOrder.nativeOrder())
+        if (encoding == C.ENCODING_PCM_FLOAT) {
+            for (i in 0 until count) work[i] = input.getFloat().toDouble()
+        } else {
+            val scale = 1.0 / 32768.0
+            for (i in 0 until count) work[i] = input.getShort() * scale
+        }
         render(frames, replaceOutputBuffer(bytes))
     }
 
@@ -135,25 +142,30 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
 
         if (AudioTap.wanted) AudioTap.write(tapId, work, frames, channels, sampleRate)
 
-        for (i in 0 until count) pcm[i] = toPcm(work[i])
-        out.asShortBuffer().put(pcm, 0, count)
-        out.position(out.position() + count * 2)
+        writeSamples(out, count)
         out.flip()
     }
 
     private fun drainTail() {
         val frames = limiter.latencyFrames
-        val bytes = frames * channels * 2
+        val bytes = frames * channels * bytesPerSample
         val out = replaceOutputBuffer(bytes)
         val count = frames * channels
         ensureWork(count)
         work.fill(0.0)
         limiter.process(work, frames)
-        for (i in 0 until count) pcm[i] = toPcm(work[i])
-        out.asShortBuffer().put(pcm, 0, count)
-        out.position(out.position() + count * 2)
+        writeSamples(out, count)
         out.flip()
         tailPending = false
+    }
+
+    private fun writeSamples(out: ByteBuffer, count: Int) {
+        if (encoding == C.ENCODING_PCM_FLOAT) {
+            for (i in 0 until count) out.putFloat(work[i].toFloat())
+        } else {
+            for (i in 0 until count) pcm[i] = toPcm(work[i])
+            for (i in 0 until count) out.putShort(pcm[i])
+        }
     }
 
     private fun mixFade(frames: Int) {
@@ -242,13 +254,15 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
         tailPending = false
         val format = pendingFormat
         if (format != AudioProcessor.AudioFormat.NOT_SET &&
-            (format.sampleRate != sampleRate || format.channelCount != channels)
+            (format.sampleRate != sampleRate || format.channelCount != channels || format.encoding != encoding)
         ) {
             sampleRate = format.sampleRate
             channels = format.channelCount
+            encoding = format.encoding
+            bytesPerSample = if (encoding == C.ENCODING_PCM_FLOAT) 4 else 2
             bank = null
             builtVersion = -1
-            limiter.configure(sampleRate, channels)
+            limiter.configure(sampleRate, channels, bytesPerSample)
         }
         bank?.reset()
         limiter.reset()
@@ -262,6 +276,8 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
         pendingFormat = AudioProcessor.AudioFormat.NOT_SET
         sampleRate = 0
         channels = 0
+        encoding = C.ENCODING_INVALID
+        bytesPerSample = 2
         bank = null
         builtVersion = -1
         snapNextDesign = true

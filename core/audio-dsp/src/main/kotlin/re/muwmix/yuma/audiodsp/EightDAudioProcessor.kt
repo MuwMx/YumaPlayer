@@ -22,16 +22,24 @@ import kotlin.math.sin
 @UnstableApi
 class EightDAudioProcessor(private val config: AudioFxConfigProvider) : BaseAudioProcessor() {
     private var sampleRate = 0
+    private var encoding = C.ENCODING_INVALID
+    private var frameBytes = 8
     private var phase = 0.0
     private var smoothedEnabled = 0f
     private var smoothedDepth = 0f
 
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
-        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT || inputAudioFormat.channelCount != 2) {
+        if ((inputAudioFormat.encoding != C.ENCODING_PCM_16BIT &&
+                inputAudioFormat.encoding != C.ENCODING_PCM_FLOAT) ||
+            inputAudioFormat.channelCount != 2
+        ) {
             sampleRate = 0
+            encoding = C.ENCODING_INVALID
             return AudioProcessor.AudioFormat.NOT_SET
         }
         sampleRate = inputAudioFormat.sampleRate
+        encoding = inputAudioFormat.encoding
+        frameBytes = if (encoding == C.ENCODING_PCM_FLOAT) 8 else StereoFrameBytes
         return inputAudioFormat
     }
 
@@ -59,29 +67,49 @@ class EightDAudioProcessor(private val config: AudioFxConfigProvider) : BaseAudi
         val speed = settings.rotationSpeedHz.coerceIn(0.05f, 0.5f).toDouble()
         val smoothingStep = 1f / (sampleRate * SmoothingSeconds).coerceAtLeast(1f)
         val output = replaceOutputBuffer(byteCount).order(ByteOrder.nativeOrder())
-        val frameCount = byteCount / StereoFrameBytes
+        val frameCount = byteCount / frameBytes
         val phaseStep = TwoPi * speed / sampleRate
 
-        repeat(frameCount) {
-            val left = input.short.toInt()
-            val right = input.short.toInt()
-            smoothedEnabled = approach(smoothedEnabled, targetEnabled, smoothingStep)
-            smoothedDepth = approach(smoothedDepth, targetDepth, smoothingStep)
+        if (encoding == C.ENCODING_PCM_FLOAT) {
+            repeat(frameCount) {
+                val left = input.float
+                val right = input.float
+                smoothedEnabled = approach(smoothedEnabled, targetEnabled, smoothingStep)
+                smoothedDepth = approach(smoothedDepth, targetDepth, smoothingStep)
 
-            val pan = sin(phase) * smoothedDepth
-            val theta = (pan + 1.0) * PI / 4.0
-            val gainLeft = cos(theta)
-            val gainRight = sin(theta)
-            val processedLeft = left + (left * gainLeft - left) * smoothedEnabled
-            val processedRight = right + (right * gainRight - right) * smoothedEnabled
+                val pan = sin(phase) * smoothedDepth
+                val theta = (pan + 1.0) * PI / 4.0
+                val gainLeft = cos(theta)
+                val gainRight = sin(theta)
+                val processedLeft = left + (left * gainLeft - left) * smoothedEnabled
+                val processedRight = right + (right * gainRight - right) * smoothedEnabled
 
-            output.putShort(
-                processedLeft.roundToInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort(),
-            )
-            output.putShort(
-                processedRight.roundToInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort(),
-            )
-            phase = (phase + phaseStep) % TwoPi
+                output.putFloat(processedLeft.toFloat())
+                output.putFloat(processedRight.toFloat())
+                phase = (phase + phaseStep) % TwoPi
+            }
+        } else {
+            repeat(frameCount) {
+                val left = input.short.toInt()
+                val right = input.short.toInt()
+                smoothedEnabled = approach(smoothedEnabled, targetEnabled, smoothingStep)
+                smoothedDepth = approach(smoothedDepth, targetDepth, smoothingStep)
+
+                val pan = sin(phase) * smoothedDepth
+                val theta = (pan + 1.0) * PI / 4.0
+                val gainLeft = cos(theta)
+                val gainRight = sin(theta)
+                val processedLeft = left + (left * gainLeft - left) * smoothedEnabled
+                val processedRight = right + (right * gainRight - right) * smoothedEnabled
+
+                output.putShort(
+                    processedLeft.roundToInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort(),
+                )
+                output.putShort(
+                    processedRight.roundToInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort(),
+                )
+                phase = (phase + phaseStep) % TwoPi
+            }
         }
         output.put(input)
         output.flip()
@@ -95,6 +123,8 @@ class EightDAudioProcessor(private val config: AudioFxConfigProvider) : BaseAudi
 
     override fun onReset() {
         sampleRate = 0
+        encoding = C.ENCODING_INVALID
+        frameBytes = 8
         phase = 0.0
         smoothedEnabled = 0f
         smoothedDepth = 0f

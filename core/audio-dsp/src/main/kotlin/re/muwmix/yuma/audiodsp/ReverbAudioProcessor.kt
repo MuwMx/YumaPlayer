@@ -21,6 +21,8 @@ class ReverbAudioProcessor(private val config: AudioFxConfigProvider) : AudioPro
     private var pendingFormat = AudioProcessor.AudioFormat.NOT_SET
     private var sampleRate = 0
     private var channels = 0
+    private var encoding = C.ENCODING_INVALID
+    private var bytesPerSample = 2
 
     private var buffer: ByteBuffer = EMPTY_BUFFER
     private var outputBuffer: ByteBuffer = EMPTY_BUFFER
@@ -43,7 +45,10 @@ class ReverbAudioProcessor(private val config: AudioFxConfigProvider) : AudioPro
     private var roomEmpty = true
 
     override fun configure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
-        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT || inputAudioFormat.channelCount !in 1..2) {
+        if ((inputAudioFormat.encoding != C.ENCODING_PCM_16BIT &&
+                inputAudioFormat.encoding != C.ENCODING_PCM_FLOAT) ||
+            inputAudioFormat.channelCount !in 1..2
+        ) {
             pendingFormat = AudioProcessor.AudioFormat.NOT_SET
             return AudioProcessor.AudioFormat.NOT_SET
         }
@@ -70,7 +75,7 @@ class ReverbAudioProcessor(private val config: AudioFxConfigProvider) : AudioPro
             return
         }
         roomEmpty = false
-        val frames = bytes / (2 * channels)
+        val frames = bytes / (bytesPerSample * channels)
 
         val feedback = params.roomSize.coerceIn(0f, 1f) * ScaleRoom + OffsetRoom
         val damp = params.damping.coerceIn(0f, 1f) * ScaleDamp
@@ -95,9 +100,18 @@ class ReverbAudioProcessor(private val config: AudioFxConfigProvider) : AudioPro
         val dMix = (targetMix - mix) * step
 
         val scale = 1f / 32768f
+        val isFloat = encoding == C.ENCODING_PCM_FLOAT
+        val input = inputBuffer.order(ByteOrder.nativeOrder())
         for (f in 0 until frames) {
-            val inL = inputBuffer.getShort() * scale
-            val inR = if (channels == 2) inputBuffer.getShort() * scale else inL
+            val inL: Float
+            val inR: Float
+            if (isFloat) {
+                inL = input.getFloat()
+                inR = if (channels == 2) input.getFloat() else inL
+            } else {
+                inL = input.getShort() * scale
+                inR = if (channels == 2) input.getShort() * scale else inL
+            }
 
             val mono = (inL + inR) * 0.5f
             preDelay[preDelayIndex] = mono
@@ -128,8 +142,13 @@ class ReverbAudioProcessor(private val config: AudioFxConfigProvider) : AudioPro
             val blendL = inL * (1f - mix) * dryGain + revL * mix
             val blendR = inR * (1f - mix) * dryGain + revR * mix
 
-            out.putShort(toPcm(inL + (blendL - inL) * amount))
-            if (channels == 2) out.putShort(toPcm(inR + (blendR - inR) * amount))
+            if (isFloat) {
+                out.putFloat(inL + (blendL - inL) * amount)
+                if (channels == 2) out.putFloat(inR + (blendR - inR) * amount)
+            } else {
+                out.putShort(toPcm(inL + (blendL - inL) * amount))
+                if (channels == 2) out.putShort(toPcm(inR + (blendR - inR) * amount))
+            }
         }
         out.flip()
     }
@@ -186,6 +205,10 @@ class ReverbAudioProcessor(private val config: AudioFxConfigProvider) : AudioPro
         outputBuffer = EMPTY_BUFFER
         inputEnded = false
         val format = pendingFormat
+        if (format != AudioProcessor.AudioFormat.NOT_SET) {
+            encoding = format.encoding
+            bytesPerSample = if (encoding == C.ENCODING_PCM_FLOAT) 4 else 2
+        }
         if (format != AudioProcessor.AudioFormat.NOT_SET &&
             (format.sampleRate != sampleRate || format.channelCount != channels)
         ) {
@@ -210,6 +233,8 @@ class ReverbAudioProcessor(private val config: AudioFxConfigProvider) : AudioPro
         pendingFormat = AudioProcessor.AudioFormat.NOT_SET
         sampleRate = 0
         channels = 0
+        encoding = C.ENCODING_INVALID
+        bytesPerSample = 2
     }
 
     private class Comb(size: Int) {
