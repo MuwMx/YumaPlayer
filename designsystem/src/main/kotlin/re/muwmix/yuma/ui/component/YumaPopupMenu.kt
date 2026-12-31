@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import re.muwmix.yuma.ui.component.glass.FrostTintAlpha
 import re.muwmix.yuma.ui.component.glass.FrostedChromeGlass
 import re.muwmix.yuma.ui.component.glass.GlassState
 import re.muwmix.yuma.ui.component.glass.drawChromeOutline
@@ -125,9 +126,9 @@ fun YumaPopupMenu(
         alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
     )
     val effectiveTintAlpha = if (tokens.bgEffectAlpha != 0.12f) {
-        (ChromeGlassTintAlpha * (tokens.bgEffectAlpha / 0.12f)).coerceIn(0f, 0.95f)
+        (FrostTintAlpha * (tokens.bgEffectAlpha / 0.12f)).coerceIn(0f, 0.95f)
     } else {
-        ChromeGlassTintAlpha
+        FrostTintAlpha
     }
     val chromeOutlineAlpha = (tokens.surfaceBorderAlpha / 0.22f).coerceIn(0f, 1f)
     val fallbackBorderAlpha = (0.35f * (tokens.surfaceBorderAlpha / 0.22f)).coerceIn(0f, 1f)

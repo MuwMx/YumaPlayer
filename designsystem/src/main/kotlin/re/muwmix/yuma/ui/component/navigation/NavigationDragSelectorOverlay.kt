@@ -24,8 +24,8 @@ import re.muwmix.yuma.ui.theme.drawPixelBorder
 import re.muwmix.yuma.ui.theme.drawPixelFill
 import re.muwmix.yuma.ui.theme.rememberYumaPixelActiveSurfaceColor
 
-private const val PillFillAlpha = 0.15f
-private const val PillBorderAlpha = 0.55f
+private const val PillFillAlpha = 0.08f
+private const val PillBorderAlpha = 0.28f
 private val PillBorderWidth = 0.5.dp
 
 @Composable

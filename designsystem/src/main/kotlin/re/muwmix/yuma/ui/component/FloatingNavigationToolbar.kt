@@ -36,6 +36,7 @@ import re.muwmix.yuma.constants.NavigationBarHideMinScale
 import re.muwmix.yuma.constants.NavigationBarHideOffsetY
 import re.muwmix.yuma.constants.NavigationBarInnerPaddingHorizontal
 import re.muwmix.yuma.constants.NavigationBarOverflowPaddingHorizontal
+import re.muwmix.yuma.ui.component.glass.FrostTintAlpha
 import re.muwmix.yuma.ui.component.glass.FrostedChromeGlass
 import re.muwmix.yuma.ui.component.glass.GlassState
 import re.muwmix.yuma.ui.component.glass.drawChromeOutline
@@ -47,8 +48,6 @@ import re.muwmix.yuma.ui.theme.YumaMotion
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
-
-internal const val ChromeGlassTintAlpha = 0.48f
 
 internal object NavBarColors {
     @Composable
@@ -92,9 +91,9 @@ fun FloatingNavigationToolbar(
     val containerColor = NavBarColors.container(pureBlack)
     val fallbackContainerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh
     val effectiveTintAlpha = if (tokens.bgEffectAlpha != 0.12f) {
-        (ChromeGlassTintAlpha * (tokens.bgEffectAlpha / 0.12f)).coerceIn(0f, 0.95f)
+        (FrostTintAlpha * (tokens.bgEffectAlpha / 0.12f)).coerceIn(0f, 0.95f)
     } else {
-        ChromeGlassTintAlpha
+        FrostTintAlpha
     }
     val chromeOutlineAlpha = (tokens.surfaceBorderAlpha / 0.22f).coerceIn(0f, 1f)
     val pixelOuterRadiusDp = tokens.cornerRadiusDp.coerceAtMost(18f)
