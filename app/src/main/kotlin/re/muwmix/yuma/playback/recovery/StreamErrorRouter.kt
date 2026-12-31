@@ -9,18 +9,26 @@ package re.muwmix.yuma.playback.recovery
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.datasource.HttpDataSource
+import io.ktor.client.plugins.ClientRequestException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.R
+import re.muwmix.yuma.auth.YumaAuthLogger
+import re.muwmix.yuma.innertube.PlaybackAuthState
 import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.network.AuthSessionStore
+import re.muwmix.yuma.innertube.network.RotateOutcome
+import re.muwmix.yuma.innertube.network.accountIdentityKey
 import re.muwmix.yuma.spotify.SpotifyPlaceholders
 import re.muwmix.yuma.utils.StreamClientUtils
 import re.muwmix.yuma.utils.YTPlayerUtils
 import re.muwmix.yuma.utils.isLocalMediaId
 import re.muwmix.yuma.utils.reportException
 import timber.log.Timber
+import java.util.concurrent.atomic.AtomicBoolean
 
 class StreamErrorRouter(
     private val scope: CoroutineScope,
@@ -34,6 +42,7 @@ class StreamErrorRouter(
     private val setConsecutivePlaybackErr: (Int) -> Unit = {},
 ) {
     private var lastLoginRecoveryPrompt: Pair<String, Long>? = null
+    private val loginRecoveryCheckInFlight = AtomicBoolean(false)
     private val skippedUnmatched = HashSet<String>()
     private var lastUnmatchedSkipAt = 0L
 
@@ -293,12 +302,116 @@ class StreamErrorRouter(
     ) {
         if (!loginPrompt.isAppInForeground()) return
 
+        val authState = YouTube.currentPlaybackAuthState()
+        if (shouldPromptLoginImmediately(authState)) {
+            if (!claimLoginRecoveryPrompt(mediaId)) return
+            loginPrompt.openLogin(mediaId, targetUrl)
+            return
+        }
+
+        if (!loginRecoveryCheckInFlight.compareAndSet(false, true)) return
+        if (!claimLoginRecoveryPrompt(mediaId)) {
+            loginRecoveryCheckInFlight.set(false)
+            return
+        }
+
+        val requestTag = AuthSessionStore.cookieRotation.captureRequestTag(authState)
+        val accountGeneration = requestTag.generation
+        val accountKey = requestTag.accountKey
+        scope.launch(Dispatchers.IO) {
+            try {
+                val rotateOutcome =
+                    try {
+                        AuthSessionStore.cookieRotation.rotateCookiesIfNeeded(
+                            requestTag = requestTag,
+                            triggerPath = "playback/recovery",
+                            httpStatus = 401,
+                        )
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Throwable) {
+                        RotateOutcome.FAILED_EXCEPTION
+                    }
+
+                val currentAfterRotate = YouTube.currentPlaybackAuthState()
+                val sameAccountAfterRotate =
+                    AuthSessionStore.cookieRotation.currentGeneration() == accountGeneration &&
+                        currentAfterRotate.hasLoginCookie &&
+                        accountIdentityKey(currentAfterRotate) == accountKey
+                if (!sameAccountAfterRotate) {
+                    logLoginRecoveryCheck(
+                        outcome = "${rotateOutcome.name}:stale",
+                        authState = currentAfterRotate,
+                        isWarning = false,
+                    )
+                    return@launch
+                }
+
+                if (rotateOutcome == RotateOutcome.FAILED_EXCEPTION) {
+                    logLoginRecoveryCheck(
+                        outcome = "${rotateOutcome.name}:not_verified",
+                        authState = currentAfterRotate,
+                        isWarning = true,
+                    )
+                    return@launch
+                }
+
+                val accountResult = AuthSessionStore.accountInfo()
+                val verifyFailure = accountResult.exceptionOrNull()
+                if (verifyFailure is CancellationException) throw verifyFailure
+
+                val verified =
+                    when {
+                        accountResult.isSuccess -> "verified"
+                        isConfirmedAuthFailure(verifyFailure) -> "auth_failed"
+                        else -> "verify_failed"
+                    }
+                val currentAfterVerify = YouTube.currentPlaybackAuthState()
+                val sameAccountAfterVerify =
+                    AuthSessionStore.cookieRotation.currentGeneration() == accountGeneration &&
+                        currentAfterVerify.hasLoginCookie &&
+                        accountIdentityKey(currentAfterVerify) == accountKey
+                logLoginRecoveryCheck(
+                    outcome = "${rotateOutcome.name}:$verified",
+                    authState = currentAfterVerify,
+                    isWarning = verified == "auth_failed",
+                )
+                if (verified != "auth_failed" || !sameAccountAfterVerify) return@launch
+
+                withContext(Dispatchers.Main) {
+                    val latestAuthState = YouTube.currentPlaybackAuthState()
+                    val stillSameAccount =
+                        AuthSessionStore.cookieRotation.currentGeneration() == accountGeneration &&
+                            latestAuthState.hasLoginCookie &&
+                            accountIdentityKey(latestAuthState) == accountKey
+                    if (loginPrompt.isAppInForeground() && stillSameAccount) {
+                        loginPrompt.openLogin(mediaId, targetUrl)
+                    }
+                }
+            } finally {
+                loginRecoveryCheckInFlight.set(false)
+            }
+        }
+    }
+
+    private fun claimLoginRecoveryPrompt(mediaId: String): Boolean {
         val now = System.currentTimeMillis()
         val lastPrompt = lastLoginRecoveryPrompt
-        if (lastPrompt?.first == mediaId && now - lastPrompt.second < LOGIN_RECOVERY_DEBOUNCE_MS) return
+        if (lastPrompt?.first == mediaId && now - lastPrompt.second < LOGIN_RECOVERY_DEBOUNCE_MS) return false
         lastLoginRecoveryPrompt = mediaId to now
+        return true
+    }
 
-        loginPrompt.openLogin(mediaId, targetUrl)
+    private fun logLoginRecoveryCheck(
+        outcome: String,
+        authState: PlaybackAuthState,
+        isWarning: Boolean,
+    ) {
+        YumaAuthLogger.log(
+            isWarning,
+            "event=login_recovery_check outcome=$outcome hasCookie=${authState.hasLoginCookie} " +
+                "hasDataSyncId=${!authState.dataSyncId.isNullOrBlank()}",
+        )
     }
 
     private companion object {
@@ -309,4 +422,28 @@ class StreamErrorRouter(
         const val LOGIN_RECOVERY_DEBOUNCE_MS = 10_000L
         const val EXTRACTOR_CACHE_FINGERPRINT_PREFIX = "archivetune_extractor:"
     }
+}
+
+internal fun shouldPromptLoginImmediately(authState: PlaybackAuthState): Boolean =
+    !authState.hasLoginCookie
+
+internal fun isConfirmedAuthFailure(error: Throwable?): Boolean {
+    var current: Throwable? = error
+    var depth = 0
+    while (current != null && depth < 16) {
+        if (current is ClientRequestException) {
+            val status = current.response.status.value
+            if (status == 401 || status == 403) return true
+        }
+        val message = current.message.orEmpty()
+        if (
+            message.contains("UNAUTHENTICATED", ignoreCase = true) ||
+            message.contains("LOGIN_REQUIRED", ignoreCase = true)
+        ) {
+            return true
+        }
+        current = current.cause
+        depth++
+    }
+    return false
 }

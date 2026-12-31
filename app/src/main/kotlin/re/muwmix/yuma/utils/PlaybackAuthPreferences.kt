@@ -10,7 +10,12 @@ import android.content.Context
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import re.muwmix.yuma.auth.YumaAuthLogger
 import re.muwmix.yuma.constants.AccountChannelHandleKey
 import re.muwmix.yuma.constants.AccountEmailKey
 import re.muwmix.yuma.constants.AccountNameKey
@@ -24,6 +29,8 @@ import re.muwmix.yuma.constants.VisitorDataKey
 import re.muwmix.yuma.constants.WebClientPoTokenEnabledKey
 import re.muwmix.yuma.innertube.PlaybackAuthState
 import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.network.AuthSessionStore
+import re.muwmix.yuma.innertube.network.accountIdentityKey
 
 fun Preferences.toPlaybackAuthState(): PlaybackAuthState =
     PlaybackAuthState(
@@ -95,16 +102,39 @@ suspend fun <T> Context.retryWithoutPlaybackLoginContext(block: suspend () -> Re
         return initialResult
     }
 
+    val accountKey = accountIdentityKey(currentAuthState)
+    val accountGeneration = AuthSessionStore.cookieRotation.currentGeneration()
+    YumaAuthLogger.log(
+        false,
+        "event=datasyncid_retry_scoped hasDataSyncId=${!currentAuthState.dataSyncId.isNullOrBlank()}",
+    )
     YouTube.authState = currentAuthState.withoutPlaybackLoginContext()
     YTPlayerUtils.clearPlaybackAuthCaches()
-    dataStore.edit { preferences ->
-        preferences.remove(DataSyncIdKey)
-    }
-    val retryResult = block()
+
+    val retryResult =
+        try {
+            block()
+        } finally {
+            val latest = YouTube.currentPlaybackAuthState()
+            val restoredDataSyncId =
+                latest.dataSyncId?.takeIf { it.isNotBlank() } ?: currentAuthState.dataSyncId
+            val restored = latest.copy(dataSyncId = restoredDataSyncId).normalized()
+            val sameAccount =
+                AuthSessionStore.cookieRotation.currentGeneration() == accountGeneration &&
+                    accountIdentityKey(restored) == accountKey
+            if (sameAccount && restored != latest) {
+                YouTube.authState = restored
+                YTPlayerUtils.clearPlaybackAuthCaches()
+            }
+        }
     if (retryResult.isSuccess) {
         persistPlaybackAuthRepair(
             initialAuthState = currentAuthState,
             repairedAuthState = YouTube.currentPlaybackAuthState(),
+        )
+        scheduleDataSyncIdRefresh(
+            expectedGeneration = accountGeneration,
+            expectedAccountKey = accountKey,
         )
     }
     return retryResult
@@ -124,11 +154,75 @@ private suspend fun Context.persistPlaybackAuthRepair(
         repairedAuthState.dataSyncId
             ?.takeIf { it.isNotBlank() && it != initialAuthState.dataSyncId }
             ?.let { preferences[DataSyncIdKey] = it }
-            ?: run {
-                if (!initialAuthState.dataSyncId.isNullOrBlank() && repairedAuthState.dataSyncId.isNullOrBlank()) {
-                    preferences.remove(DataSyncIdKey)
-                }
-            }
+    }
+}
+
+private fun Context.scheduleDataSyncIdRefresh(
+    expectedGeneration: Long,
+    expectedAccountKey: String,
+) {
+    if (!AuthSessionStore.cookieRotation.canAttemptDataSyncIdRefresh()) return
+    val current = YouTube.currentPlaybackAuthState()
+    if (
+        !current.hasLoginCookie ||
+        AuthSessionStore.cookieRotation.currentGeneration() != expectedGeneration ||
+        accountIdentityKey(current) != expectedAccountKey
+    ) {
+        return
+    }
+    AuthSessionStore.cookieRotation.markDataSyncIdRefreshAttempt()
+
+    CoroutineScope(Dispatchers.IO).launch {
+        val refreshResult = YouTube.accountDataSyncId()
+        val failure = refreshResult.exceptionOrNull()
+        if (failure is CancellationException) throw failure
+        if (failure != null) {
+            val latest = YouTube.currentPlaybackAuthState()
+            YumaAuthLogger.log(
+                true,
+                "event=datasyncid_refresh_fail hasDataSyncId=${!latest.dataSyncId.isNullOrBlank()} reason=${failure::class.simpleName ?: "unknown"}",
+            )
+            return@launch
+        }
+        val refreshed = refreshResult.getOrNull()?.trim()?.takeIf { it.isNotBlank() }
+        if (refreshed == null) {
+            val latest = YouTube.currentPlaybackAuthState()
+            YumaAuthLogger.log(
+                true,
+                "event=datasyncid_refresh_fail hasDataSyncId=${!latest.dataSyncId.isNullOrBlank()} reason=empty",
+            )
+            return@launch
+        }
+
+        val latestBeforeWrite = YouTube.currentPlaybackAuthState()
+        val sameAccount =
+            AuthSessionStore.cookieRotation.currentGeneration() == expectedGeneration &&
+                latestBeforeWrite.hasLoginCookie &&
+                accountIdentityKey(latestBeforeWrite) == expectedAccountKey
+        if (!sameAccount) {
+            YumaAuthLogger.log(
+                true,
+                "event=datasyncid_refresh_fail hasDataSyncId=${!latestBeforeWrite.dataSyncId.isNullOrBlank()} reason=stale",
+            )
+            return@launch
+        }
+
+        dataStore.edit { preferences ->
+            val persisted = preferences.toPlaybackAuthState()
+            if (accountIdentityKey(persisted) != expectedAccountKey) return@edit
+            preferences[DataSyncIdKey] = refreshed
+        }
+
+        val latestAfterWrite = YouTube.currentPlaybackAuthState()
+        if (
+            AuthSessionStore.cookieRotation.currentGeneration() == expectedGeneration &&
+            accountIdentityKey(latestAfterWrite) == expectedAccountKey
+        ) {
+            AuthSessionStore.authState =
+                latestAfterWrite.copy(dataSyncId = refreshed).normalized()
+            YTPlayerUtils.clearPlaybackAuthCaches()
+        }
+        YumaAuthLogger.log(false, "event=datasyncid_refresh_ok hasDataSyncId=true")
     }
 }
 

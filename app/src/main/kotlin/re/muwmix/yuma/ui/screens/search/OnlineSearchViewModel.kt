@@ -16,6 +16,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.ktor.client.plugins.ClientRequestException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
 import java.net.UnknownHostException
@@ -74,7 +75,53 @@ enum class OnlineSearchSort {
 
 enum class SearchLoadError {
     OFFLINE,
+    AUTH_REQUIRED,
     FAILED,
+}
+
+internal fun Throwable.toSearchLoadError(isConnected: Boolean): SearchLoadError {
+    if (!isConnected) return SearchLoadError.OFFLINE
+    if (hasNetworkFailureCause()) return SearchLoadError.OFFLINE
+    if (hasAuthFailureCause()) return SearchLoadError.AUTH_REQUIRED
+    return SearchLoadError.FAILED
+}
+
+private fun Throwable.hasNetworkFailureCause(): Boolean {
+    var cause: Throwable? = this
+    var depth = 0
+    while (cause != null && depth < 16) {
+        if (
+            cause is UnknownHostException ||
+            cause is ConnectException ||
+            cause is NoRouteToHostException
+        ) {
+            return true
+        }
+        cause = cause.cause
+        depth++
+    }
+    return false
+}
+
+private fun Throwable.hasAuthFailureCause(): Boolean {
+    var cause: Throwable? = this
+    var depth = 0
+    while (cause != null && depth < 16) {
+        if (cause is ClientRequestException) {
+            val status = cause.response.status.value
+            if (status == 401 || status == 403) return true
+        }
+        val message = cause.message.orEmpty()
+        if (
+            message.contains("UNAUTHENTICATED", ignoreCase = true) ||
+            message.contains("LOGIN_REQUIRED", ignoreCase = true)
+        ) {
+            return true
+        }
+        cause = cause.cause
+        depth++
+    }
+    return false
 }
 
 @HiltViewModel
@@ -167,21 +214,8 @@ class OnlineSearchViewModel
             }
         }
 
-        private fun Throwable.toSearchLoadError(): SearchLoadError {
-            if (!networkConnectivityObserver.isCurrentlyConnected()) return SearchLoadError.OFFLINE
-            var cause: Throwable? = this
-            while (cause != null) {
-                if (
-                    cause is UnknownHostException ||
-                    cause is ConnectException ||
-                    cause is NoRouteToHostException
-                ) {
-                    return SearchLoadError.OFFLINE
-                }
-                cause = cause.cause
-            }
-            return SearchLoadError.FAILED
-        }
+        private fun Throwable.toSearchLoadError(): SearchLoadError =
+            this.toSearchLoadError(networkConnectivityObserver.isCurrentlyConnected())
 
         fun retry() {
             when (searchEngine.value) {

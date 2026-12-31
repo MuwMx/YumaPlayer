@@ -127,11 +127,13 @@ internal fun OnlineSearchErrorBlock(
         title =
             when (error) {
                 SearchLoadError.OFFLINE -> stringResource(R.string.error_no_internet)
+                SearchLoadError.AUTH_REQUIRED -> stringResource(R.string.error_youtube_auth_required)
                 SearchLoadError.FAILED -> stringResource(R.string.error_unknown)
             },
         mood =
             when (error) {
                 SearchLoadError.OFFLINE -> YumaMood.NoInternet
+                SearchLoadError.AUTH_REQUIRED -> YumaMood.Oops
                 SearchLoadError.FAILED -> YumaMood.Oops
             },
         modifier = modifier,

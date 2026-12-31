@@ -399,6 +399,7 @@
     </plurals>
     <string name="error_no_stream">No stream available</string>
     <string name="error_no_internet">No network connection</string>
+    <string name="error_youtube_auth_required">YouTube session expired. Sign in again.</string>
     <string name="error_timeout">Timeout</string>
     <string name="error_malformed_stream">Source error</string>
     <string name="error_unknown">Unknown error</string>
