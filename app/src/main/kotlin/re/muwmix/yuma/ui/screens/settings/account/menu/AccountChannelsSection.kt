@@ -6,23 +6,39 @@
 
 package re.muwmix.yuma.ui.screens.settings.account.menu
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -48,6 +64,7 @@ internal fun AccountChannelsSection(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     onRetry: () -> Unit = {},
+    onSignInAgain: () -> Unit = {},
 ) {
     when (accountChannelsState) {
         is AccountChannelsState.Loading -> {
@@ -65,24 +82,12 @@ internal fun AccountChannelsSection(
         }
 
         is AccountChannelsState.Error -> {
-            Column(
-                modifier = modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
-            ) {
-                Text(
-                    text = accountChannelsState.message.ifBlank { stringResource(R.string.error_unknown) },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-                YumaButton(
-                    onClick = onRetry,
-                    variant = YumaButtonVariant.Secondary,
-                ) {
-                    Text(text = stringResource(R.string.retry))
-                }
-            }
+            AccountChannelsErrorSection(
+                error = accountChannelsState,
+                onRetry = onRetry,
+                onSignInAgain = onSignInAgain,
+                modifier = modifier,
+            )
         }
 
         is AccountChannelsState.Success -> {
@@ -171,5 +176,142 @@ internal fun AccountChannelsSection(
         }
 
         AccountChannelsState.Empty -> Unit
+    }
+}
+
+@Composable
+private fun AccountChannelsErrorSection(
+    error: AccountChannelsState.Error,
+    onRetry: () -> Unit,
+    onSignInAgain: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val copiedText = stringResource(R.string.copied)
+    val httpLabel = stringResource(R.string.playback_error_http)
+
+    val title: String
+    val message: String
+    when {
+        error.isConfirmedAuthFailure -> {
+            title = stringResource(R.string.account_channels_session_expired_title)
+            message = stringResource(R.string.error_youtube_auth_required)
+        }
+
+        error.isNetworkFailure -> {
+            title = stringResource(R.string.account_channels_network_error_title)
+            message = stringResource(R.string.account_channels_network_error_message)
+        }
+
+        else -> {
+            title = stringResource(R.string.account_channels_load_error_title)
+            message = stringResource(R.string.account_channels_load_error_message)
+        }
+    }
+
+    val hasDetails = error.diagnosticSummary.isNotBlank() ||
+        error.httpStatus != null ||
+        !error.reason.isNullOrBlank()
+    val detailText = remember(error.diagnosticSummary, error.httpStatus, error.reason, httpLabel) {
+        error.diagnosticSummary.takeIf { it.isNotBlank() } ?: buildList {
+            error.httpStatus?.let { add("$httpLabel $it") }
+            error.reason?.takeIf { it.isNotBlank() }?.let { add(it) }
+        }.joinToString("\n")
+    }
+    var detailsExpanded by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceXS)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+        ) {
+            if (error.isConfirmedAuthFailure) {
+                YumaButton(
+                    onClick = onSignInAgain,
+                    variant = YumaButtonVariant.Primary,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(text = stringResource(R.string.sign_in_again))
+                }
+                YumaButton(
+                    onClick = onRetry,
+                    variant = YumaButtonVariant.Secondary,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(text = stringResource(R.string.retry))
+                }
+            } else {
+                YumaButton(
+                    onClick = onRetry,
+                    variant = YumaButtonVariant.Primary,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(text = stringResource(R.string.retry))
+                }
+            }
+        }
+
+        if (hasDetails) {
+            YumaButton(
+                onClick = { detailsExpanded = !detailsExpanded },
+                variant = YumaButtonVariant.Ghost,
+            ) {
+                Text(
+                    text = stringResource(
+                        if (detailsExpanded) R.string.hide_details else R.string.show_details,
+                    ),
+                )
+            }
+
+            if (detailsExpanded) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(SettingsDimensions.RadiusM))
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .padding(SettingsDimensions.SpaceM),
+                    verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+                ) {
+                    Text(
+                        text = detailText,
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 160.dp)
+                            .verticalScroll(rememberScrollState()),
+                    )
+                    YumaButton(
+                        onClick = {
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            clipboard.setPrimaryClip(ClipData.newPlainText(copiedText, detailText))
+                            Toast.makeText(context, copiedText, Toast.LENGTH_SHORT).show()
+                        },
+                        variant = YumaButtonVariant.Secondary,
+                    ) {
+                        Text(text = stringResource(R.string.copy))
+                    }
+                }
+            }
+        }
     }
 }

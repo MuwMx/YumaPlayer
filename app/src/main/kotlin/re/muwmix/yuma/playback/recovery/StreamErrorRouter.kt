@@ -9,7 +9,6 @@ package re.muwmix.yuma.playback.recovery
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.datasource.HttpDataSource
-import io.ktor.client.plugins.ClientRequestException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.R
 import re.muwmix.yuma.auth.YumaAuthLogger
+import re.muwmix.yuma.auth.classifyAuthError
 import re.muwmix.yuma.innertube.PlaybackAuthState
 import re.muwmix.yuma.innertube.YouTube
 import re.muwmix.yuma.innertube.network.AuthSessionStore
@@ -360,13 +360,16 @@ class StreamErrorRouter(
                 val verifyFailure = accountResult.exceptionOrNull()
                 if (verifyFailure is CancellationException) throw verifyFailure
 
+                val currentAfterVerify = YouTube.currentPlaybackAuthState()
                 val verified =
                     when {
                         accountResult.isSuccess -> "verified"
-                        isConfirmedAuthFailure(verifyFailure) -> "auth_failed"
+                        isConfirmedAuthFailure(
+                            verifyFailure,
+                            hasLoginCookie = currentAfterVerify.hasLoginCookie,
+                        ) -> "auth_failed"
                         else -> "verify_failed"
                     }
-                val currentAfterVerify = YouTube.currentPlaybackAuthState()
                 val sameAccountAfterVerify =
                     AuthSessionStore.cookieRotation.currentGeneration() == accountGeneration &&
                         currentAfterVerify.hasLoginCookie &&
@@ -427,23 +430,7 @@ class StreamErrorRouter(
 internal fun shouldPromptLoginImmediately(authState: PlaybackAuthState): Boolean =
     !authState.hasLoginCookie
 
-internal fun isConfirmedAuthFailure(error: Throwable?): Boolean {
-    var current: Throwable? = error
-    var depth = 0
-    while (current != null && depth < 16) {
-        if (current is ClientRequestException) {
-            val status = current.response.status.value
-            if (status == 401 || status == 403) return true
-        }
-        val message = current.message.orEmpty()
-        if (
-            message.contains("UNAUTHENTICATED", ignoreCase = true) ||
-            message.contains("LOGIN_REQUIRED", ignoreCase = true)
-        ) {
-            return true
-        }
-        current = current.cause
-        depth++
-    }
-    return false
-}
+internal fun isConfirmedAuthFailure(
+    error: Throwable?,
+    hasLoginCookie: Boolean = true,
+): Boolean = classifyAuthError(error, hasLoginCookie).isConfirmedAuthFailure

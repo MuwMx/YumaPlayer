@@ -50,14 +50,62 @@ class SearchLoadErrorTest {
     }
 
     @Test
-    fun http401And403MapToAuthRequired() {
+    fun guest403MapsToFailed() {
+        assertEquals(
+            SearchLoadError.FAILED,
+            clientRequestException(HttpStatusCode.Forbidden).toSearchLoadError(isConnected = true),
+        )
+        assertEquals(
+            SearchLoadError.FAILED,
+            clientRequestException(HttpStatusCode.Forbidden)
+                .toSearchLoadError(isConnected = true, hasLoginCookie = false),
+        )
+    }
+
+    @Test
+    fun authenticated403MapsToAuthRequired() {
+        assertEquals(
+            SearchLoadError.AUTH_REQUIRED,
+            clientRequestException(HttpStatusCode.Forbidden)
+                .toSearchLoadError(isConnected = true, hasLoginCookie = true),
+        )
+        assertEquals(
+            SearchLoadError.AUTH_REQUIRED,
+            clientRequestException(
+                HttpStatusCode.Forbidden,
+                """{"error":{"status":"UNAUTHENTICATED"}}""",
+            ).toSearchLoadError(isConnected = true, hasLoginCookie = true),
+        )
+    }
+
+    @Test
+    fun authenticated403WithNonAuthBlockMapsToFailed() {
+        listOf(
+            "<!DOCTYPE html>",
+            "<html><body>consent</body></html>",
+            "unusual traffic",
+            "CAPTCHA",
+            "PROXY_AUTH",
+            "FAILED_PRECONDITION",
+        ).forEach { body ->
+            assertEquals(
+                SearchLoadError.FAILED,
+                clientRequestException(HttpStatusCode.Forbidden, body)
+                    .toSearchLoadError(isConnected = true, hasLoginCookie = true),
+            )
+        }
+    }
+
+    @Test
+    fun http401MapsToAuthRequiredEvenForGuest() {
         assertEquals(
             SearchLoadError.AUTH_REQUIRED,
             clientRequestException(HttpStatusCode.Unauthorized).toSearchLoadError(isConnected = true),
         )
         assertEquals(
             SearchLoadError.AUTH_REQUIRED,
-            clientRequestException(HttpStatusCode.Forbidden).toSearchLoadError(isConnected = true),
+            clientRequestException(HttpStatusCode.Unauthorized)
+                .toSearchLoadError(isConnected = true, hasLoginCookie = false),
         )
         assertEquals(
             SearchLoadError.AUTH_REQUIRED,
@@ -81,6 +129,10 @@ class SearchLoadErrorTest {
         )
         assertEquals(
             SearchLoadError.AUTH_REQUIRED,
+            RuntimeException("outer", RuntimeException("unauthenticated")).toSearchLoadError(isConnected = true),
+        )
+        assertEquals(
+            SearchLoadError.OFFLINE,
             IOException("outer", RuntimeException("unauthenticated")).toSearchLoadError(isConnected = true),
         )
     }

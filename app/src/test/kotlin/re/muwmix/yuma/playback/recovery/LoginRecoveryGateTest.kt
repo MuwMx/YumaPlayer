@@ -40,9 +40,20 @@ class LoginRecoveryGateTest {
     }
 
     @Test
-    fun confirmedAuthFailureDetectsHttp401And403() {
+    fun confirmedAuthFailureDetectsHttp401AndAuthenticated403() {
         assertTrue(isConfirmedAuthFailure(clientRequestException(HttpStatusCode.Unauthorized)))
-        assertTrue(isConfirmedAuthFailure(clientRequestException(HttpStatusCode.Forbidden)))
+        assertTrue(
+            isConfirmedAuthFailure(
+                clientRequestException(HttpStatusCode.Unauthorized),
+                hasLoginCookie = false,
+            ),
+        )
+        assertTrue(
+            isConfirmedAuthFailure(
+                clientRequestException(HttpStatusCode.Forbidden),
+                hasLoginCookie = true,
+            ),
+        )
         assertTrue(
             isConfirmedAuthFailure(
                 IllegalStateException(
@@ -54,10 +65,39 @@ class LoginRecoveryGateTest {
     }
 
     @Test
+    fun guest403IsNotConfirmedAuthFailure() {
+        assertFalse(
+            isConfirmedAuthFailure(
+                clientRequestException(HttpStatusCode.Forbidden),
+                hasLoginCookie = false,
+            ),
+        )
+    }
+
+    @Test
+    fun authenticated403WithNonAuthBlockIsNotConfirmedAuthFailure() {
+        listOf(
+            "<!DOCTYPE html>",
+            "<html><body>consent</body></html>",
+            "unusual traffic",
+            "CAPTCHA",
+            "PROXY_AUTH",
+            "FAILED_PRECONDITION",
+        ).forEach { body ->
+            assertFalse(
+                isConfirmedAuthFailure(
+                    clientRequestException(HttpStatusCode.Forbidden, body),
+                    hasLoginCookie = true,
+                ),
+            )
+        }
+    }
+
+    @Test
     fun confirmedAuthFailureDetectsAuthReasonMessages() {
         assertTrue(isConfirmedAuthFailure(RuntimeException("UNAUTHENTICATED")))
         assertTrue(isConfirmedAuthFailure(RuntimeException("login_required")))
-        assertTrue(isConfirmedAuthFailure(IOException("outer", IllegalStateException("UNAUTHENTICATED"))))
+        assertTrue(isConfirmedAuthFailure(RuntimeException("outer", IllegalStateException("UNAUTHENTICATED"))))
     }
 
     @Test
@@ -111,7 +151,10 @@ class LoginRecoveryGateTest {
         )
     }
 
-    private fun clientRequestException(status: HttpStatusCode): ClientRequestException {
+    private fun clientRequestException(
+        status: HttpStatusCode,
+        body: String = "{}",
+    ): ClientRequestException {
         val url = mockk<Url>(relaxed = true)
         val request =
             mockk<HttpRequest> {
@@ -127,7 +170,7 @@ class LoginRecoveryGateTest {
                 every { this@mockk.call } returns call
                 every { this@mockk.status } returns status
             }
-        return ClientRequestException(response, "{}")
+        return ClientRequestException(response, body)
     }
 
     private companion object {

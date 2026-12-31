@@ -25,8 +25,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
+import re.muwmix.yuma.BuildConfig
 import re.muwmix.yuma.app.init.SplashGate
 import re.muwmix.yuma.auth.SwitchSavedYouTubeAccountUseCase
+import re.muwmix.yuma.auth.YumaAuthLogger
+import re.muwmix.yuma.auth.classifyAuthError
 import re.muwmix.yuma.constants.AccountChannelHandleKey
 import re.muwmix.yuma.constants.AccountEmailKey
 import re.muwmix.yuma.constants.AccountNameKey
@@ -40,6 +43,7 @@ import re.muwmix.yuma.innertube.YouTube
 import re.muwmix.yuma.innertube.models.AccountChannel
 import re.muwmix.yuma.innertube.models.PlaylistItem
 import re.muwmix.yuma.innertube.models.withHighResAvatar
+import re.muwmix.yuma.innertube.network.AuthSessionStore
 import re.muwmix.yuma.innertube.utils.completed
 import re.muwmix.yuma.innertube.utils.hasYouTubeLoginCookie
 import re.muwmix.yuma.utils.SavedAccount
@@ -137,7 +141,7 @@ class HomeAccountCoordinator
                         }.onFailure { error ->
                             Timber.w(error, "Failed to fetch account channels")
                             reportException(error)
-                            _accountChannelsState.value = AccountChannelsState.Error(error.message.orEmpty())
+                            _accountChannelsState.value = buildAccountChannelsError(error)
                         }
                 } catch (e: CancellationException) {
                     _accountChannelsState.value = AccountChannelsState.Empty
@@ -145,9 +149,31 @@ class HomeAccountCoordinator
                 } catch (e: Exception) {
                     Timber.e(e, "Exception fetching account info")
                     reportException(e)
-                    _accountChannelsState.value = AccountChannelsState.Error(e.message.orEmpty())
+                    _accountChannelsState.value = buildAccountChannelsError(e)
                 }
             }
+
+        private fun buildAccountChannelsError(error: Throwable): AccountChannelsState.Error {
+            val authState = YouTube.currentPlaybackAuthState()
+            val classified = classifyAuthError(error, hasLoginCookie = authState.hasLoginCookie)
+            val diagnosticSummary =
+                YumaAuthLogger.formatDiagnosticSummary(
+                    appVersion = BuildConfig.VERSION_NAME,
+                    authState = authState,
+                    proxyMode = AuthSessionStore.proxyMode(),
+                    extraError =
+                        "${error::class.simpleName}: status=${classified.httpStatus ?: "none"} " +
+                            "reason=${classified.reason ?: "none"} ${error.message.orEmpty()}",
+                )
+            return AccountChannelsState.Error(
+                message = YumaAuthLogger.sanitizeDiagnosticText(classified.reason.orEmpty()),
+                isConfirmedAuthFailure = classified.isConfirmedAuthFailure,
+                isNetworkFailure = classified.isNetworkFailure,
+                httpStatus = classified.httpStatus,
+                reason = classified.reason,
+                diagnosticSummary = diagnosticSummary,
+            )
+        }
 
         private fun AccountChannel.toUiModel(): AccountChannelUiModel =
             AccountChannelUiModel(
@@ -235,7 +261,7 @@ class HomeAccountCoordinator
             } catch (e: Exception) {
                 Timber.e(e, "Error switching account channel")
                 reportException(e)
-                _accountChannelsState.value = AccountChannelsState.Error(e.message.orEmpty())
+                _accountChannelsState.value = buildAccountChannelsError(e)
             }
         }
 

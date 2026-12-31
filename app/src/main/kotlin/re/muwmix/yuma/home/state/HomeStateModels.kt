@@ -27,7 +27,12 @@ sealed interface AccountChannelsState {
     data object Empty : AccountChannelsState
 
     data class Error(
-        val message: String,
+        val message: String = "",
+        val isConfirmedAuthFailure: Boolean = false,
+        val isNetworkFailure: Boolean = false,
+        val httpStatus: Int? = null,
+        val reason: String? = null,
+        val diagnosticSummary: String = "",
     ) : AccountChannelsState
 }
 

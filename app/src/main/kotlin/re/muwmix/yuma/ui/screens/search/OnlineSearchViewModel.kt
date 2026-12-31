@@ -16,10 +16,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import io.ktor.client.plugins.ClientRequestException
-import java.net.ConnectException
-import java.net.NoRouteToHostException
-import java.net.UnknownHostException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -39,6 +35,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import re.muwmix.yuma.aicontentfilter.FilterAiContentUseCase
 import re.muwmix.yuma.aicontentfilter.LoadAiContentFilterPolicyUseCase
+import re.muwmix.yuma.auth.classifyAuthError
 import re.muwmix.yuma.constants.HideExplicitKey
 import re.muwmix.yuma.constants.HideVideoKey
 import re.muwmix.yuma.constants.OnlineSearchEngine
@@ -53,6 +50,7 @@ import re.muwmix.yuma.innertube.models.SongItem
 import re.muwmix.yuma.innertube.models.YTItem
 import re.muwmix.yuma.innertube.models.filterExplicit
 import re.muwmix.yuma.innertube.models.filterVideo
+import re.muwmix.yuma.innertube.network.AuthSessionStore
 import re.muwmix.yuma.innertube.pages.SearchSummaryPage
 import re.muwmix.yuma.models.ItemsPage
 import re.muwmix.yuma.spotify.Spotify
@@ -79,49 +77,15 @@ enum class SearchLoadError {
     FAILED,
 }
 
-internal fun Throwable.toSearchLoadError(isConnected: Boolean): SearchLoadError {
+internal fun Throwable.toSearchLoadError(
+    isConnected: Boolean,
+    hasLoginCookie: Boolean = false,
+): SearchLoadError {
     if (!isConnected) return SearchLoadError.OFFLINE
-    if (hasNetworkFailureCause()) return SearchLoadError.OFFLINE
-    if (hasAuthFailureCause()) return SearchLoadError.AUTH_REQUIRED
+    val classified = classifyAuthError(this, hasLoginCookie)
+    if (classified.isNetworkFailure) return SearchLoadError.OFFLINE
+    if (classified.isConfirmedAuthFailure) return SearchLoadError.AUTH_REQUIRED
     return SearchLoadError.FAILED
-}
-
-private fun Throwable.hasNetworkFailureCause(): Boolean {
-    var cause: Throwable? = this
-    var depth = 0
-    while (cause != null && depth < 16) {
-        if (
-            cause is UnknownHostException ||
-            cause is ConnectException ||
-            cause is NoRouteToHostException
-        ) {
-            return true
-        }
-        cause = cause.cause
-        depth++
-    }
-    return false
-}
-
-private fun Throwable.hasAuthFailureCause(): Boolean {
-    var cause: Throwable? = this
-    var depth = 0
-    while (cause != null && depth < 16) {
-        if (cause is ClientRequestException) {
-            val status = cause.response.status.value
-            if (status == 401 || status == 403) return true
-        }
-        val message = cause.message.orEmpty()
-        if (
-            message.contains("UNAUTHENTICATED", ignoreCase = true) ||
-            message.contains("LOGIN_REQUIRED", ignoreCase = true)
-        ) {
-            return true
-        }
-        cause = cause.cause
-        depth++
-    }
-    return false
 }
 
 @HiltViewModel
@@ -215,7 +179,10 @@ class OnlineSearchViewModel
         }
 
         private fun Throwable.toSearchLoadError(): SearchLoadError =
-            this.toSearchLoadError(networkConnectivityObserver.isCurrentlyConnected())
+            this.toSearchLoadError(
+                isConnected = networkConnectivityObserver.isCurrentlyConnected(),
+                hasLoginCookie = AuthSessionStore.hasLoginCookie(),
+            )
 
         fun retry() {
             when (searchEngine.value) {

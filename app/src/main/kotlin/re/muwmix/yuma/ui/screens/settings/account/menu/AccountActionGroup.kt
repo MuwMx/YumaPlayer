@@ -48,16 +48,18 @@ internal fun AccountActionGroup(
     modifier: Modifier = Modifier,
     onLogout: () -> Unit = {},
     onBrowserLogin: () -> Unit = {},
+    canSaveCurrentAccount: Boolean = true,
 ) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
     ) {
         if (isLoggedIn) {
-            val actionsCount = (if (!isCurrentSaved) 1 else 0) + 3
+            val showSaveAction = !isCurrentSaved && canSaveCurrentAccount
+            val actionsCount = (if (showSaveAction) 1 else 0) + 3
             var actionIndex = 0
 
-            if (!isCurrentSaved) {
+            if (showSaveAction) {
                 val currIndex = actionIndex++
                 AccountActionItem(
                     title = stringResource(R.string.save_current_account),

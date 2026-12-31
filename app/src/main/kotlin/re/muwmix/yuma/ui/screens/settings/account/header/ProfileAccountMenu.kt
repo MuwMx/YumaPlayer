@@ -39,6 +39,12 @@ fun ProfileAccountMenu(
 ) {
     if (!expanded) return
 
+    val canSaveCurrentAccount =
+        when (val channelsState = accountChannelsState) {
+            is AccountChannelsState.Error -> !channelsState.isConfirmedAuthFailure
+            else -> true
+        }
+
     AccountMenuSheet(
         onDismissRequest = onDismissRequest,
     ) {
@@ -49,6 +55,10 @@ fun ProfileAccountMenu(
                 onSwitchAccountChannel = onSwitchAccountChannel,
                 onDismissRequest = onDismissRequest,
                 onRetry = onRetryAccountChannels,
+                onSignInAgain = {
+                    onDismissRequest()
+                    onBrowserLogin()
+                },
             )
         }
 
@@ -69,6 +79,7 @@ fun ProfileAccountMenu(
             onDismissRequest = onDismissRequest,
             onLogout = onLogout,
             onBrowserLogin = onBrowserLogin,
+            canSaveCurrentAccount = canSaveCurrentAccount,
         )
     }
 }
