@@ -304,6 +304,7 @@ internal class ServiceTogetherCoordinator(
                         selfParticipantId = pid,
                         roomState = state,
                     )
+                syncTogetherPlaybackSpeedLock(configCollector.togetherSessionState.value)
             } finally {
                 configCollector.togetherApplyingRemote = false
             }

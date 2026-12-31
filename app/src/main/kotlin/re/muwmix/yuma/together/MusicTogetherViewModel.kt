@@ -154,6 +154,7 @@ data class MusicTogetherHostUiModel(
     val allowGuestsToAddTracks: Boolean,
     val allowGuestsToControlPlayback: Boolean,
     val requireHostApprovalToJoin: Boolean,
+    val lockPlaybackSpeed: Boolean,
     val visible: Boolean,
     val startEnabled: Boolean,
     val loading: Boolean,
@@ -277,6 +278,7 @@ class MusicTogetherViewModel
                                     allowGuestsToAddTracks = true,
                                     allowGuestsToControlPlayback = false,
                                     requireHostApprovalToJoin = false,
+                                    lockPlaybackSpeed = true,
                                     lastJoinLink = "",
                                     welcomeShown = false,
                                 ),
@@ -495,6 +497,13 @@ class MusicTogetherViewModel
             pushSettingsToActiveSession(approval = value)
         }
 
+        fun setLockPlaybackSpeed(value: Boolean) {
+            viewModelScope.launch(Dispatchers.IO) {
+                updatePreferences.setLockPlaybackSpeed(value)
+            }
+            pushSettingsToActiveSession(lockPlaybackSpeed = value)
+        }
+
         fun startSession() {
             val model = successModel() ?: return
             if (!model.host.startEnabled) return
@@ -511,6 +520,7 @@ class MusicTogetherViewModel
                         allowGuestsToAddTracks = model.host.allowGuestsToAddTracks,
                         allowGuestsToControlPlayback = model.host.allowGuestsToControlPlayback,
                         requireHostApprovalToJoin = model.host.requireHostApprovalToJoin,
+                        lockPlaybackSpeed = model.host.lockPlaybackSpeed,
                     ),
             )
         }
@@ -593,6 +603,7 @@ class MusicTogetherViewModel
             addTracks: Boolean? = null,
             controlPlayback: Boolean? = null,
             approval: Boolean? = null,
+            lockPlaybackSpeed: Boolean? = null,
         ) {
             val model = successModel() ?: return
             if (!model.status.active || !model.host.visible) return
@@ -601,6 +612,7 @@ class MusicTogetherViewModel
                     allowGuestsToAddTracks = addTracks ?: model.host.allowGuestsToAddTracks,
                     allowGuestsToControlPlayback = controlPlayback ?: model.host.allowGuestsToControlPlayback,
                     requireHostApprovalToJoin = approval ?: model.host.requireHostApprovalToJoin,
+                    lockPlaybackSpeed = lockPlaybackSpeed ?: model.host.lockPlaybackSpeed,
                 ),
             )
         }
@@ -710,6 +722,7 @@ class MusicTogetherViewModel
                     allowGuestsToAddTracks = preferences.allowGuestsToAddTracks,
                     allowGuestsToControlPlayback = preferences.allowGuestsToControlPlayback,
                     requireHostApprovalToJoin = preferences.requireHostApprovalToJoin,
+                    lockPlaybackSpeed = preferences.lockPlaybackSpeed,
                     visible = !isJoinedAsGuest,
                     startEnabled = !isCreatingSessionLoading && !isJoining && !isHosting && state !is TogetherSessionState.Joined,
                     loading = isCreatingSessionLoading,

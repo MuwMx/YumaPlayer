@@ -13,6 +13,7 @@ class VarispeedEffectsStateTest {
 
     @Before
     fun setUp() {
+        VarispeedEffectsState.setSessionLocked(false)
         VarispeedEffectsState.reset()
     }
 
@@ -71,6 +72,81 @@ class VarispeedEffectsStateTest {
 
         assertEquals(VarispeedPresets.SpedUp.effect, VarispeedEffectsState.current)
         assertNull(VarispeedEffectsState.scopedMediaId.value)
+    }
+
+    @Test
+    fun sessionLockPreservesGlobalEffect() {
+        VarispeedEffectsState.applyPreset(VarispeedPresets.SlowedReverb)
+
+        VarispeedEffectsState.setSessionLocked(true)
+
+        assertEquals(VarispeedEffect(), VarispeedEffectsState.current)
+        assertEquals(VarispeedEffect(), VarispeedEffectsState.state.value)
+        assertEquals(true, VarispeedEffectsState.sessionLocked.value)
+        assertEquals(true, VarispeedEffectsState.isSessionLocked)
+
+        VarispeedEffectsState.setSessionLocked(false)
+
+        assertEquals(VarispeedPresets.SlowedReverb.effect, VarispeedEffectsState.current)
+        assertEquals(VarispeedPresets.SlowedReverb.effect, VarispeedEffectsState.state.value)
+        assertEquals(false, VarispeedEffectsState.sessionLocked.value)
+        assertEquals(false, VarispeedEffectsState.isSessionLocked)
+    }
+
+    @Test
+    fun sessionLockIgnoresMutationsAndRestoresOnUnlock() {
+        VarispeedEffectsState.applyPreset(VarispeedPresets.SlowedReverb)
+        VarispeedEffectsState.setTrackScope("track-a", enabled = true)
+
+        VarispeedEffectsState.setSessionLocked(true)
+        VarispeedEffectsState.setEffect(VarispeedPresets.SpedUp.effect)
+        VarispeedEffectsState.applyPreset(VarispeedPresets.SpedUp)
+        VarispeedEffectsState.setTrackScope("track-b", enabled = true)
+        VarispeedEffectsState.reset()
+
+        assertEquals(VarispeedEffect(), VarispeedEffectsState.current)
+        assertEquals(VarispeedEffect(), VarispeedEffectsState.state.value)
+        assertEquals("track-a", VarispeedEffectsState.scopedMediaId.value)
+
+        VarispeedEffectsState.setSessionLocked(false)
+
+        assertEquals(VarispeedPresets.SlowedReverb.effect, VarispeedEffectsState.current)
+        assertEquals(VarispeedPresets.SlowedReverb.effect, VarispeedEffectsState.state.value)
+        assertEquals("track-a", VarispeedEffectsState.scopedMediaId.value)
+    }
+
+    @Test
+    fun sessionLockIgnoresDirectCurrentWrites() {
+        VarispeedEffectsState.applyPreset(VarispeedPresets.SpedUp)
+
+        VarispeedEffectsState.setSessionLocked(true)
+        VarispeedEffectsState.current = VarispeedPresets.Slowed.effect
+
+        assertEquals(VarispeedEffect(), VarispeedEffectsState.current)
+        assertEquals(VarispeedEffect(), VarispeedEffectsState.state.value)
+
+        VarispeedEffectsState.setSessionLocked(false)
+
+        assertEquals(VarispeedPresets.SpedUp.effect, VarispeedEffectsState.current)
+    }
+
+    @Test
+    fun trackChangeDuringLockKeepsOutputDefaultAndRestoresOnUnlock() {
+        VarispeedEffectsState.applyPreset(VarispeedPresets.SpedUp)
+        VarispeedEffectsState.setTrackScope("track-a", enabled = true)
+        VarispeedEffectsState.applyPreset(VarispeedPresets.SlowedReverb)
+
+        VarispeedEffectsState.setSessionLocked(true)
+        VarispeedEffectsState.onTrackChanged("track-b")
+
+        assertEquals(VarispeedEffect(), VarispeedEffectsState.current)
+        assertEquals(VarispeedEffect(), VarispeedEffectsState.state.value)
+        assertNull(VarispeedEffectsState.scopedMediaId.value)
+
+        VarispeedEffectsState.setSessionLocked(false)
+
+        assertEquals(VarispeedEffect(), VarispeedEffectsState.current)
+        assertEquals(VarispeedEffect(), VarispeedEffectsState.state.value)
     }
 
     @Test

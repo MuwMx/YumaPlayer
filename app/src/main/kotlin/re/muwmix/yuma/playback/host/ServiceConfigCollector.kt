@@ -240,6 +240,7 @@ internal class ServiceConfigCollector(
 
     fun resetTogetherSessionState() {
         togetherSessionState.value = TogetherSessionState.Idle
+        re.muwmix.yuma.playback.together.syncTogetherPlaybackSpeedLock(togetherSessionState.value)
     }
 
     suspend fun getOrCreateTogetherClientId(): String {

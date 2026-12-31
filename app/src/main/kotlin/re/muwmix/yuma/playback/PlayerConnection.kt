@@ -29,6 +29,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.firstOrNull
@@ -69,6 +70,8 @@ class PlayerConnection(
     val scope: CoroutineScope,
 ) : Player.Listener {
     val service = binder.service
+    val togetherSessionState: StateFlow<re.muwmix.yuma.together.TogetherSessionState>
+        get() = service.togetherSessionState.asStateFlow()
     val player = service.player
     val localPlayer = service.localPlayer
 

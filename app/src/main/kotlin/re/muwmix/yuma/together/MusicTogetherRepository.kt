@@ -25,6 +25,7 @@ import re.muwmix.yuma.constants.TogetherAllowGuestsToControlPlaybackKey
 import re.muwmix.yuma.constants.TogetherDefaultPortKey
 import re.muwmix.yuma.constants.TogetherDisplayNameKey
 import re.muwmix.yuma.constants.TogetherLastJoinLinkKey
+import re.muwmix.yuma.constants.TogetherLockPlaybackSpeedKey
 import re.muwmix.yuma.constants.TogetherOnlineServersKey
 import re.muwmix.yuma.constants.TogetherRequireHostApprovalToJoinKey
 import re.muwmix.yuma.constants.TogetherWelcomeShownKey
@@ -54,6 +55,7 @@ data class MusicTogetherPreferences(
     val allowGuestsToAddTracks: Boolean,
     val allowGuestsToControlPlayback: Boolean,
     val requireHostApprovalToJoin: Boolean,
+    val lockPlaybackSpeed: Boolean,
     val lastJoinLink: String,
     val welcomeShown: Boolean,
     val onlineServersRaw: String = "",
@@ -84,6 +86,7 @@ class MusicTogetherRepository
                         allowGuestsToAddTracks = preferences[TogetherAllowGuestsToAddTracksKey] ?: true,
                         allowGuestsToControlPlayback = preferences[TogetherAllowGuestsToControlPlaybackKey] ?: false,
                         requireHostApprovalToJoin = preferences[TogetherRequireHostApprovalToJoinKey] ?: false,
+                        lockPlaybackSpeed = preferences[TogetherLockPlaybackSpeedKey] ?: true,
                         lastJoinLink = preferences[TogetherLastJoinLinkKey] ?: "",
                         welcomeShown = preferences[TogetherWelcomeShownKey] ?: false,
                         onlineServersRaw = preferences[TogetherOnlineServersKey] ?: "",
@@ -127,6 +130,12 @@ class MusicTogetherRepository
         suspend fun setRequireHostApprovalToJoin(value: Boolean) {
             context.dataStore.edit { preferences ->
                 preferences[TogetherRequireHostApprovalToJoinKey] = value
+            }
+        }
+
+        suspend fun setLockPlaybackSpeed(value: Boolean) {
+            context.dataStore.edit { preferences ->
+                preferences[TogetherLockPlaybackSpeedKey] = value
             }
         }
 

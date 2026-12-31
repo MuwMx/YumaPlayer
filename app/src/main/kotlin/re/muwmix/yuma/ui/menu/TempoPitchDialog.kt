@@ -17,17 +17,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -46,7 +49,9 @@ import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.component.YumaChip
 import re.muwmix.yuma.ui.component.YumaElasticSlider
 import re.muwmix.yuma.ui.component.YumaGooSwitch
+import re.muwmix.yuma.together.TogetherPlaybackSpeedLockState
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaToggleable
 import java.util.Locale
 import kotlin.math.abs
@@ -55,13 +60,18 @@ import kotlin.math.round
 private const val SliderStep = 0.01f
 
 @Composable
-fun TempoPitchDialog(onDismiss: () -> Unit) {
+fun TempoPitchDialog(
+    onDismiss: () -> Unit,
+    lockState: TogetherPlaybackSpeedLockState = TogetherPlaybackSpeedLockState.Unlocked,
+    onLockedInteraction: (() -> Unit)? = null,
+) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val effect by VarispeedEffectsState.state.collectAsStateWithLifecycle()
     val scopedMediaId by VarispeedEffectsState.scopedMediaId.collectAsStateWithLifecycle()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
     val currentMediaId = mediaMetadata?.id ?: playerConnection.player.currentMediaItem?.mediaId
     val thisTrackOnly = currentMediaId != null && scopedMediaId == currentMediaId
+    val locked = lockState.isLocked
 
     val clearLegacyPlaybackParameters: () -> Unit =
         remember(playerConnection) {
@@ -74,18 +84,26 @@ fun TempoPitchDialog(onDismiss: () -> Unit) {
         }
 
     val applyEffect: (VarispeedEffect) -> Unit =
-        remember(playerConnection, clearLegacyPlaybackParameters) {
+        remember(playerConnection, clearLegacyPlaybackParameters, locked, onLockedInteraction) {
             { updated ->
-                VarispeedEffectsState.setEffect(updated)
-                clearLegacyPlaybackParameters()
+                if (locked) {
+                    onLockedInteraction?.invoke()
+                } else {
+                    VarispeedEffectsState.setEffect(updated)
+                    clearLegacyPlaybackParameters()
+                }
             }
         }
 
     val applyPreset: (VarispeedPreset) -> Unit =
-        remember(playerConnection, clearLegacyPlaybackParameters) {
+        remember(playerConnection, clearLegacyPlaybackParameters, locked, onLockedInteraction) {
             { preset ->
-                VarispeedEffectsState.applyPreset(preset)
-                clearLegacyPlaybackParameters()
+                if (locked) {
+                    onLockedInteraction?.invoke()
+                } else {
+                    VarispeedEffectsState.applyPreset(preset)
+                    clearLegacyPlaybackParameters()
+                }
             }
         }
 
@@ -97,10 +115,15 @@ fun TempoPitchDialog(onDismiss: () -> Unit) {
         dismissButton = {
             YumaButton(
                 onClick = {
-                    VarispeedEffectsState.reset()
-                    clearLegacyPlaybackParameters()
+                    if (locked) {
+                        onLockedInteraction?.invoke()
+                    } else {
+                        VarispeedEffectsState.reset()
+                        clearLegacyPlaybackParameters()
+                    }
                 },
                 variant = YumaButtonVariant.Ghost,
+                enabled = !locked,
             ) {
                 Text(stringResource(R.string.reset))
             }
@@ -121,6 +144,13 @@ fun TempoPitchDialog(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 4.dp),
             ) {
+                if (locked) {
+                    SpeedLockBanner(
+                        lockState = lockState,
+                        onLockedInteraction = onLockedInteraction,
+                    )
+                }
+
                 Column(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.fillMaxWidth(),
@@ -132,7 +162,10 @@ fun TempoPitchDialog(onDismiss: () -> Unit) {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .alpha(if (locked) 0.5f else 1f),
                     ) {
                         VarispeedPresets.All.forEach { preset ->
                             val labelRes = presetLabelRes(preset)
@@ -154,6 +187,7 @@ fun TempoPitchDialog(onDismiss: () -> Unit) {
                     value = effect.speed,
                     valueRange = VarispeedEffect.MIN_SPEED..VarispeedEffect.MAX_SPEED,
                     buttonStep = 0.01f,
+                    enabled = !locked,
                     onValueChange = { speed -> applyEffect(effect.copy(speed = speed)) },
                 )
 
@@ -166,6 +200,7 @@ fun TempoPitchDialog(onDismiss: () -> Unit) {
                     value = effect.reverb,
                     valueRange = VarispeedEffect.MIN_REVERB..VarispeedEffect.MAX_REVERB,
                     buttonStep = 0.05f,
+                    enabled = !locked,
                     onValueChange = { reverb -> applyEffect(effect.copy(reverb = reverb)) },
                 )
 
@@ -178,12 +213,17 @@ fun TempoPitchDialog(onDismiss: () -> Unit) {
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
+                            .alpha(if (currentMediaId != null && !locked) 1f else 0.5f)
                             .yumaToggleable(
                                 value = thisTrackOnly,
-                                enabled = currentMediaId != null,
+                                enabled = currentMediaId != null && !locked,
                                 role = Role.Switch,
                                 onValueChange = { checked ->
-                                    VarispeedEffectsState.setTrackScope(currentMediaId, checked)
+                                    if (locked) {
+                                        onLockedInteraction?.invoke()
+                                    } else {
+                                        VarispeedEffectsState.setTrackScope(currentMediaId, checked)
+                                    }
                                 },
                             )
                             .padding(vertical = 4.dp),
@@ -207,12 +247,50 @@ fun TempoPitchDialog(onDismiss: () -> Unit) {
                     YumaGooSwitch(
                         checked = thisTrackOnly,
                         onCheckedChange = null,
-                        enabled = currentMediaId != null,
+                        enabled = currentMediaId != null && !locked,
                     )
                 }
             }
         },
     )
+}
+
+@Composable
+private fun SpeedLockBanner(
+    lockState: TogetherPlaybackSpeedLockState,
+    onLockedInteraction: (() -> Unit)?,
+) {
+    val noticeRes =
+        when (lockState) {
+            TogetherPlaybackSpeedLockState.LockedAsHost -> R.string.together_speed_pitch_locked_host
+            TogetherPlaybackSpeedLockState.LockedAsGuest -> R.string.together_speed_pitch_locked_guest
+            TogetherPlaybackSpeedLockState.Unlocked -> null
+        } ?: return
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .yumaClickable(onClick = { onLockedInteraction?.invoke() }),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.lock),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                text = stringResource(noticeRes),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
 }
 
 @Composable
@@ -223,6 +301,7 @@ private fun VarispeedParameterControl(
     value: Float,
     valueRange: ClosedFloatingPointRange<Float>,
     buttonStep: Float,
+    enabled: Boolean = true,
     onValueChange: (Float) -> Unit,
 ) {
     Column(
@@ -256,7 +335,7 @@ private fun VarispeedParameterControl(
             modifier = Modifier.fillMaxWidth(),
         ) {
             IconButton(
-                enabled = value > valueRange.start,
+                enabled = enabled && value > valueRange.start,
                 onClick = {
                     onValueChange(snapValue(value - buttonStep, SliderStep, valueRange))
                 },
@@ -275,10 +354,11 @@ private fun VarispeedParameterControl(
                     }
                 },
                 valueRange = valueRange,
+                enabled = enabled,
                 modifier = Modifier.weight(1f),
             )
             IconButton(
-                enabled = value < valueRange.endInclusive,
+                enabled = enabled && value < valueRange.endInclusive,
                 onClick = {
                     onValueChange(snapValue(value + buttonStep, SliderStep, valueRange))
                 },

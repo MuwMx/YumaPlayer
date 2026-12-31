@@ -123,9 +123,16 @@ class VarispeedEffectsAudioProcessor internal constructor(
     private var nativeEnded = false
     private var bypassLogged = false
 
+    private fun resolveEffect(): VarispeedEffect =
+        if (VarispeedEffectsState.isSessionLocked) {
+            VarispeedEffect()
+        } else {
+            (pinnedEffect ?: VarispeedEffectsState.current).sanitized()
+        }
+
     fun effectiveSpeed(): Float {
         if (!bridge.isAvailable || handle == 0L) return 1.0f
-        return (pinnedEffect ?: VarispeedEffectsState.current).sanitized().speed
+        return resolveEffect().speed
     }
 
     override fun configure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
@@ -237,7 +244,7 @@ class VarispeedEffectsAudioProcessor internal constructor(
             sourcePosition = 0
         }
 
-        val effect = (pinnedEffect ?: VarispeedEffectsState.current).sanitized()
+        val effect = resolveEffect()
         val merge = if (hasUnreadOutput()) prepareMergedOutput(buffer.capacity()) else null
         val packed = bridge.process(
             handle = handle,
@@ -274,7 +281,7 @@ class VarispeedEffectsAudioProcessor internal constructor(
             return
         }
         ensureOutputCapacityFrames(MaxNativeInputFrames * 2 + OutputMarginFrames)
-        val effect = (pinnedEffect ?: VarispeedEffectsState.current).sanitized()
+        val effect = resolveEffect()
         val merge = if (hasUnreadOutput()) prepareMergedOutput(buffer.capacity()) else null
         val packed = bridge.process(
             handle = handle,

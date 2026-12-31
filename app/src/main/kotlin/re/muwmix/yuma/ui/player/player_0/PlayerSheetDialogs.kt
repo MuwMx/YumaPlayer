@@ -6,15 +6,20 @@ package re.muwmix.yuma.ui.player.player_0
 
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import re.muwmix.yuma.ui.main.LocalDatabase
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.main.LocalSnackbarHostState
+import re.muwmix.yuma.ui.scaffold.YumaSnackbarVisuals
 import re.muwmix.yuma.MainActivity
 import re.muwmix.yuma.R
 import re.muwmix.yuma.extensions.metadata
@@ -30,6 +35,9 @@ import re.muwmix.yuma.ui.player.player_0.sett.PlayerMenuScreen
 import re.muwmix.yuma.ui.player.queue_0.QueueOptionsMenu
 import re.muwmix.yuma.ui.player.toPlaybackErrorInfo
 import re.muwmix.yuma.ui.screens.login.buildLoginRoute
+import re.muwmix.yuma.together.TogetherPlaybackSpeedLockState
+import re.muwmix.yuma.together.TogetherSessionState
+import re.muwmix.yuma.together.resolveTogetherPlaybackSpeedLock
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.state.QueueUiState
 import re.muwmix.yuma.ui.state.UpdateState
@@ -58,10 +66,42 @@ internal fun PlayerSheetDialogs(
         ?: remember { mutableStateOf<MediaMetadata?>(null) }
     val hasArtistId = mediaMetadata?.artists?.firstOrNull()?.id?.isNotBlank() == true
     val hasAlbumId = mediaMetadata?.album?.id?.isNotBlank() == true
+    val snackbarHostState = LocalSnackbarHostState.current
+    val togetherSessionStateFlow = remember(playerConnection) { playerConnection?.togetherSessionState }
+    val togetherSessionState by togetherSessionStateFlow?.collectAsStateWithLifecycle()
+        ?: remember { mutableStateOf<TogetherSessionState>(TogetherSessionState.Idle) }
+    val speedLockState = remember(togetherSessionState) {
+        resolveTogetherPlaybackSpeedLock(togetherSessionState)
+    }
+    val speedLockedHostMessage = stringResource(R.string.together_speed_pitch_locked_host)
+    val speedLockedGuestMessage = stringResource(R.string.together_speed_pitch_locked_guest)
 
     var showPitchTempoDialog by remember { mutableStateOf(false) }
+    var pendingSpeedLockNotice by remember { mutableStateOf(false) }
     var showAddToPlaylistDialog by remember { mutableStateOf(false) }
     var showQueueAddToPlaylistDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(showPitchTempoDialog) {
+        if (!showPitchTempoDialog && pendingSpeedLockNotice) {
+            pendingSpeedLockNotice = false
+            val message =
+                when (speedLockState) {
+                    TogetherPlaybackSpeedLockState.LockedAsHost -> speedLockedHostMessage
+                    TogetherPlaybackSpeedLockState.LockedAsGuest -> speedLockedGuestMessage
+                    TogetherPlaybackSpeedLockState.Unlocked -> null
+                }
+            if (message != null && snackbarHostState != null) {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showSnackbar(
+                    YumaSnackbarVisuals(
+                        message = message,
+                        duration = SnackbarDuration.Short,
+                        iconRes = R.drawable.lock,
+                    ),
+                )
+            }
+        }
+    }
 
     val playbackError = state.playbackError
     if (playbackError != null) {
@@ -143,7 +183,11 @@ internal fun PlayerSheetDialogs(
     )
 
     if (showPitchTempoDialog) {
-        TempoPitchDialog(onDismiss = { showPitchTempoDialog = false })
+        TempoPitchDialog(
+            onDismiss = { showPitchTempoDialog = false },
+            lockState = speedLockState,
+            onLockedInteraction = { pendingSpeedLockNotice = true },
+        )
     }
 
     if (showAddToPlaylistDialog && state.trackUrl.isNotBlank()) {

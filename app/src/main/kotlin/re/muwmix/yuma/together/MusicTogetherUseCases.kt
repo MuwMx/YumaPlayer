@@ -60,6 +60,10 @@ class UpdateMusicTogetherPreferencesUseCase
             repository.setRequireHostApprovalToJoin(value)
         }
 
+        suspend fun setLockPlaybackSpeed(value: Boolean) {
+            repository.setLockPlaybackSpeed(value)
+        }
+
         suspend fun setLastJoinLink(value: String) {
             repository.setLastJoinLink(value)
         }

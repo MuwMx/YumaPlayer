@@ -12,7 +12,9 @@ import android.widget.Toast
 import androidx.datastore.preferences.core.edit
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import re.muwmix.yuma.audiodsp.VarispeedEffectsState
 import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.together.resolveTogetherPlaybackSpeedLock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -71,7 +73,7 @@ internal fun MusicService.startTogetherHost(
 ) {
     ensureScopesActive()
     scope.launch(SilentHandler) {
-        togetherSessionState.value = re.muwmix.yuma.together.TogetherSessionState.Idle
+        setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Idle)
     }
 
     ioScope.launch(SilentHandler) {
@@ -118,15 +120,14 @@ internal fun MusicService.startTogetherHost(
         configCollector.togetherServer = server
 
         scope.launch(SilentHandler) {
-            togetherSessionState.value =
-                re.muwmix.yuma.together.TogetherSessionState.Hosting(
-                    sessionId = sessionId,
-                    joinLink = joinLink,
-                    localAddressHint = localIp,
-                    port = port,
-                    settings = settings,
-                    roomState = null,
-                )
+            setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Hosting(
+                sessionId = sessionId,
+                joinLink = joinLink,
+                localAddressHint = localIp,
+                port = port,
+                settings = settings,
+                roomState = null,
+            ))
         }
 
         configCollector.togetherBroadcastJob =
@@ -138,15 +139,14 @@ internal fun MusicService.startTogetherHost(
                         scope.launch(SilentHandler) {
                             val hosting = togetherSessionState.value as? re.muwmix.yuma.together.TogetherSessionState.Hosting
                             if (hosting?.sessionId == sessionId) {
-                                togetherSessionState.value =
-                                    hosting.copy(
-                                        settings = server.currentSettings(),
-                                        roomState =
-                                            state.copy(
-                                                participants = server.currentParticipants(),
-                                                settings = server.currentSettings(),
-                                            ),
-                                    )
+                                setTogetherSessionState(hosting.copy(
+                                    settings = server.currentSettings(),
+                                    roomState =
+                                        state.copy(
+                                            participants = server.currentParticipants(),
+                                            settings = server.currentSettings(),
+                                        ),
+                                ))
                             }
                         }
                     }
@@ -181,7 +181,7 @@ internal fun MusicService.startTogetherOnlineHost(
 ) {
     ensureScopesActive()
     scope.launch(SilentHandler) {
-        togetherSessionState.value = re.muwmix.yuma.together.TogetherSessionState.Idle
+        setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Idle)
     }
 
     ioScope.launch(SilentHandler) {
@@ -193,11 +193,10 @@ internal fun MusicService.startTogetherOnlineHost(
                 .baseUrlOrNull(dataStore)
         if (baseUrl == null) {
             scope.launch(SilentHandler) {
-                togetherSessionState.value =
-                    re.muwmix.yuma.together.TogetherSessionState.Error(
-                        message = getString(R.string.together_online_not_configured),
-                        recoverable = true,
-                    )
+                setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Error(
+                    message = getString(R.string.together_online_not_configured),
+                    recoverable = true,
+                ))
             }
             return@launch
         }
@@ -208,11 +207,10 @@ internal fun MusicService.startTogetherOnlineHost(
                 .takeIf { it.isNotBlank() }
         if (togetherToken == null) {
             scope.launch(SilentHandler) {
-                togetherSessionState.value =
-                    re.muwmix.yuma.together.TogetherSessionState.Error(
-                        message = getString(R.string.together_token_missing),
-                        recoverable = true,
-                    )
+                setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Error(
+                    message = getString(R.string.together_token_missing),
+                    recoverable = true,
+                ))
             }
             return@launch
         }
@@ -230,11 +228,10 @@ internal fun MusicService.startTogetherOnlineHost(
                 )
             }.getOrElse { t ->
                 scope.launch(SilentHandler) {
-                    togetherSessionState.value =
-                        re.muwmix.yuma.together.TogetherSessionState.Error(
-                            message = togetherOnlineErrorMessage(t),
-                            recoverable = true,
-                        )
+                    setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Error(
+                        message = togetherOnlineErrorMessage(t),
+                        recoverable = true,
+                    ))
                 }
                 reportException(t)
                 return@launch
@@ -261,13 +258,12 @@ internal fun MusicService.startTogetherOnlineHost(
         configCollector.togetherOnlineHost = onlineHost
 
         scope.launch(SilentHandler) {
-            togetherSessionState.value =
-                re.muwmix.yuma.together.TogetherSessionState.HostingOnline(
-                    sessionId = created.sessionId,
-                    code = created.code,
-                    settings = created.settings,
-                    roomState = null,
-                )
+            setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.HostingOnline(
+                sessionId = created.sessionId,
+                code = created.code,
+                settings = created.settings,
+                roomState = null,
+            ))
         }
 
         val wsUrl =
@@ -277,11 +273,10 @@ internal fun MusicService.startTogetherOnlineHost(
             )
         if (wsUrl == null) {
             scope.launch(SilentHandler) {
-                togetherSessionState.value =
-                    re.muwmix.yuma.together.TogetherSessionState.Error(
-                        message = getString(R.string.together_invalid_server_url),
-                        recoverable = true,
-                    )
+                setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Error(
+                    message = getString(R.string.together_invalid_server_url),
+                    recoverable = true,
+                ))
             }
             ioScope.launch(SilentHandler) { stopTogetherInternal() }
             return@launch
@@ -312,15 +307,14 @@ internal fun MusicService.startTogetherOnlineHost(
                                 togetherSessionState.value as? re.muwmix.yuma.together.TogetherSessionState.HostingOnline
                             if (hosting?.sessionId == created.sessionId) {
                                 val currentSettings = onlineHost.currentSettings()
-                                togetherSessionState.value =
-                                    hosting.copy(
-                                        settings = currentSettings,
-                                        roomState =
-                                            state.copy(
-                                                participants = onlineHost.currentParticipants(),
-                                                settings = currentSettings,
-                                            ),
-                                    )
+                                setTogetherSessionState(hosting.copy(
+                                    settings = currentSettings,
+                                    roomState =
+                                        state.copy(
+                                            participants = onlineHost.currentParticipants(),
+                                            settings = currentSettings,
+                                        ),
+                                ))
                             }
                         }
                     }
@@ -340,19 +334,17 @@ internal fun MusicService.joinTogether(
             .decode(rawLink)
     if (joinInfo == null) {
         scope.launch(SilentHandler) {
-            togetherSessionState.value =
-                re.muwmix.yuma.together.TogetherSessionState.Error(
-                    message = getString(R.string.invalid_link),
-                    recoverable = true,
-                )
+            setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Error(
+                message = getString(R.string.invalid_link),
+                recoverable = true,
+            ))
         }
         return
     }
 
     scope.launch(SilentHandler) {
-        togetherSessionState.value =
-            re.muwmix.yuma.together.TogetherSessionState
-                .Joining(joinInfo.toDeepLink())
+        setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState
+            .Joining(joinInfo.toDeepLink()))
     }
 
     ioScope.launch(SilentHandler) {
@@ -405,13 +397,12 @@ internal fun MusicService.joinTogether(
                                             shuffleEnabled = false,
                                             sentAtElapsedRealtimeMs = android.os.SystemClock.elapsedRealtime(),
                                         )
-                                    togetherSessionState.value =
-                                        re.muwmix.yuma.together.TogetherSessionState.Joined(
-                                            role = re.muwmix.yuma.together.TogetherRole.Guest,
-                                            sessionId = joinInfo.sessionId,
-                                            selfParticipantId = event.welcome.participantId,
-                                            roomState = initial,
-                                        )
+                                    setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Joined(
+                                        role = re.muwmix.yuma.together.TogetherRole.Guest,
+                                        sessionId = joinInfo.sessionId,
+                                        selfParticipantId = event.welcome.participantId,
+                                        roomState = initial,
+                                    ))
                                 }
                             }
                             startTogetherHeartbeat(joinInfo.sessionId, client)
@@ -448,11 +439,10 @@ internal fun MusicService.joinTogether(
                         is re.muwmix.yuma.together.TogetherClientEvent.JoinDecision -> {
                             if (!event.decision.approved) {
                                 scope.launch(SilentHandler) {
-                                    togetherSessionState.value =
-                                        re.muwmix.yuma.together.TogetherSessionState.Error(
-                                            message = getString(R.string.not_allowed),
-                                            recoverable = true,
-                                        )
+                                    setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Error(
+                                        message = getString(R.string.not_allowed),
+                                        recoverable = true,
+                                    ))
                                 }
                                 ioScope.launch(SilentHandler) { stopTogetherInternal() }
                             }
@@ -482,11 +472,10 @@ internal fun MusicService.joinTogether(
 
                                 else -> {
                                     scope.launch(SilentHandler) {
-                                        togetherSessionState.value =
-                                            re.muwmix.yuma.together.TogetherSessionState.Error(
-                                                message = event.message,
-                                                recoverable = true,
-                                            )
+                                        setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Error(
+                                            message = event.message,
+                                            recoverable = true,
+                                        ))
                                     }
                                     ioScope.launch(SilentHandler) { stopTogetherInternal() }
                                 }
@@ -504,11 +493,10 @@ internal fun MusicService.joinTogether(
 
                         is re.muwmix.yuma.together.TogetherClientEvent.Error -> {
                             scope.launch(SilentHandler) {
-                                togetherSessionState.value =
-                                    re.muwmix.yuma.together.TogetherSessionState.Error(
-                                        message = event.message,
-                                        recoverable = true,
-                                    )
+                                setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Error(
+                                    message = event.message,
+                                    recoverable = true,
+                                ))
                             }
                             ioScope.launch(SilentHandler) { stopTogetherInternal() }
                         }
@@ -518,18 +506,17 @@ internal fun MusicService.joinTogether(
                             if (current is re.muwmix.yuma.together.TogetherSessionState.Idle) return@collect
                             scope.launch(SilentHandler) {
                                 val currentState = togetherSessionState.value
-                                togetherSessionState.value =
-                                    re.muwmix.yuma.together.TogetherSessionState.Error(
-                                        message =
-                                            if (currentState is re.muwmix.yuma.together.TogetherSessionState.Joined &&
-                                                currentState.role is re.muwmix.yuma.together.TogetherRole.Guest
-                                            ) {
-                                                getString(R.string.together_host_left_session)
-                                            } else {
-                                                getString(R.string.network_unavailable)
-                                            },
-                                        recoverable = true,
-                                    )
+                                setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Error(
+                                    message =
+                                        if (currentState is re.muwmix.yuma.together.TogetherSessionState.Joined &&
+                                            currentState.role is re.muwmix.yuma.together.TogetherRole.Guest
+                                        ) {
+                                            getString(R.string.together_host_left_session)
+                                        } else {
+                                            getString(R.string.network_unavailable)
+                                        },
+                                    recoverable = true,
+                                ))
                             }
                             ioScope.launch(SilentHandler) { stopTogetherInternal() }
                         }
@@ -549,19 +536,17 @@ internal fun MusicService.joinTogetherOnline(
     val trimmedCode = code.trim()
     if (trimmedCode.isBlank()) {
         scope.launch(SilentHandler) {
-            togetherSessionState.value =
-                re.muwmix.yuma.together.TogetherSessionState.Error(
-                    message = getString(R.string.invalid_code),
-                    recoverable = true,
-                )
+            setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Error(
+                message = getString(R.string.invalid_code),
+                recoverable = true,
+            ))
         }
         return
     }
 
     scope.launch(SilentHandler) {
-        togetherSessionState.value =
-            re.muwmix.yuma.together.TogetherSessionState
-                .JoiningOnline(trimmedCode)
+        setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState
+            .JoiningOnline(trimmedCode))
     }
 
     ioScope.launch(SilentHandler) {
@@ -573,11 +558,10 @@ internal fun MusicService.joinTogetherOnline(
                 .baseUrlOrNull(dataStore)
         if (baseUrl == null) {
             scope.launch(SilentHandler) {
-                togetherSessionState.value =
-                    re.muwmix.yuma.together.TogetherSessionState.Error(
-                        message = getString(R.string.together_online_not_configured),
-                        recoverable = true,
-                    )
+                setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Error(
+                    message = getString(R.string.together_online_not_configured),
+                    recoverable = true,
+                ))
             }
             return@launch
         }
@@ -588,11 +572,10 @@ internal fun MusicService.joinTogetherOnline(
                 .takeIf { it.isNotBlank() }
         if (togetherToken == null) {
             scope.launch(SilentHandler) {
-                togetherSessionState.value =
-                    re.muwmix.yuma.together.TogetherSessionState.Error(
-                        message = getString(R.string.together_token_missing),
-                        recoverable = true,
-                    )
+                setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Error(
+                    message = getString(R.string.together_token_missing),
+                    recoverable = true,
+                ))
             }
             return@launch
         }
@@ -604,11 +587,10 @@ internal fun MusicService.joinTogetherOnline(
             runCatching { api.resolveCode(trimmedCode) }
                 .getOrElse { t ->
                     scope.launch(SilentHandler) {
-                        togetherSessionState.value =
-                            re.muwmix.yuma.together.TogetherSessionState.Error(
-                                message = togetherOnlineErrorMessage(t),
-                                recoverable = true,
-                            )
+                        setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Error(
+                            message = togetherOnlineErrorMessage(t),
+                            recoverable = true,
+                        ))
                     }
                     reportException(t)
                     return@launch
@@ -662,13 +644,12 @@ internal fun MusicService.joinTogetherOnline(
                                             shuffleEnabled = false,
                                             sentAtElapsedRealtimeMs = android.os.SystemClock.elapsedRealtime(),
                                         )
-                                    togetherSessionState.value =
-                                        re.muwmix.yuma.together.TogetherSessionState.Joined(
-                                            role = re.muwmix.yuma.together.TogetherRole.Guest,
-                                            sessionId = resolved.sessionId,
-                                            selfParticipantId = event.welcome.participantId,
-                                            roomState = initial,
-                                        )
+                                    setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Joined(
+                                        role = re.muwmix.yuma.together.TogetherRole.Guest,
+                                        sessionId = resolved.sessionId,
+                                        selfParticipantId = event.welcome.participantId,
+                                        roomState = initial,
+                                    ))
                                 }
                             }
                             startTogetherHeartbeat(resolved.sessionId, client)
@@ -705,11 +686,10 @@ internal fun MusicService.joinTogetherOnline(
                         is re.muwmix.yuma.together.TogetherClientEvent.JoinDecision -> {
                             if (!event.decision.approved) {
                                 scope.launch(SilentHandler) {
-                                    togetherSessionState.value =
-                                        re.muwmix.yuma.together.TogetherSessionState.Error(
-                                            message = getString(R.string.not_allowed),
-                                            recoverable = true,
-                                        )
+                                    setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Error(
+                                        message = getString(R.string.not_allowed),
+                                        recoverable = true,
+                                    ))
                                 }
                                 ioScope.launch(SilentHandler) { stopTogetherInternal() }
                             }
@@ -739,11 +719,10 @@ internal fun MusicService.joinTogetherOnline(
 
                                 else -> {
                                     scope.launch(SilentHandler) {
-                                        togetherSessionState.value =
-                                            re.muwmix.yuma.together.TogetherSessionState.Error(
-                                                message = event.message,
-                                                recoverable = true,
-                                            )
+                                        setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Error(
+                                            message = event.message,
+                                            recoverable = true,
+                                        ))
                                     }
                                     ioScope.launch(SilentHandler) { stopTogetherInternal() }
                                 }
@@ -761,11 +740,10 @@ internal fun MusicService.joinTogetherOnline(
 
                         is re.muwmix.yuma.together.TogetherClientEvent.Error -> {
                             scope.launch(SilentHandler) {
-                                togetherSessionState.value =
-                                    re.muwmix.yuma.together.TogetherSessionState.Error(
-                                        message = event.message,
-                                        recoverable = true,
-                                    )
+                                setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Error(
+                                    message = event.message,
+                                    recoverable = true,
+                                ))
                             }
                             ioScope.launch(SilentHandler) { stopTogetherInternal() }
                         }
@@ -775,18 +753,17 @@ internal fun MusicService.joinTogetherOnline(
                             if (current is re.muwmix.yuma.together.TogetherSessionState.Idle) return@collect
                             scope.launch(SilentHandler) {
                                 val currentState = togetherSessionState.value
-                                togetherSessionState.value =
-                                    re.muwmix.yuma.together.TogetherSessionState.Error(
-                                        message =
-                                            if (currentState is re.muwmix.yuma.together.TogetherSessionState.Joined &&
-                                                currentState.role is re.muwmix.yuma.together.TogetherRole.Guest
-                                            ) {
-                                                getString(R.string.together_host_left_session)
-                                            } else {
-                                                getString(R.string.network_unavailable)
-                                            },
-                                        recoverable = true,
-                                    )
+                                setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Error(
+                                    message =
+                                        if (currentState is re.muwmix.yuma.together.TogetherSessionState.Joined &&
+                                            currentState.role is re.muwmix.yuma.together.TogetherRole.Guest
+                                        ) {
+                                            getString(R.string.together_host_left_session)
+                                        } else {
+                                            getString(R.string.network_unavailable)
+                                        },
+                                    recoverable = true,
+                                ))
                             }
                             ioScope.launch(SilentHandler) { stopTogetherInternal() }
                         }
@@ -801,11 +778,10 @@ internal fun MusicService.joinTogetherOnline(
             )
         if (wsUrl == null) {
             scope.launch(SilentHandler) {
-                togetherSessionState.value =
-                    re.muwmix.yuma.together.TogetherSessionState.Error(
-                        message = getString(R.string.together_invalid_server_url),
-                        recoverable = true,
-                    )
+                setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Error(
+                    message = getString(R.string.together_invalid_server_url),
+                    recoverable = true,
+                ))
             }
             ioScope.launch(SilentHandler) { stopTogetherInternal() }
             return@launch
@@ -823,9 +799,18 @@ internal fun MusicService.joinTogetherOnline(
 internal fun MusicService.leaveTogether() {
     ensureScopesActive()
     scope.launch(SilentHandler) {
-        togetherSessionState.value = re.muwmix.yuma.together.TogetherSessionState.Idle
+        setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Idle)
     }
     ioScope.launch(SilentHandler) { stopTogetherInternal() }
+}
+
+internal fun MusicService.setTogetherSessionState(state: re.muwmix.yuma.together.TogetherSessionState) {
+    togetherSessionState.value = state
+    syncTogetherPlaybackSpeedLock(state)
+}
+
+internal fun syncTogetherPlaybackSpeedLock(state: re.muwmix.yuma.together.TogetherSessionState) {
+    VarispeedEffectsState.setSessionLocked(resolveTogetherPlaybackSpeedLock(state).isLocked)
 }
 
 internal fun MusicService.updateTogetherSettings(settings: re.muwmix.yuma.together.TogetherRoomSettings) {
@@ -835,6 +820,20 @@ internal fun MusicService.updateTogetherSettings(settings: re.muwmix.yuma.togeth
     ioScope.launch(SilentHandler) {
         server?.updateSettings(settings)
         onlineHost?.updateSettings(settings)
+    }
+    scope.launch(SilentHandler) {
+        when (val current = togetherSessionState.value) {
+            is re.muwmix.yuma.together.TogetherSessionState.Hosting ->
+                setTogetherSessionState(current.copy(settings = settings))
+
+            is re.muwmix.yuma.together.TogetherSessionState.HostingOnline ->
+                setTogetherSessionState(current.copy(settings = settings))
+
+            is re.muwmix.yuma.together.TogetherSessionState.Joined ->
+                setTogetherSessionState(current.copy(roomState = current.roomState.copy(settings = settings)))
+
+            else -> syncTogetherPlaybackSpeedLock(current)
+        }
     }
 }
 
@@ -1011,11 +1010,10 @@ internal suspend fun MusicService.handleTogetherHostEvent(
         is re.muwmix.yuma.together.TogetherServerEvent.Error -> {
             val current = togetherSessionState.value
             if (current is re.muwmix.yuma.together.TogetherSessionState.Idle) return
-            togetherSessionState.value =
-                re.muwmix.yuma.together.TogetherSessionState.Error(
-                    message = event.message,
-                    recoverable = true,
-                )
+            setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Error(
+                message = event.message,
+                recoverable = true,
+            ))
             ioScope.launch(SilentHandler) { stopTogetherInternal() }
         }
 
@@ -1046,57 +1044,54 @@ internal fun MusicService.handleTogetherHostTransferred(participantId: String) {
         when (val current = togetherSessionState.value) {
             is re.muwmix.yuma.together.TogetherSessionState.Hosting -> {
                 val roomState = current.roomState?.let { markTogetherHostParticipant(it, participantId) }
-                togetherSessionState.value =
-                    re.muwmix.yuma.together.TogetherSessionState.Joined(
-                        role =
-                            if (participantId == configCollector.togetherHostId) {
-                                re.muwmix.yuma.together.TogetherRole.Host
-                            } else {
-                                re.muwmix.yuma.together.TogetherRole.Guest
-                            },
-                        sessionId = current.sessionId,
-                        selfParticipantId = configCollector.togetherHostId,
-                        roomState =
-                            roomState
-                                ?: re.muwmix.yuma.together.TogetherRoomState(
-                                    sessionId = current.sessionId,
-                                    hostId = participantId,
-                                ),
-                    )
+                setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Joined(
+                    role =
+                        if (participantId == configCollector.togetherHostId) {
+                            re.muwmix.yuma.together.TogetherRole.Host
+                        } else {
+                            re.muwmix.yuma.together.TogetherRole.Guest
+                        },
+                    sessionId = current.sessionId,
+                    selfParticipantId = configCollector.togetherHostId,
+                    roomState =
+                        roomState
+                            ?: re.muwmix.yuma.together.TogetherRoomState(
+                                sessionId = current.sessionId,
+                                hostId = participantId,
+                            ),
+                ))
             }
 
             is re.muwmix.yuma.together.TogetherSessionState.HostingOnline -> {
                 val roomState = current.roomState?.let { markTogetherHostParticipant(it, participantId) }
-                togetherSessionState.value =
-                    re.muwmix.yuma.together.TogetherSessionState.Joined(
-                        role =
-                            if (participantId == configCollector.togetherHostId) {
-                                re.muwmix.yuma.together.TogetherRole.Host
-                            } else {
-                                re.muwmix.yuma.together.TogetherRole.Guest
-                            },
-                        sessionId = current.sessionId,
-                        selfParticipantId = configCollector.togetherHostId,
-                        roomState =
-                            roomState
-                                ?: re.muwmix.yuma.together.TogetherRoomState(
-                                    sessionId = current.sessionId,
-                                    hostId = participantId,
-                                ),
-                    )
+                setTogetherSessionState(re.muwmix.yuma.together.TogetherSessionState.Joined(
+                    role =
+                        if (participantId == configCollector.togetherHostId) {
+                            re.muwmix.yuma.together.TogetherRole.Host
+                        } else {
+                            re.muwmix.yuma.together.TogetherRole.Guest
+                        },
+                    sessionId = current.sessionId,
+                    selfParticipantId = configCollector.togetherHostId,
+                    roomState =
+                        roomState
+                            ?: re.muwmix.yuma.together.TogetherRoomState(
+                                sessionId = current.sessionId,
+                                hostId = participantId,
+                            ),
+                ))
             }
 
             is re.muwmix.yuma.together.TogetherSessionState.Joined -> {
-                togetherSessionState.value =
-                    current.copy(
-                        role =
-                            if (current.selfParticipantId == participantId) {
-                                re.muwmix.yuma.together.TogetherRole.Host
-                            } else {
-                                re.muwmix.yuma.together.TogetherRole.Guest
-                            },
-                        roomState = markTogetherHostParticipant(current.roomState, participantId),
-                    )
+                setTogetherSessionState(current.copy(
+                    role =
+                        if (current.selfParticipantId == participantId) {
+                            re.muwmix.yuma.together.TogetherRole.Host
+                        } else {
+                            re.muwmix.yuma.together.TogetherRole.Guest
+                        },
+                    roomState = markTogetherHostParticipant(current.roomState, participantId),
+                ))
             }
 
             else -> {

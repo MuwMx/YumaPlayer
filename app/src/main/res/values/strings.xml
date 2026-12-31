@@ -1185,6 +1185,10 @@
     <string name="together_allow_guests_add">Guests can add songs</string>
     <string name="together_allow_guests_control">Guests can control playback</string>
     <string name="together_require_approval">Require approval</string>
+    <string name="together_lock_playback_speed_title">Lock speed and pitch</string>
+    <string name="together_lock_playback_speed_subtitle">Keep playback speed and pitch fixed at normal while in a session</string>
+    <string name="together_speed_pitch_locked_host">Speed and pitch are locked during this session. Turn off the lock in Music Together settings to adjust.</string>
+    <string name="together_speed_pitch_locked_guest">Speed and pitch are locked by the host during Music Together.</string>
     <string name="together_lan">LAN</string>
     <string name="together_online">Online</string>
     <string name="together_join_link">Link</string>

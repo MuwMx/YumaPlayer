@@ -70,6 +70,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -157,7 +158,7 @@ fun MusicTogetherScreen(
     val useSupportingPane = windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
     val deniedMessage = stringResource(R.string.together_local_network_permission_denied)
     var pendingLanAction by remember { mutableStateOf<PendingLanAction?>(null) }
-    var hasRequestedLocalNetwork by remember { mutableStateOf(false) }
+    var hasRequestedLocalNetwork by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(playerConnection?.service) {
         viewModel.attachService(playerConnection?.service)
@@ -840,7 +841,7 @@ private fun HostControlsCard(
                 onClick = { viewModel.setHostModeOnline(true) },
             )
         }
-        val rowCount = 5
+        val rowCount = 6
         var rowIndex = 0
         Column(verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentGap)) {
             SettingsRow(
@@ -886,6 +887,15 @@ private fun HostControlsCard(
                 position = yumaSegmentPosition(rowIndex, rowCount),
                 index = rowIndex++,
                 onCheckedChange = viewModel::setAllowGuestsToControlPlayback,
+            )
+            ToggleRow(
+                iconResId = R.drawable.speed,
+                titleResId = R.string.together_lock_playback_speed_title,
+                subtitleResId = R.string.together_lock_playback_speed_subtitle,
+                checked = host.lockPlaybackSpeed,
+                position = yumaSegmentPosition(rowIndex, rowCount),
+                index = rowIndex++,
+                onCheckedChange = viewModel::setLockPlaybackSpeed,
             )
             ToggleRow(
                 iconResId = R.drawable.lock,
@@ -1398,6 +1408,7 @@ private fun ToggleRow(
     position: YumaSegmentPosition,
     index: Int,
     onCheckedChange: (Boolean) -> Unit,
+    @StringRes subtitleResId: Int? = null,
 ) {
     val groupPosition =
         when (position) {
@@ -1413,6 +1424,7 @@ private fun ToggleRow(
     ) {
         SwitchPreference(
             title = { Text(text = stringResource(titleResId)) },
+            description = subtitleResId?.let { stringResource(it) },
             icon = {
                 Icon(
                     painter = painterResource(iconResId),

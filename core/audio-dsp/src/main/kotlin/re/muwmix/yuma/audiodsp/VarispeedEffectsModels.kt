@@ -65,16 +65,24 @@ object VarispeedEffectsState {
     private val lock = Any()
     private val _state = MutableStateFlow(VarispeedEffect())
     private val _scopedMediaId = MutableStateFlow<String?>(null)
+    private val _sessionLocked = MutableStateFlow(false)
 
     @Volatile
     private var globalEffect: VarispeedEffect = VarispeedEffect()
 
     @Volatile
-    var current: VarispeedEffect = VarispeedEffect()
+    private var activeEffect: VarispeedEffect = VarispeedEffect()
+
+    @Volatile
+    private var sessionLockedFlag: Boolean = false
+
+    var current: VarispeedEffect
+        get() = if (sessionLockedFlag) VarispeedEffect() else activeEffect
         set(value) {
             synchronized(lock) {
+                if (sessionLockedFlag) return
                 val sanitized = value.sanitized()
-                field = sanitized
+                activeEffect = sanitized
                 _state.value = sanitized
                 if (_scopedMediaId.value == null) {
                     globalEffect = sanitized
@@ -89,30 +97,48 @@ object VarispeedEffectsState {
 
     val scopedMediaId: StateFlow<String?> = _scopedMediaId.asStateFlow()
 
+    val sessionLocked: StateFlow<Boolean> = _sessionLocked.asStateFlow()
+
+    val isSessionLocked: Boolean
+        get() = sessionLockedFlag
+
     val isCurrentTrackOnly: Boolean
         get() = _scopedMediaId.value != null
 
+    fun setSessionLocked(locked: Boolean) {
+        synchronized(lock) {
+            sessionLockedFlag = locked
+            _sessionLocked.value = locked
+            _state.value = if (locked) VarispeedEffect() else activeEffect
+        }
+    }
+
     fun setEffect(effect: VarispeedEffect) {
         synchronized(lock) {
+            if (sessionLockedFlag) return
             current = effect
         }
     }
 
     fun applyPreset(preset: VarispeedPreset) {
         synchronized(lock) {
+            if (sessionLockedFlag) return
             current = preset.effect
         }
     }
 
     fun setTrackScope(mediaId: String?, enabled: Boolean) {
         synchronized(lock) {
+            if (sessionLockedFlag) return
             if (enabled && !mediaId.isNullOrBlank()) {
                 _scopedMediaId.value = mediaId
                 // Track-only mode must reset to Original on exit even if a preset was active before.
                 globalEffect = VarispeedEffect()
             } else {
                 _scopedMediaId.value = null
-                current = globalEffect.sanitized()
+                val sanitized = globalEffect.sanitized()
+                activeEffect = sanitized
+                _state.value = sanitized
             }
         }
     }
@@ -123,17 +149,20 @@ object VarispeedEffectsState {
             // Unknown media id is not evidence of a track change; keep the active scope.
             if (mediaId != null && mediaId != scoped) {
                 _scopedMediaId.value = null
-                current = globalEffect.sanitized()
+                val sanitized = globalEffect.sanitized()
+                activeEffect = sanitized
+                _state.value = if (sessionLockedFlag) VarispeedEffect() else sanitized
             }
         }
     }
 
     fun reset() {
         synchronized(lock) {
+            if (sessionLockedFlag) return
             _scopedMediaId.value = null
             val plain = VarispeedEffect()
             globalEffect = plain
-            current = plain
+            activeEffect = plain
             _state.value = plain
             outputVolume = 1.0f
         }
