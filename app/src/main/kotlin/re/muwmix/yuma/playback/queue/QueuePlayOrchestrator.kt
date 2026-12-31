@@ -25,6 +25,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import re.muwmix.yuma.aicontentfilter.AiContentFilterPolicy
 import re.muwmix.yuma.aicontentfilter.FilterAiContentUseCase
 import re.muwmix.yuma.aicontentfilter.LoadAiContentFilterPolicyUseCase
 import re.muwmix.yuma.constants.AutoLoadMoreKey
@@ -418,22 +419,28 @@ internal class QueuePlayOrchestrator(
                     } else {
                         null
                     }
-                val initialStatus = withContext(ioDispatcher) {
+                val preloadMediaId =
+                    if (queue.preloadItem != null && !isPreloadBlocked) {
+                        queue.preloadItem!!.toMediaItem().mediaId
+                    } else {
+                        null
+                    }
+                val filteredInitialStatus = withContext(ioDispatcher) {
                     val dislikedIds = dislikeStore?.loadExpandedDislikedIds(database).orEmpty()
-                    queue
-                        .getInitialStatus()
-                        .filterExplicit(hideExplicit)
-                        .filterVideo(hideVideo)
-                        .filterBlockedArtists(blockedIds, blockedNames)
-                        .filterDisliked(dislikedIds)
-                        .let { status ->
-                            if (aiPolicy != null && filterAiContent != null) {
-                                status.filterAiContent { metadata -> filterAiContent.matchesMediaMetadata(metadata, aiPolicy) }
-                            } else {
-                                status
-                            }
-                        }
+                    filterInitialStatusWithPreloadReason(
+                        rawStatus = queue.getInitialStatus(),
+                        preloadMediaId = preloadMediaId,
+                        hideExplicit = hideExplicit,
+                        hideVideo = hideVideo,
+                        blockedIds = blockedIds,
+                        blockedNames = blockedNames,
+                        dislikedIds = dislikedIds,
+                        aiPolicy = aiPolicy,
+                        filterAiContent = filterAiContent,
+                    )
                 }
+                val initialStatus = filteredInitialStatus.status
+                val preloadDropReason = filteredInitialStatus.preloadDropReason
                 if (re.muwmix.yuma.BuildConfig.DEBUG) {
                     PlaybackTiming.log(
                         "QUEUE_IO_END", attemptId = attemptId,
@@ -448,14 +455,17 @@ internal class QueuePlayOrchestrator(
                 queueOriginRoute = initialStatus.originRoute
                 queueHolder.queueOriginRoute = initialStatus.originRoute
                 if (initialStatus.items.isEmpty()) {
-                    if (queue.preloadItem != null && !isPreloadBlocked) {
-                        delegate.clearMediaItems()
-                        delegate.stop()
+                    if (preloadMediaId != null) {
+                        Timber.tag("Queue").d(
+                            "preloadItem preserved alone: mediaId=%s reason=%s",
+                            preloadMediaId,
+                            preloadDropReason ?: "empty_filtered_status",
+                        )
+                    } else {
+                        return@launch
                     }
-                    return@launch
                 }
-                if (queue.preloadItem != null && !isPreloadBlocked) {
-                    val preloadMediaId = queue.preloadItem!!.toMediaItem().mediaId
+                if (preloadMediaId != null) {
                     val candidateIndex = initialStatus.mediaItemIndex
                     val preloadIndexInItems =
                         if (candidateIndex in initialStatus.items.indices && initialStatus.items[candidateIndex].mediaId == preloadMediaId) {
@@ -467,60 +477,45 @@ internal class QueuePlayOrchestrator(
 
                     val wasEndedBeforeAdd = delegate.getPlaybackState() == androidx.media3.common.Player.STATE_ENDED && delegate.isPlayWhenReady()
 
+                    val before: List<MediaItem>
+                    val after: List<MediaItem>
                     if (preloadIndexInItems >= 0) {
-                        val before = initialStatus.items.subList(0, preloadIndexInItems)
-                        val after = initialStatus.items.subList(preloadIndexInItems + 1, initialStatus.items.size)
-                        if (before.isNotEmpty()) {
-                            delegate.addMediaItems(0, before)
-                        }
+                        before = initialStatus.items.subList(0, preloadIndexInItems)
+                        after = initialStatus.items.subList(preloadIndexInItems + 1, initialStatus.items.size)
+                    } else {
+                        Timber.tag("Queue").d(
+                            "preloadItem preserved at index 0: mediaId=%s reason=%s remainingItems=%d",
+                            preloadMediaId,
+                            preloadDropReason ?: "unknown",
+                            initialStatus.items.size,
+                        )
+                        before = emptyList()
+                        after = initialStatus.items
+                    }
+                    if (before.isNotEmpty()) {
+                        delegate.addMediaItems(0, before)
+                    }
+                    if (after.isNotEmpty()) {
+                        delegate.addMediaItems(after)
+                    }
+                    if (delegate.isShuffleModeEnabled()) {
+                        applyCurrentFirstShuffleOrder()
+                    }
+                    if (wasEndedBeforeAdd) {
                         if (after.isNotEmpty()) {
-                            delegate.addMediaItems(after)
-                        }
-                        if (delegate.isShuffleModeEnabled()) {
-                            applyCurrentFirstShuffleOrder()
-                        }
-                        if (wasEndedBeforeAdd) {
-                            if (after.isNotEmpty()) {
-                                delegate.seekToNext()
-                                delegate.prepare()
-                                delegate.setPlayWhenReady(playWhenReady)
-                            } else if (queue.hasNextPage() || queue.hasPendingContextItems) {
-                                followUpAction = FollowUpAction.TriggerPaginationEnded
-                            } else if (dataStore.get(AutoLoadMoreKey, true) &&
-                                !delegate.isSuppressAutoPlayback() &&
-                                delegate.getRepeatMode() == androidx.media3.common.Player.REPEAT_MODE_OFF
-                            ) {
-                                followUpAction = FollowUpAction.InfiniteQueue
-                            }
-                        } else {
-                            val remaining = delegate.getMediaItemCount() - delegate.getCurrentMediaItemIndex()
-                            if (queue.isContextQueue && remaining <= 5 && (queue.hasNextPage() || queue.hasPendingContextItems)) {
-                                followUpAction = FollowUpAction.TriggerPaginationNearEnd
-                            }
+                            delegate.seekToNext()
+                            delegate.prepare()
+                            delegate.setPlayWhenReady(playWhenReady)
+                        } else if (queue.hasNextPage() || queue.hasPendingContextItems) {
+                            followUpAction = FollowUpAction.TriggerPaginationEnded
+                        } else if (dataStore.get(AutoLoadMoreKey, true) &&
+                            !delegate.isSuppressAutoPlayback() &&
+                            delegate.getRepeatMode() == androidx.media3.common.Player.REPEAT_MODE_OFF
+                        ) {
+                            followUpAction = FollowUpAction.InfiniteQueue
                         }
                     } else {
-                        val items = initialStatus.items
-                        val index = initialStatus.mediaItemIndex
-
-                        if (re.muwmix.yuma.BuildConfig.DEBUG) {
-                            PlaybackTiming.log(
-                                "MEDIA_ITEMS_SET", attemptId = attemptId,
-                                mediaId = items.getOrNull(index)?.mediaId,
-                                extra = "count=${items.size} index=$index",
-                            )
-                            PlaybackTiming.log("PREPARE_CALLED", attemptId = attemptId)
-                        }
-                        delegate.setMediaItems(items, index, initialStatus.position)
-                        delegate.prepare()
-                        if (re.muwmix.yuma.BuildConfig.DEBUG) {
-                            PlaybackTiming.log("PLAY_REQUESTED", attemptId = attemptId, extra = "playWhenReady=$playWhenReady")
-                        }
-                        delegate.setPlayWhenReady(playWhenReady)
-                        if (delegate.isShuffleModeEnabled()) {
-                            applyCurrentFirstShuffleOrder()
-                        }
-                        val safeIndex = index.coerceIn(0, items.lastIndex)
-                        val remaining = items.size - 1 - safeIndex
+                        val remaining = delegate.getMediaItemCount() - delegate.getCurrentMediaItemIndex()
                         if (queue.isContextQueue && remaining <= 5 && (queue.hasNextPage() || queue.hasPendingContextItems)) {
                             followUpAction = FollowUpAction.TriggerPaginationNearEnd
                         }
@@ -595,4 +590,52 @@ internal class QueuePlayOrchestrator(
         const val SHUFFLE_EXPANSION_POLL_MS = 200L
         const val MAX_EMPTY_SHUFFLE_EXPANSION_BATCHES = 3
     }
+}
+
+internal data class FilteredInitialStatus(
+    val status: Queue.Status,
+    val preloadDropReason: String?,
+)
+
+internal fun filterInitialStatusWithPreloadReason(
+    rawStatus: Queue.Status,
+    preloadMediaId: String?,
+    hideExplicit: Boolean,
+    hideVideo: Boolean,
+    blockedIds: Set<String>,
+    blockedNames: Set<String>,
+    dislikedIds: Set<String>,
+    aiPolicy: AiContentFilterPolicy?,
+    filterAiContent: FilterAiContentUseCase?,
+): FilteredInitialStatus {
+    var preloadDropReason: String? = null
+    if (preloadMediaId != null && rawStatus.items.none { it.mediaId == preloadMediaId }) {
+        preloadDropReason = "missing_from_initial_status"
+    }
+    val afterExplicit = rawStatus.filterExplicit(hideExplicit)
+    if (preloadDropReason == null && preloadMediaId != null && afterExplicit.items.none { it.mediaId == preloadMediaId }) {
+        preloadDropReason = "explicit"
+    }
+    val afterVideo = afterExplicit.filterVideo(hideVideo)
+    if (preloadDropReason == null && preloadMediaId != null && afterVideo.items.none { it.mediaId == preloadMediaId }) {
+        preloadDropReason = "video"
+    }
+    val afterBlocked = afterVideo.filterBlockedArtists(blockedIds, blockedNames)
+    if (preloadDropReason == null && preloadMediaId != null && afterBlocked.items.none { it.mediaId == preloadMediaId }) {
+        preloadDropReason = "blocked_artist"
+    }
+    val afterDisliked = afterBlocked.filterDisliked(dislikedIds)
+    if (preloadDropReason == null && preloadMediaId != null && afterDisliked.items.none { it.mediaId == preloadMediaId }) {
+        preloadDropReason = "disliked"
+    }
+    val afterAi =
+        if (aiPolicy != null && filterAiContent != null) {
+            afterDisliked.filterAiContent { metadata -> filterAiContent.matchesMediaMetadata(metadata, aiPolicy) }
+        } else {
+            afterDisliked
+        }
+    if (preloadDropReason == null && preloadMediaId != null && afterAi.items.none { it.mediaId == preloadMediaId }) {
+        preloadDropReason = "ai_content"
+    }
+    return FilteredInitialStatus(afterAi, preloadDropReason)
 }
