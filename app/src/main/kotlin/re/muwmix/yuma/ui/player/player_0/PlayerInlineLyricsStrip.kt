@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -68,6 +69,7 @@ internal fun PlayerInlineLyricsStrip(
     lyricsSyncOffset: Int,
     visible: Boolean,
     enabled: Boolean = true,
+    playbackSpeed: Float = 1f,
     onOpenLyrics: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -93,6 +95,7 @@ internal fun PlayerInlineLyricsStrip(
     }
 
     val progressMs by playbackProgress.collectAsStateWithLifecycle()
+    val latestPlaybackSpeed by rememberUpdatedState(playbackSpeed)
     var smoothProgressMs by remember(trackId) { mutableLongStateOf(progressMs) }
     var animFrameNanos by remember(trackId) { mutableLongStateOf(0L) }
 
@@ -104,9 +107,13 @@ internal fun PlayerInlineLyricsStrip(
         while (true) {
             withFrameNanos { frameNanos ->
                 animFrameNanos = frameNanos
-                val elapsedMs = (frameNanos - anchorNanos) / 1_000_000L
-                if (elapsedMs in 0..1000L) {
-                    smoothProgressMs = anchorMs + elapsedMs
+                val elapsedNanos = frameNanos - anchorNanos
+                if (elapsedNanos in 0L..1_000_000_000L) {
+                    smoothProgressMs = interpolateLyricsProgressMs(
+                        anchorMs = anchorMs,
+                        elapsedNanos = elapsedNanos,
+                        playbackSpeed = latestPlaybackSpeed,
+                    )
                 }
             }
         }

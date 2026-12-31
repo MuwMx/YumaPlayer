@@ -37,12 +37,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.audiodsp.VarispeedEffectsState
 import re.muwmix.yuma.constants.AppLanguageKey
 import re.muwmix.yuma.constants.SYSTEM_DEFAULT
 import re.muwmix.yuma.ui.ParsedLyricsState
 import re.muwmix.yuma.ui.component.LocalMenuState
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.component.shareLyricsAsText
+import re.muwmix.yuma.ui.player.player_0.effectivePlaybackSpeed
 import re.muwmix.yuma.utils.rememberPreference
 
 val LocalParsedLyrics = staticCompositionLocalOf<StateFlow<ParsedLyricsState>?> { null }
@@ -66,6 +68,7 @@ fun LyricsEnhanced(
 
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
     val playbackParameters by playerConnection.playbackParameters.collectAsState()
+    val varispeedEffect by VarispeedEffectsState.state.collectAsStateWithLifecycle()
     val isPlaying by playerConnection.isPlaying.collectAsState()
 
     val styleState = rememberLyricsStyleState(
@@ -187,7 +190,7 @@ fun LyricsEnhanced(
         currentPositionProvider = { sliderPositionProvider() ?: player.currentPosition },
         isPlaying = isPlaying && isReadyToParse && isLyricsVisible,
         isWordSynced = yumaDocument.isWordSynced,
-        playbackSpeed = playbackParameters.speed,
+        playbackSpeed = effectivePlaybackSpeed(playbackParameters.speed, varispeedEffect.speed),
         syncOffsetMs = lyricsSyncOffset,
         sessionKey = lyricsSessionKey,
         animationsDisabled = animationsDisabled,

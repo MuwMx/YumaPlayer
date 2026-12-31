@@ -44,6 +44,7 @@ private:
 
     void RebuildKernel(float ratio);
     void Compact();
+    void AppendDrainSilence();
 
     std::array<float, kKernelSize> kernel_{};
     std::vector<float> history_;
@@ -55,6 +56,7 @@ private:
 
     double pos_ = 0.0;
     int drainEnd_ = 0;
+    int drainSilenceRemaining_ = 0;
     bool draining_ = false;
 
     bool kernelBuilt_ = false;

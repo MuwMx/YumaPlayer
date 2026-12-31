@@ -11,11 +11,88 @@ import timber.log.Timber
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
+internal interface VarispeedNativeBridge {
+    val isAvailable: Boolean
+
+    fun create(): Long
+
+    fun configure(handle: Long, sampleRate: Int, channels: Int, maxInputFrames: Int)
+
+    fun reset(handle: Long)
+
+    fun destroy(handle: Long)
+
+    fun process(
+        handle: Long,
+        inputBuf: ByteBuffer,
+        inputPos: Int,
+        inputFrames: Int,
+        outputBuf: ByteBuffer,
+        outputPos: Int,
+        maxOutputFrames: Int,
+        encoding: Int,
+        speed: Float,
+        reverb: Float,
+        volume: Float,
+        isEndOfStream: Boolean,
+    ): Long
+}
+
 @UnstableApi
-class VarispeedEffectsAudioProcessor : AudioProcessor {
+class VarispeedEffectsAudioProcessor internal constructor(
+    bridge: VarispeedNativeBridge?,
+) : AudioProcessor {
+
+    constructor() : this(null)
 
     @Volatile
     var pinnedEffect: VarispeedEffect? = null
+
+    private val bridge: VarispeedNativeBridge = bridge ?: object : VarispeedNativeBridge {
+        override val isAvailable: Boolean get() = nativeLoaded
+
+        override fun create(): Long = if (nativeLoaded) nativeCreate() else 0L
+
+        override fun configure(handle: Long, sampleRate: Int, channels: Int, maxInputFrames: Int) {
+            nativeConfigure(handle, sampleRate, channels, maxInputFrames)
+        }
+
+        override fun reset(handle: Long) {
+            nativeReset(handle)
+        }
+
+        override fun destroy(handle: Long) {
+            nativeDestroy(handle)
+        }
+
+        override fun process(
+            handle: Long,
+            inputBuf: ByteBuffer,
+            inputPos: Int,
+            inputFrames: Int,
+            outputBuf: ByteBuffer,
+            outputPos: Int,
+            maxOutputFrames: Int,
+            encoding: Int,
+            speed: Float,
+            reverb: Float,
+            volume: Float,
+            isEndOfStream: Boolean,
+        ): Long = nativeProcess(
+            handle,
+            inputBuf,
+            inputPos,
+            inputFrames,
+            outputBuf,
+            outputPos,
+            maxOutputFrames,
+            encoding,
+            speed,
+            reverb,
+            volume,
+            isEndOfStream,
+        )
+    }
 
     companion object {
         private const val MaxNativeInputFrames = 16_384
@@ -38,12 +115,18 @@ class VarispeedEffectsAudioProcessor : AudioProcessor {
 
     private var buffer: ByteBuffer = EmptyBuffer
     private var staging: ByteBuffer = EmptyBuffer
+    private var mergeBuffer: ByteBuffer = EmptyBuffer
     private var outputBuffer: ByteBuffer = EmptyBuffer
     private var bufferCapacityFrames = 0
 
     private var inputEnded = false
     private var nativeEnded = false
     private var bypassLogged = false
+
+    fun effectiveSpeed(): Float {
+        if (!bridge.isAvailable || handle == 0L) return 1.0f
+        return (pinnedEffect ?: VarispeedEffectsState.current).sanitized().speed
+    }
 
     override fun configure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
         if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT &&
@@ -69,26 +152,27 @@ class VarispeedEffectsAudioProcessor : AudioProcessor {
         outputBuffer = EmptyBuffer
         buffer = EmptyBuffer
         staging = EmptyBuffer
+        mergeBuffer = EmptyBuffer
         bufferCapacityFrames = 0
 
-        if (!nativeLoaded) {
+        if (!bridge.isAvailable) {
             logBypass("native library yuma_analysis unavailable, bypassing varispeed effects")
             return inputAudioFormat
         }
         bypassLogged = false
 
         if (handle == 0L) {
-            handle = nativeCreate()
+            handle = bridge.create()
         }
         if (handle != 0L) {
-            nativeConfigure(handle, sampleRate, channels, MaxNativeInputFrames)
+            bridge.configure(handle, sampleRate, channels, MaxNativeInputFrames)
             ensureOutputCapacityFrames(MaxNativeInputFrames * 2 + OutputMarginFrames)
         }
         return inputAudioFormat
     }
 
     override fun isActive(): Boolean =
-        nativeLoaded && pendingFormat != AudioProcessor.AudioFormat.NOT_SET
+        bridge.isAvailable && pendingFormat != AudioProcessor.AudioFormat.NOT_SET
 
     override fun queueInput(inputBuffer: ByteBuffer) {
         val remaining = inputBuffer.remaining()
@@ -102,14 +186,27 @@ class VarispeedEffectsAudioProcessor : AudioProcessor {
             return
         }
 
-        if (!nativeLoaded || handle == 0L) {
+        if (!bridge.isAvailable || handle == 0L) {
             logBypass("native processor unavailable, copying audio unfiltered")
-            val frames = (remaining + bytesPerFrame - 1) / bytesPerFrame
+            val maxFrames = Int.MAX_VALUE / bytesPerFrame
+            val frames = ((remaining.toLong() + bytesPerFrame - 1L) / bytesPerFrame)
+                .coerceAtMost(maxFrames.toLong())
+                .toInt()
             ensureOutputCapacityFrames(frames)
-            buffer.clear()
-            buffer.put(inputBuffer)
-            buffer.flip()
-            outputBuffer = buffer
+            if (hasUnreadOutput()) {
+                val merge = prepareMergedOutput(remaining)
+                merge.put(inputBuffer)
+                val totalBytes = merge.position()
+                merge.position(0)
+                merge.limit(totalBytes)
+                merge.order(ByteOrder.nativeOrder())
+                outputBuffer = merge
+            } else {
+                buffer.clear()
+                buffer.put(inputBuffer)
+                buffer.flip()
+                outputBuffer = buffer
+            }
             return
         }
 
@@ -119,7 +216,11 @@ class VarispeedEffectsAudioProcessor : AudioProcessor {
             return
         }
 
-        ensureOutputCapacityFrames(frames * 2 + OutputMarginFrames)
+        val maxFrames = Int.MAX_VALUE / bytesPerFrame
+        val requestedFrames = (frames.toLong() * 2L + OutputMarginFrames)
+            .coerceAtMost(maxFrames.toLong())
+            .toInt()
+        ensureOutputCapacityFrames(requestedFrames)
 
         val startPosition = inputBuffer.position()
         val source: ByteBuffer
@@ -137,7 +238,8 @@ class VarispeedEffectsAudioProcessor : AudioProcessor {
         }
 
         val effect = (pinnedEffect ?: VarispeedEffectsState.current).sanitized()
-        val packed = nativeProcess(
+        val merge = if (hasUnreadOutput()) prepareMergedOutput(buffer.capacity()) else null
+        val packed = bridge.process(
             handle = handle,
             inputBuf = source,
             inputPos = sourcePosition,
@@ -155,22 +257,26 @@ class VarispeedEffectsAudioProcessor : AudioProcessor {
         val produced = (packed and 0xFFFF_FFFFL).toInt().coerceAtLeast(0)
 
         inputBuffer.position(startPosition + consumed * bytesPerFrame)
-        if (produced > 0) {
+        val producedBytes = produced.coerceAtMost(bufferCapacityFrames) * bytesPerFrame
+        if (merge != null) {
+            finishMergedOutput(merge, producedBytes)
+        } else if (produced > 0) {
             buffer.position(0)
-            buffer.limit(produced * bytesPerFrame)
+            buffer.limit(producedBytes)
             buffer.order(ByteOrder.nativeOrder())
             outputBuffer = buffer
         }
     }
 
-    private fun drainEndOfStream() {
-        if (!nativeLoaded || handle == 0L) {
+    internal fun drainEndOfStream() {
+        if (!bridge.isAvailable || handle == 0L) {
             nativeEnded = true
             return
         }
         ensureOutputCapacityFrames(MaxNativeInputFrames * 2 + OutputMarginFrames)
         val effect = (pinnedEffect ?: VarispeedEffectsState.current).sanitized()
-        val packed = nativeProcess(
+        val merge = if (hasUnreadOutput()) prepareMergedOutput(buffer.capacity()) else null
+        val packed = bridge.process(
             handle = handle,
             inputBuf = EmptyBuffer,
             inputPos = 0,
@@ -185,9 +291,13 @@ class VarispeedEffectsAudioProcessor : AudioProcessor {
             isEndOfStream = true,
         )
         val produced = (packed and 0xFFFF_FFFFL).toInt().coerceAtLeast(0)
-        if (produced > 0) {
+        val producedBytes = produced.coerceAtMost(bufferCapacityFrames) * bytesPerFrame
+        if (merge != null) {
+            finishMergedOutput(merge, producedBytes)
+            if (produced <= 0) nativeEnded = true
+        } else if (produced > 0) {
             buffer.position(0)
-            buffer.limit(produced * bytesPerFrame)
+            buffer.limit(producedBytes)
             buffer.order(ByteOrder.nativeOrder())
             outputBuffer = buffer
         } else {
@@ -195,14 +305,55 @@ class VarispeedEffectsAudioProcessor : AudioProcessor {
         }
     }
 
+    private fun hasUnreadOutput(): Boolean =
+        outputBuffer !== EmptyBuffer && outputBuffer.hasRemaining()
+
+    private fun prepareMergedOutput(expectedNewBytes: Int): ByteBuffer {
+        val source = outputBuffer
+        val unread = source.remaining()
+        val required = (unread.toLong() + expectedNewBytes.coerceAtLeast(0).toLong())
+            .coerceAtMost(Int.MAX_VALUE.toLong())
+            .toInt()
+        if (source === mergeBuffer && mergeBuffer.capacity() >= required) {
+            mergeBuffer.order(ByteOrder.nativeOrder())
+            mergeBuffer.compact()
+            return mergeBuffer
+        }
+        if (mergeBuffer.capacity() < required) {
+            mergeBuffer = ByteBuffer.allocateDirect(required).order(ByteOrder.nativeOrder())
+        } else {
+            mergeBuffer.clear()
+            mergeBuffer.order(ByteOrder.nativeOrder())
+        }
+        mergeBuffer.put(source.duplicate())
+        mergeBuffer.limit(mergeBuffer.capacity())
+        return mergeBuffer
+    }
+
+    private fun finishMergedOutput(merge: ByteBuffer, producedBytes: Int) {
+        if (producedBytes > 0) {
+            buffer.position(0)
+            buffer.limit(producedBytes)
+            merge.put(buffer)
+        }
+        val totalBytes = merge.position()
+        merge.position(0)
+        merge.limit(totalBytes)
+        merge.order(ByteOrder.nativeOrder())
+        outputBuffer = merge
+    }
+
     private fun ensureOutputCapacityFrames(frames: Int) {
         if (frames <= 0 || bytesPerFrame <= 0) return
-        val requiredBytes = frames * bytesPerFrame
+        val maxFrames = Int.MAX_VALUE / bytesPerFrame
+        val clampedFrames = frames.coerceAtMost(maxFrames)
+        val requiredBytes = (clampedFrames.toLong() * bytesPerFrame).toInt()
         if (buffer.capacity() >= requiredBytes) {
             bufferCapacityFrames = buffer.capacity() / bytesPerFrame
             return
         }
-        val capacity = maxOf(frames, MaxNativeInputFrames * 2 + OutputMarginFrames)
+        val capacity = maxOf(clampedFrames, MaxNativeInputFrames * 2 + OutputMarginFrames)
+            .coerceAtMost(maxFrames)
         buffer = ByteBuffer.allocateDirect(capacity * bytesPerFrame).order(ByteOrder.nativeOrder())
         bufferCapacityFrames = capacity
     }
@@ -223,7 +374,7 @@ class VarispeedEffectsAudioProcessor : AudioProcessor {
     override fun queueEndOfStream() {
         if (inputEnded) return
         inputEnded = true
-        nativeEnded = !nativeLoaded || handle == 0L
+        nativeEnded = !bridge.isAvailable || handle == 0L
         if (!nativeEnded && outputBuffer === EmptyBuffer) {
             drainEndOfStream()
         }
@@ -246,8 +397,8 @@ class VarispeedEffectsAudioProcessor : AudioProcessor {
         outputBuffer = EmptyBuffer
         inputEnded = false
         nativeEnded = false
-        if (nativeLoaded && handle != 0L) {
-            nativeReset(handle)
+        if (bridge.isAvailable && handle != 0L) {
+            bridge.reset(handle)
         }
     }
 
@@ -256,7 +407,7 @@ class VarispeedEffectsAudioProcessor : AudioProcessor {
         inputEnded = false
         nativeEnded = false
         if (handle != 0L) {
-            if (nativeLoaded) nativeDestroy(handle)
+            if (bridge.isAvailable) bridge.destroy(handle)
             handle = 0L
         }
         pendingFormat = AudioProcessor.AudioFormat.NOT_SET
@@ -267,6 +418,7 @@ class VarispeedEffectsAudioProcessor : AudioProcessor {
         bytesPerFrame = 0
         buffer = EmptyBuffer
         staging = EmptyBuffer
+        mergeBuffer = EmptyBuffer
         bufferCapacityFrames = 0
     }
 
@@ -274,8 +426,8 @@ class VarispeedEffectsAudioProcessor : AudioProcessor {
     protected fun finalize() {
         val currentHandle = handle
         handle = 0L
-        if (currentHandle != 0L && nativeLoaded) {
-            nativeDestroy(currentHandle)
+        if (currentHandle != 0L && bridge.isAvailable) {
+            bridge.destroy(currentHandle)
         }
     }
 

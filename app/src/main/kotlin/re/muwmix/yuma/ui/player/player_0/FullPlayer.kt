@@ -42,12 +42,17 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.media3.common.PlaybackParameters
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.audiodsp.VarispeedEffectsState
 import re.muwmix.yuma.constants.PixelMascotOverlayEnabledKey
 import re.muwmix.yuma.constants.ShowInlineLyricsKey
 import re.muwmix.yuma.ui.component.LikeBurstState
 import re.muwmix.yuma.ui.component.YumaPixelMascotSprite
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.player.player_0.full.FullPlayerCoverSlot
 import re.muwmix.yuma.ui.player.player_0.full.FullPlayerToolbarSlot
@@ -90,6 +95,11 @@ fun FullPlayer(
     val localDensity = LocalDensity.current
     val tokens = LocalYumaDesignTokens.current
     val animationsDisabled = LocalAnimationsDisabled.current
+    val playerConnection = LocalPlayerConnection.current
+    val playbackParameters by (
+        playerConnection?.playbackParameters ?: remember { MutableStateFlow(PlaybackParameters.DEFAULT) }
+        ).collectAsStateWithLifecycle()
+    val varispeedEffect by VarispeedEffectsState.state.collectAsStateWithLifecycle()
     val capsuleHeaderHeightPx = with(localDensity) { CapsuleDefaults.totalHeaderHeight().roundToPx().toFloat() }
     val (showInlineLyrics) = rememberPreference(ShowInlineLyricsKey, defaultValue = true)
     val (pixelMascotOverlayEnabled) = rememberPreference(PixelMascotOverlayEnabledKey, defaultValue = true)
@@ -228,6 +238,7 @@ fun FullPlayer(
                             lyricsSyncOffset = state.lyricsSyncOffset,
                             visible = showInlineLyrics,
                             enabled = isInlineLyricsInteractive,
+                            playbackSpeed = effectivePlaybackSpeed(playbackParameters.speed, varispeedEffect.speed),
                             onOpenLyrics = { onAction(PlayerAction.Lyrics) },
                         )
                     }

@@ -39,6 +39,7 @@ void VarispeedResampler::Reset() {
     headFrames_ = (channels_ > 0) ? std::min(kInputLookahead, capacityFrames_) : 0;
     pos_ = static_cast<double>(headFrames_);
     drainEnd_ = 0;
+    drainSilenceRemaining_ = 0;
     draining_ = false;
 
     kernelBuilt_ = false;
@@ -81,6 +82,22 @@ void VarispeedResampler::RebuildKernel(float ratio) {
             }
         }
     }
+}
+
+void VarispeedResampler::AppendDrainSilence() {
+    if (channels_ <= 0 || drainSilenceRemaining_ <= 0) return;
+    const int available = capacityFrames_ - headFrames_;
+    if (available <= 0) return;
+    const int frames = std::min(drainSilenceRemaining_, available);
+    if (frames <= 0) return;
+
+    const size_t offset = static_cast<size_t>(headFrames_) * static_cast<size_t>(channels_);
+    const size_t count = static_cast<size_t>(frames) * static_cast<size_t>(channels_);
+    std::fill(history_.begin() + static_cast<std::ptrdiff_t>(offset),
+              history_.begin() + static_cast<std::ptrdiff_t>(offset + count),
+              0.0f);
+    headFrames_ += frames;
+    drainSilenceRemaining_ -= frames;
 }
 
 void VarispeedResampler::Compact() {
@@ -155,8 +172,15 @@ int VarispeedResampler::Produce(float* out, int maxFrames) {
     while (produced < maxFrames) {
         if (draining_ && pos_ >= static_cast<double>(drainEnd_)) break;
 
-        const int floorPos = static_cast<int>(std::floor(pos_));
-        if (floorPos + kHalf >= headFrames_) break;
+        int floorPos = static_cast<int>(std::floor(pos_));
+        if (floorPos + kHalf >= headFrames_) {
+            if (draining_ && drainSilenceRemaining_ > 0) {
+                Compact();
+                AppendDrainSilence();
+                floorPos = static_cast<int>(std::floor(pos_));
+            }
+            if (floorPos + kHalf >= headFrames_) break;
+        }
 
         const int base = floorPos - (kHalf - 1);
         const double frac = pos_ - static_cast<double>(floorPos);
@@ -183,6 +207,9 @@ int VarispeedResampler::Produce(float* out, int maxFrames) {
     }
 
     Compact();
+    if (draining_ && drainSilenceRemaining_ > 0) {
+        AppendDrainSilence();
+    }
     return produced;
 }
 
@@ -191,21 +218,14 @@ void VarispeedResampler::Drain() {
 
     Compact();
     drainEnd_ = headFrames_;
-
-    const int silence = kInputLookahead;
-    if (headFrames_ + silence <= capacityFrames_) {
-        const size_t offset = static_cast<size_t>(headFrames_) * static_cast<size_t>(channels_);
-        const size_t count = static_cast<size_t>(silence) * static_cast<size_t>(channels_);
-        std::fill(history_.begin() + static_cast<std::ptrdiff_t>(offset),
-                  history_.begin() + static_cast<std::ptrdiff_t>(offset + count),
-                  0.0f);
-        headFrames_ += silence;
-    }
+    drainSilenceRemaining_ = kInputLookahead;
     draining_ = true;
+    AppendDrainSilence();
 }
 
 bool VarispeedResampler::IsDrained() const {
-    return !draining_ || pos_ >= static_cast<double>(drainEnd_);
+    return !draining_
+            || (pos_ >= static_cast<double>(drainEnd_) && drainSilenceRemaining_ == 0);
 }
 
 bool VarispeedResampler::IsIdentity() const {

@@ -52,6 +52,7 @@ import re.muwmix.yuma.audiodsp.LoudnessAudioProcessor
 import re.muwmix.yuma.audiodsp.ReverbAudioProcessor
 import re.muwmix.yuma.audiodsp.SpatialAudioProcessor
 import re.muwmix.yuma.audiodsp.StageAudioProcessor
+import re.muwmix.yuma.audiodsp.VarispeedAudioProcessorChain
 import re.muwmix.yuma.audiodsp.VarispeedEffectsAudioProcessor
 import re.muwmix.yuma.extensions.setOffloadEnabled
 import re.muwmix.yuma.innertube.YouTube
@@ -351,8 +352,8 @@ class PlayerEngineHolder {
                     )
                     .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
                     .setAudioProcessorChain(
-                        DefaultAudioSink.DefaultAudioProcessorChain(
-                            *listOfNotNull(
+                        VarispeedAudioProcessorChain(
+                            audioProcessors = listOfNotNull(
                                 djFilter,
                                 customEq,
                                 stage,
@@ -363,6 +364,7 @@ class PlayerEngineHolder {
                                 varispeed,
                                 crossmixProcessor,
                             ).toTypedArray(),
+                            varispeedSpeedProvider = { varispeed.effectiveSpeed() },
                         ),
                     ).build()
 
