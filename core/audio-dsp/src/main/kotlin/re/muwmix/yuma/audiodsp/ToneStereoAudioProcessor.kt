@@ -16,7 +16,7 @@ import kotlin.math.exp
 @UnstableApi
 class ToneStereoAudioProcessor(
     private val config: AudioFxConfigProvider,
-    private val externalDspActive: () -> Boolean = { false },
+    @Suppress("UNUSED_PARAMETER") externalDspActive: () -> Boolean = { false },
 ) : AudioProcessor {
 
     @Volatile
@@ -36,6 +36,12 @@ class ToneStereoAudioProcessor(
     private var dcX = DoubleArray(0)
     private var dcY = DoubleArray(0)
     private var toneState = DoubleArray(0)
+    private var fadeToneState = DoubleArray(0)
+    private var toneFading = false
+    private var toneFadePos = 0
+    private var toneFadeLength = 0
+    private var fadeBassCoef: DoubleArray? = null
+    private var fadeTrebleCoef: DoubleArray? = null
     private var dcCoef = 0.0
     private var paramSmooth = 0.0
     private var swAlpha = 0.0
@@ -93,15 +99,14 @@ class ToneStereoAudioProcessor(
             1.0
         }
 
-        val toneActive = tone.enabled || bassCoef != null || trebleCoef != null
+        val toneActive = tone.enabled || bassCoef != null || trebleCoef != null || toneFading
         val widthApplies = channels == 2
         val balanceApplies = channels >= 2
         val widthActive = widthApplies && (abs(widthTarget - 1.0) > 0.0005 || abs(curWidth - 1.0) > 0.0005)
         val balanceActive = balanceApplies &&
             (abs(balLTarget - 1.0) > 0.0005 || abs(balRTarget - 1.0) > 0.0005 ||
                 abs(curBalL - 1.0) > 0.0005 || abs(curBalR - 1.0) > 0.0005)
-        val dcRequested = dcBlockerEnabled || externalDspActive()
-        val needProcess = toneActive || widthActive || balanceActive || dcRequested
+        val needProcess = toneActive || widthActive || balanceActive || dcBlockerEnabled
 
         if (!needProcess) {
             val out = replaceOutputBuffer(bytes)
@@ -110,7 +115,7 @@ class ToneStereoAudioProcessor(
             return
         }
 
-        val useDcBlocker = dcRequested || toneActive || widthActive || balanceActive
+        val useDcBlocker = dcBlockerEnabled || toneActive || widthActive || balanceActive
         val frames = bytes / (bytesPerSample * channels)
         val count = frames * channels
         ensureWork(count)
@@ -135,6 +140,11 @@ class ToneStereoAudioProcessor(
     ) {
         val bass = bassCoef
         val treble = trebleCoef
+        val fading = toneFading
+        val oldBass = if (fading) fadeBassCoef else null
+        val oldTreble = if (fading) fadeTrebleCoef else null
+        val fadeInv = if (fading) 1.0 / toneFadeLength.toDouble() else 0.0
+        val fadeBase = toneFadePos
         val stereo = channels == 2
         val segment = channels
         for (f in 0 until frames) {
@@ -143,6 +153,8 @@ class ToneStereoAudioProcessor(
                 curBalL += paramSmooth * (balLTarget - curBalL)
                 curBalR += paramSmooth * (balRTarget - curBalR)
             }
+            val fadeT = if (fading) ((fadeBase + f) * fadeInv).coerceIn(0.0, 1.0) else 0.0
+            val oldGain = 1.0 - fadeT
             val base = f * segment
             for (c in 0 until channels) {
                 var x = work[base + c]
@@ -153,8 +165,18 @@ class ToneStereoAudioProcessor(
                     dcY[c] = flushed
                     x = flushed
                 }
-                if (bass != null) x = applyShelf(bass, 0, c, x)
-                if (treble != null) x = applyShelf(treble, 1, c, x)
+                if (fading) {
+                    var oldX = x
+                    if (oldBass != null) oldX = applyShelf(oldBass, 0, c, oldX, fadeToneState)
+                    if (oldTreble != null) oldX = applyShelf(oldTreble, 1, c, oldX, fadeToneState)
+                    var newX = x
+                    if (bass != null) newX = applyShelf(bass, 0, c, newX, toneState)
+                    if (treble != null) newX = applyShelf(treble, 1, c, newX, toneState)
+                    x = oldX * oldGain + newX * fadeT
+                } else {
+                    if (bass != null) x = applyShelf(bass, 0, c, x, toneState)
+                    if (treble != null) x = applyShelf(treble, 1, c, x, toneState)
+                }
                 work[base + c] = EqMath.flushDenormal(x)
             }
             if (stereo && abs(curWidth - 1.0) > 0.003) {
@@ -178,25 +200,35 @@ class ToneStereoAudioProcessor(
                 work[base + 1] = EqMath.flushDenormal(r)
             }
         }
+        if (fading) {
+            toneFadePos = fadeBase + frames
+            if (toneFadePos >= toneFadeLength) {
+                toneFading = false
+                toneFadePos = 0
+                toneFadeLength = 0
+                fadeBassCoef = null
+                fadeTrebleCoef = null
+            }
+        }
     }
 
-    private fun applyShelf(coef: DoubleArray, filterIndex: Int, channel: Int, x: Double): Double {
+    private fun applyShelf(coef: DoubleArray, filterIndex: Int, channel: Int, x: Double, state: DoubleArray): Double {
         val s = (filterIndex * channels + channel) * 4
-        val x1 = toneState[s]
-        val x2 = toneState[s + 1]
-        val y1 = toneState[s + 2]
-        val y2 = toneState[s + 3]
+        val x1 = state[s]
+        val x2 = state[s + 1]
+        val y1 = state[s + 2]
+        val y2 = state[s + 3]
         val y = EqMath.flushDenormal(
             coef[0] * x + coef[1] * x1 + coef[2] * x2 - coef[3] * y1 - coef[4] * y2,
         )
-        toneState[s] = x
-        toneState[s + 1] = x1
-        toneState[s + 2] = y
-        toneState[s + 3] = y1
+        state[s] = x
+        state[s + 1] = x1
+        state[s + 2] = y
+        state[s + 3] = y1
         return y
     }
 
-    private fun syncTone(tone: ToneParams, filterMode: EqFilterMode) {
+    private fun syncTone(tone: ToneParams, filterMode: EqFilterMode, snap: Boolean = false) {
         val bassDb = if (tone.bassDb.isFinite()) tone.bassDb.toDouble() else 0.0
         val bassHz = if (tone.bassHz.isFinite() && tone.bassHz > 0f) tone.bassHz.toDouble() else 90.0
         val trebleDb = if (tone.trebleDb.isFinite()) tone.trebleDb.toDouble() else 0.0
@@ -216,35 +248,54 @@ class ToneStereoAudioProcessor(
         builtTrebleDb = trebleDb
         builtTrebleHz = trebleHz
         builtFilterMode = filterMode
+        val oldBass = bassCoef
+        val oldTreble = trebleCoef
+        val newBass: DoubleArray?
+        val newTreble: DoubleArray?
         if (sampleRate <= 0 || !tone.enabled) {
-            bassCoef = null
-            trebleCoef = null
-            if (!tone.enabled) toneState.fill(0.0)
-            return
+            newBass = null
+            newTreble = null
+        } else {
+            val fs = sampleRate.toDouble()
+            newBass = EqMath.buildToneShelf(true, bassDb, bassHz, ToneShelfQ, fs, filterMode)
+            newTreble = EqMath.buildToneShelf(false, trebleDb, trebleHz, ToneShelfQ, fs, filterMode)
         }
-        val fs = sampleRate.toDouble()
-        bassCoef = EqMath.buildToneShelf(true, bassDb, bassHz, ToneShelfQ, fs, filterMode)
-        trebleCoef = EqMath.buildToneShelf(false, trebleDb, trebleHz, ToneShelfQ, fs, filterMode)
-        if (bassCoef == null) {
-            for (c in 0 until channels) {
-                val s = (0 * channels + c) * 4
-                if (s + 3 < toneState.size) {
-                    toneState[s] = 0.0
-                    toneState[s + 1] = 0.0
-                    toneState[s + 2] = 0.0
-                    toneState[s + 3] = 0.0
-                }
-            }
+        val changed = !sameCoefs(oldBass, newBass) || !sameCoefs(oldTreble, newTreble)
+        if (snap) {
+            toneFading = false
+            toneFadePos = 0
+            toneFadeLength = 0
+            fadeBassCoef = null
+            fadeTrebleCoef = null
+        } else if (changed && sampleRate > 0 &&
+            (oldBass != null || oldTreble != null || newBass != null || newTreble != null)
+        ) {
+            if (fadeToneState.size < toneState.size) fadeToneState = DoubleArray(toneState.size)
+            toneState.copyInto(fadeToneState)
+            fadeBassCoef = oldBass
+            fadeTrebleCoef = oldTreble
+            toneFading = true
+            toneFadePos = 0
+            toneFadeLength = (sampleRate * FadeSeconds).toInt().coerceAtLeast(1)
         }
-        if (trebleCoef == null) {
-            for (c in 0 until channels) {
-                val s = (1 * channels + c) * 4
-                if (s + 3 < toneState.size) {
-                    toneState[s] = 0.0
-                    toneState[s + 1] = 0.0
-                    toneState[s + 2] = 0.0
-                    toneState[s + 3] = 0.0
-                }
+        bassCoef = newBass
+        trebleCoef = newTreble
+        if (!tone.enabled) toneState.fill(0.0)
+        if (newBass == null) zeroFilterState(0)
+        if (newTreble == null) zeroFilterState(1)
+    }
+
+    private fun sameCoefs(a: DoubleArray?, b: DoubleArray?): Boolean =
+        if (a == null || b == null) a === b else a.contentEquals(b)
+
+    private fun zeroFilterState(filterIndex: Int) {
+        for (c in 0 until channels) {
+            val s = (filterIndex * channels + c) * 4
+            if (s + 3 < toneState.size) {
+                toneState[s] = 0.0
+                toneState[s + 1] = 0.0
+                toneState[s + 2] = 0.0
+                toneState[s + 3] = 0.0
             }
         }
     }
@@ -314,6 +365,7 @@ class ToneStereoAudioProcessor(
                 dcX = DoubleArray(channels)
                 dcY = DoubleArray(channels)
                 toneState = DoubleArray(2 * channels * 4)
+                fadeToneState = DoubleArray(2 * channels * 4)
                 work = DoubleArray(0)
                 builtToneEnabled = !config.tone.enabled
                 builtCrossoverHz = -1.0
@@ -325,9 +377,15 @@ class ToneStereoAudioProcessor(
         dcX.fill(0.0)
         dcY.fill(0.0)
         toneState.fill(0.0)
+        fadeToneState.fill(0.0)
+        toneFading = false
+        toneFadePos = 0
+        toneFadeLength = 0
+        fadeBassCoef = null
+        fadeTrebleCoef = null
         swSideLp = 0.0
         val tone = config.tone
-        syncTone(tone, config.eqFilterMode)
+        syncTone(tone, config.eqFilterMode, snap = true)
         syncWidthAlpha(config.stereoWidth.crossoverHz)
         val balanceRaw = config.balance
         val balance = if (balanceRaw.isFinite()) balanceRaw.coerceIn(-1f, 1f).toDouble() else 0.0
@@ -352,6 +410,12 @@ class ToneStereoAudioProcessor(
         dcX = DoubleArray(0)
         dcY = DoubleArray(0)
         toneState = DoubleArray(0)
+        fadeToneState = DoubleArray(0)
+        toneFading = false
+        toneFadePos = 0
+        toneFadeLength = 0
+        fadeBassCoef = null
+        fadeTrebleCoef = null
         bassCoef = null
         trebleCoef = null
         builtToneEnabled = false
@@ -361,6 +425,7 @@ class ToneStereoAudioProcessor(
     companion object {
         private const val ToneShelfQ = 0.707
         private const val DefaultCrossoverHz = 150.0
+        private const val FadeSeconds = 0.01
         private val EMPTY_BUFFER: ByteBuffer = ByteBuffer.allocateDirect(0).order(ByteOrder.nativeOrder())
     }
 }

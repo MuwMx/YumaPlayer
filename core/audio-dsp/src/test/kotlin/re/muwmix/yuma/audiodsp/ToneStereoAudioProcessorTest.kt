@@ -100,6 +100,20 @@ class ToneStereoAudioProcessorTest {
         return maxValue
     }
 
+    private fun runChunk(processor: ToneStereoAudioProcessor, samples: FloatArray): FloatArray {
+        processor.queueInput(floatBuffer(samples))
+        return readFloats(processor.output)
+    }
+
+    private fun maxSampleStep(samples: FloatArray, fromFrame: Int, toFrame: Int): Float {
+        var maxStep = 0f
+        for (frame in fromFrame.coerceAtLeast(1) until toFrame.coerceAtMost(samples.size / 2)) {
+            val step = abs(samples[frame * 2] - samples[(frame - 1) * 2])
+            if (step > maxStep) maxStep = step
+        }
+        return maxStep
+    }
+
     @Test
     fun neutralControlsAreExactPassThrough() {
         val frames = 256
@@ -113,6 +127,79 @@ class ToneStereoAudioProcessorTest {
         val pcmInput = ShortArray(frames * 2) { i -> (i * 13 % 30000 - 15000).toShort() }
         processor.queueInput(pcmBuffer(pcmInput))
         assertArrayEquals(pcmInput, readShorts(processor.output))
+    }
+
+    @Test
+    fun externalDspActiveDoesNotForceProcessingOrDcBlocker() {
+        val frames = 256
+        val input = FloatArray(frames * 2) { i -> ((i % 17) - 8) / 16f }
+        val config = TestConfigProvider()
+        val processor = ToneStereoAudioProcessor(config, externalDspActive = { true })
+        assertEquals(floatStereo, processor.configure(floatStereo))
+        processor.flush()
+        val output = runChunk(processor, input)
+        assertArrayEquals(input, output, 0f)
+
+        val pcmInput = ShortArray(frames * 2) { i -> (i * 13 % 30000 - 15000).toShort() }
+        val pcmProcessor = ToneStereoAudioProcessor(config, externalDspActive = { true })
+        assertEquals(pcmStereo, pcmProcessor.configure(pcmStereo))
+        pcmProcessor.flush()
+        pcmProcessor.queueInput(pcmBuffer(pcmInput))
+        assertArrayEquals(pcmInput, readShorts(pcmProcessor.output))
+    }
+
+    @Test
+    fun bassGainChangeMidStreamIsCrossfadedWithoutLargeJumps() {
+        val config = TestConfigProvider(tone = ToneParams(enabled = true, bassDb = 0f, trebleDb = 0f))
+        val processor = ToneStereoAudioProcessor(config)
+        assertEquals(floatStereo, processor.configure(floatStereo))
+        processor.flush()
+
+        val totalFrames = 14_400
+        val splitFrame = 4_800
+        val input = stereoSine(totalFrames, 100.0, 0.2)
+        val first = runChunk(processor, input.copyOfRange(0, splitFrame * 2))
+
+        config.tone = ToneParams(enabled = true, bassDb = 12f, trebleDb = 0f)
+        val second = runChunk(processor, input.copyOfRange(splitFrame * 2, totalFrames * 2))
+        val output = FloatArray(first.size + second.size)
+        first.copyInto(output, 0)
+        second.copyInto(output, first.size)
+
+        val maxStep = maxSampleStep(output, 0, output.size / 2)
+        assertTrue("Unexpected discontinuity at bass change: $maxStep", maxStep < 0.05f)
+        val latePeak = peak(output, 11_520)
+        assertTrue("Expected +12 dB bass boost to take effect, peak=$latePeak", latePeak > 0.3f)
+    }
+
+    @Test
+    fun filterModeSwitchMidStreamIsCrossfadedWithoutLargeJumps() {
+        val config = TestConfigProvider(
+            tone = ToneParams(enabled = true, bassDb = 0f, trebleDb = 12f, trebleHz = 1_000f),
+            eqFilterMode = EqFilterMode.RBJ,
+        )
+        val processor = ToneStereoAudioProcessor(config)
+        assertEquals(floatStereo, processor.configure(floatStereo))
+        processor.flush()
+
+        val totalFrames = 14_400
+        val splitFrame = 7_200
+        val input = stereoSine(totalFrames, 1_000.0, 0.1)
+        val first = runChunk(processor, input.copyOfRange(0, splitFrame * 2))
+
+        config.eqFilterMode = EqFilterMode.MATCHED_VICANEK
+        val second = runChunk(processor, input.copyOfRange(splitFrame * 2, totalFrames * 2))
+        val output = FloatArray(first.size + second.size)
+        first.copyInto(output, 0)
+        second.copyInto(output, first.size)
+
+        val transitionStep = maxSampleStep(output, splitFrame - 1, splitFrame + 1_200)
+        val steadyStep = maxSampleStep(output, totalFrames - 2_400, totalFrames)
+        val limit = maxOf(0.01f, steadyStep * 2f)
+        assertTrue(
+            "Unexpected discontinuity at filterMode switch: $transitionStep (steady=$steadyStep)",
+            transitionStep <= limit,
+        )
     }
 
     @Test

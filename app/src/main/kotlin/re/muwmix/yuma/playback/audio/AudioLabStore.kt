@@ -54,6 +54,7 @@ import re.muwmix.yuma.utils.reportException
 import java.util.UUID
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -75,21 +76,22 @@ class AudioLabStore @Inject constructor(
     val isDspEqActive: StateFlow<Boolean> = equalizerService.isActiveFlow
 
     val isAnyDspActive: Boolean
-        get() {
-            if (_bypassed.value) return false
-            val s = _state.value
-            return equalizerService.isEnabled() ||
-                s.eq.enabled ||
-                s.reverb.enabled ||
-                s.loudness.enabled ||
-                s.spatial.enabled ||
-                s.spatial.mono ||
-                s.eightD.enabled ||
-                s.stage.enabled ||
-                s.tone.enabled ||
-                abs(s.balance) > 0.001f ||
-                s.stereoWidth.enabled
-        }
+        get() = isAnyDspActive(_state.value, _bypassed.value)
+
+    fun isAnyDspActive(s: AudioLabState, bypassed: Boolean): Boolean {
+        if (bypassed) return false
+        return equalizerService.isEnabled() ||
+            s.eq.enabled ||
+            s.reverb.enabled ||
+            s.loudness.enabled ||
+            s.spatial.enabled ||
+            s.spatial.mono ||
+            s.eightD.enabled ||
+            s.stage.enabled ||
+            s.tone.enabled ||
+            abs(s.balance) > 0.001f ||
+            s.stereoWidth.enabled
+    }
 
     init {
         scope.launch {
@@ -192,7 +194,7 @@ class AudioLabStore @Inject constructor(
 
     fun setEqFilterMode(filterMode: EqFilterMode) {
         _state.update { current ->
-            current.copy(eq = current.eq.copy(filterMode = filterMode, presetId = "custom"))
+            current.copy(eq = current.eq.copy(filterMode = filterMode))
         }
         pushToDsp(_state.value)
     }
@@ -430,14 +432,24 @@ class AudioLabStore @Inject constructor(
     fun importAutoEqText(rawText: String, name: String): AudioLabEqPreset? {
         val parsed = ParametricEQParser.parseText(rawText) ?: return null
         val trimmed = name.trim().ifBlank { "AutoEQ" }
+        val clamped = clampAutoEqToEditorBounds(parsed.preamp, parsed.bands)
+        if (clamped.preampClamped || clamped.clampedBandValueCount > 0) {
+            Timber.tag("AudioLab").w(
+                "AutoEQ '%s' clamped to editor bounds: preampClamped=%b, bands=%d, values=%d",
+                trimmed,
+                clamped.preampClamped,
+                clamped.clampedBandCount,
+                clamped.clampedBandValueCount,
+            )
+        }
         val preset = AudioLabEqPreset(
             id = UUID.randomUUID().toString(),
             name = trimmed,
             gainsDb = List(StandardEqFrequencies.size) { 0f },
-            preampDb = parsed.preamp.toFloat().coerceIn(-12f, 12f),
+            preampDb = clamped.preampDb,
             mode = EqMode.PARAMETRIC,
             graphicBandCount = 10,
-            parametricBands = parsed.bands.take(ParametricEQ.MAX_BANDS),
+            parametricBands = clamped.bands,
         ).normalized()
         _state.update { current ->
             current.copy(
@@ -667,5 +679,75 @@ class AudioLabStore @Inject constructor(
         name = name.trim().ifBlank { "Custom" },
         gainsDb = normalizeBandGainsDb(gainsDb, resolvedGraphicBandCount(this)),
         preampDb = preampDb.coerceIn(-12f, 12f),
+    )
+}
+
+internal data class ClampedAutoEq(
+    val preampDb: Float,
+    val bands: List<ParametricEQBand>,
+    val clampedBandValueCount: Int,
+    val clampedBandCount: Int,
+    val preampClamped: Boolean,
+)
+
+internal fun clampAutoEqToEditorBounds(
+    preampDb: Double,
+    bands: List<ParametricEQBand>,
+): ClampedAutoEq {
+    val rawPreamp = preampDb.toFloat()
+    val clampedPreamp = if (rawPreamp.isFinite()) {
+        rawPreamp.coerceIn(
+            ParametricEQ.EDITOR_MIN_GAIN_DB.toFloat(),
+            ParametricEQ.EDITOR_MAX_GAIN_DB.toFloat(),
+        )
+    } else {
+        0f
+    }
+    val preampClamped = !rawPreamp.isFinite() || clampedPreamp != rawPreamp
+
+    var clampedBandValueCount = 0
+    var clampedBandCount = 0
+    val clampedBands = bands.take(ParametricEQ.MAX_BANDS).map { band ->
+        val rawFrequency = band.frequency
+        val rawGain = band.gain
+        val rawQ = band.q
+        val frequency = if (rawFrequency.isFinite()) {
+            rawFrequency.coerceIn(
+                ParametricEQ.EDITOR_MIN_FREQUENCY_HZ,
+                ParametricEQ.EDITOR_MAX_FREQUENCY_HZ,
+            )
+        } else {
+            ParametricEQ.EDITOR_MIN_FREQUENCY_HZ
+        }
+        val gain = if (rawGain.isFinite()) {
+            rawGain.coerceIn(
+                ParametricEQ.EDITOR_MIN_GAIN_DB,
+                ParametricEQ.EDITOR_MAX_GAIN_DB,
+            )
+        } else {
+            0.0
+        }
+        val q = if (rawQ.isFinite()) {
+            rawQ.coerceIn(ParametricEQ.EDITOR_MIN_Q, ParametricEQ.EDITOR_MAX_Q)
+        } else {
+            ParametricEQ.EDITOR_MIN_Q
+        }
+        val clampedValues = listOf(
+            frequency != rawFrequency,
+            gain != rawGain,
+            q != rawQ,
+        ).count { it }
+        if (clampedValues > 0) {
+            clampedBandValueCount += clampedValues
+            clampedBandCount++
+        }
+        band.copy(frequency = frequency, gain = gain, q = q)
+    }
+    return ClampedAutoEq(
+        preampDb = clampedPreamp,
+        bands = clampedBands,
+        clampedBandValueCount = clampedBandValueCount,
+        clampedBandCount = clampedBandCount,
+        preampClamped = preampClamped,
     )
 }

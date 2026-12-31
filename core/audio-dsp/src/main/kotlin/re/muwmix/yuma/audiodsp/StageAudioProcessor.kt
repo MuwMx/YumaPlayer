@@ -33,7 +33,7 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
     private var directCopy: ByteBuffer = EMPTY_BUFFER
     private var nativeOutput: ByteBuffer = EMPTY_BUFFER
     private var inputEnded = false
-    private var pcmFloatRestore = 1f
+    private val floatEnvelope = StageFloatGainEnvelope()
 
     private var pushed: StageParams? = null
     private var idle = true
@@ -103,14 +103,14 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
             }
 
             if (encoding == C.ENCODING_PCM_FLOAT) {
-                val source = convertToPcm16(inputBuffer, frames * channels)
+                val source = convertToPcm16(inputBuffer, frames)
                 val native = replaceNativeOutput(frames * 4)
                 idle = StageNative.process(handle, source, 0, native, frames)
                 native.position(0)
                 native.limit(frames * 4)
                 val out = replaceOutputBuffer(frames * 8)
                 val samples = native.order(ByteOrder.nativeOrder())
-                val restore = pcmFloatRestore
+                val restore = floatEnvelope.restoreGain()
                 for (i in 0 until frames * 2) out.putFloat(samples.getShort() / 32768f * restore)
                 out.flip()
                 inputBuffer.position(inputBuffer.limit())
@@ -130,7 +130,8 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
         }
     }
 
-    private fun convertToPcm16(inputBuffer: ByteBuffer, sampleCount: Int): ByteBuffer {
+    private fun convertToPcm16(inputBuffer: ByteBuffer, frames: Int): ByteBuffer {
+        val sampleCount = frames * channels
         val size = sampleCount * 2
         if (directCopy.capacity() < size) directCopy = ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder())
         directCopy.clear()
@@ -144,8 +145,8 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
                 if (a > maxAbs) maxAbs = a
             }
         }
-        val gain = floatPreScaleGain(maxAbs)
-        pcmFloatRestore = if (gain < 1f) 1f / gain else 1f
+        floatEnvelope.update(maxAbs, frames, sampleRate)
+        val gain = floatEnvelope.gain
         input.position(start)
         for (i in 0 until sampleCount) directCopy.putShort(toPcm(input.getFloat() * gain))
         directCopy.flip()
@@ -326,6 +327,7 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
     override fun flush() {
         outputBuffer = EMPTY_BUFFER
         inputEnded = false
+        floatEnvelope.reset()
         val format = pendingFormat
         if (format == AudioProcessor.AudioFormat.NOT_SET) return
         encoding = format.encoding
@@ -350,6 +352,7 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
     override fun reset() {
         outputBuffer = EMPTY_BUFFER
         inputEnded = false
+        floatEnvelope.reset()
         release()
         pendingFormat = AudioProcessor.AudioFormat.NOT_SET
         sampleRate = 0
@@ -368,5 +371,72 @@ class StageAudioProcessor(private val config: AudioFxConfigProvider) : AudioProc
 
         internal fun floatPreScaleGain(maxAbs: Float): Float =
             if (maxAbs.isFinite() && maxAbs > 1f) 1f / maxAbs else 1f
+    }
+}
+
+internal class StageFloatGainEnvelope {
+    var gain: Float = 1f
+        private set
+    var holdRemaining: Int = 0
+        private set
+    private var releaseRemaining = 0
+    private var releaseStep = 0f
+
+    fun reset() {
+        gain = 1f
+        holdRemaining = 0
+        releaseRemaining = 0
+        releaseStep = 0f
+    }
+
+    fun restoreGain(): Float {
+        if (gain >= 1f || gain <= 0f) return 1f
+        val restore = 1f / gain
+        return if (restore.isFinite()) restore else 1f
+    }
+
+    fun update(blockPeak: Float, frames: Int, sampleRate: Int) {
+        val needed = StageAudioProcessor.floatPreScaleGain(blockPeak)
+        val fs = sampleRate.coerceAtLeast(1)
+        val holdFrames = (fs * HoldSeconds).toInt().coerceAtLeast(1)
+        val releaseFrames = (fs * ReleaseSeconds).toInt().coerceAtLeast(1)
+        if (needed < gain) {
+            gain = needed
+            holdRemaining = holdFrames
+            releaseRemaining = 0
+            releaseStep = 0f
+            return
+        }
+        if (needed < 1f) {
+            holdRemaining = holdFrames
+            releaseRemaining = 0
+            releaseStep = 0f
+            return
+        }
+        if (gain >= 1f) return
+        var remaining = frames.coerceAtLeast(0)
+        if (holdRemaining > 0) {
+            val consumed = minOf(holdRemaining, remaining)
+            holdRemaining -= consumed
+            remaining -= consumed
+        }
+        if (remaining <= 0) return
+        if (releaseRemaining <= 0) {
+            releaseRemaining = releaseFrames
+            releaseStep = (1f - gain) / releaseFrames.toFloat()
+        }
+        val used = minOf(remaining, releaseRemaining)
+        gain += releaseStep * used
+        releaseRemaining -= used
+        if (releaseRemaining <= 0 || gain >= 1f) {
+            gain = 1f
+            releaseRemaining = 0
+            releaseStep = 0f
+        }
+    }
+
+    companion object {
+        const val HoldSeconds = 0.2f
+        const val ReleaseSeconds = 0.75f
     }
 }

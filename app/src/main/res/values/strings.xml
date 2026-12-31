@@ -2220,6 +2220,7 @@
     <string name="audio_lab_eq_mode_parametric">Parametric</string>
     <string name="audio_lab_eq_presets_builtin">Built-in presets</string>
     <string name="audio_lab_eq_presets_custom">Custom presets</string>
+    <string name="audio_lab_eq_auto_preamp_cut">Auto -%1$s dB</string>
     <string name="audio_lab_eq_preset_summary_graphic">Graphic · %1$d bands</string>
     <string name="audio_lab_eq_preset_summary_parametric">Parametric · %1$d bands</string>
     <string name="audio_lab_eq_export_json">Export JSON</string>

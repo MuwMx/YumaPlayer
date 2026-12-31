@@ -66,6 +66,9 @@ class AudioLabViewModel @Inject constructor(
         store.setEqFilterMode(filterMode)
     }
 
+    fun isAnyDspActive(state: AudioLabState, bypassed: Boolean): Boolean =
+        store.isAnyDspActive(state, bypassed)
+
     fun setGraphicBandCount(bandCount: Int) {
         store.setGraphicBandCount(bandCount)
     }

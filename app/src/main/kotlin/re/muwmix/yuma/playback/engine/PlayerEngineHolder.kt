@@ -299,18 +299,6 @@ class PlayerEngineHolder {
         val toneStereo = audioFxService?.let { fx ->
             ToneStereoAudioProcessor(
                 config = fx,
-                externalDspActive = {
-                    isEqualizerActive() ||
-                        fx.reverb.enabled ||
-                        fx.loudness.enabled ||
-                        fx.spatial.enabled ||
-                        fx.spatial.mono ||
-                        fx.eightD.enabled ||
-                        fx.stage.enabled ||
-                        fx.tone.enabled ||
-                        fx.stereoWidth.enabled ||
-                        fx.balance != 0f
-                },
             )
         }
         val stage = audioFxService?.let(::StageAudioProcessor)

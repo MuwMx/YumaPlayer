@@ -14,6 +14,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -87,6 +89,7 @@ import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.viewmodels.AudioLabViewModel
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.ln
 
@@ -137,6 +140,7 @@ fun AudioLabEqualizerScreen(
     viewModel: AudioLabViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val bypassed by viewModel.bypassed.collectAsStateWithLifecycle()
     val playerConnection = LocalPlayerConnection.current
     val isPlaying = playerConnection?.isPlaying?.collectAsStateWithLifecycle()?.value ?: false
 
@@ -203,6 +207,7 @@ fun AudioLabEqualizerScreen(
             eqEnabled = state.eq.enabled,
             limiterEnabled = state.limiter.enabled,
             autoPreampEnabled = state.eq.autoPreamp,
+            anyDspActive = viewModel.isAnyDspActive(state, bypassed),
             onToggleEq = { viewModel.setEqEnabled(!state.eq.enabled) },
             onToggleLimiter = {
                 viewModel.updateLimiter(state.limiter.copy(enabled = !state.limiter.enabled))
@@ -427,6 +432,7 @@ private fun EqControlPills(
     eqEnabled: Boolean,
     limiterEnabled: Boolean,
     autoPreampEnabled: Boolean,
+    anyDspActive: Boolean,
     onToggleEq: () -> Unit,
     onToggleLimiter: () -> Unit,
     onToggleAutoPreamp: () -> Unit,
@@ -458,13 +464,13 @@ private fun EqControlPills(
         ) {
             StatusBadgePill(
                 label = stringResource(
-                    if (eqEnabled) {
+                    if (anyDspActive) {
                         R.string.audio_lab_eq_status_dsp_active
                     } else {
                         R.string.audio_lab_eq_status_system_active
                     },
                 ),
-                active = eqEnabled,
+                active = anyDspActive,
             )
         }
     }
@@ -549,30 +555,31 @@ private fun EqResponseCurveCard(
             else -> StandardEqFrequencies
         }
     }
-    val curveBands = remember(eq, tone, effectiveBandGainsDb, graphicFrequencies) {
-        val bands = ArrayList<ParametricEQBand>(16)
-        if (eq.enabled) {
+    val eqBands: List<ParametricEQBand> = remember(eq, effectiveBandGainsDb, graphicFrequencies) {
+        if (!eq.enabled) {
+            emptyList()
+        } else {
             when (eq.mode) {
-                EqMode.PARAMETRIC -> {
-                    eq.parametricBands.take(ParametricEQ.MAX_BANDS).forEach { bands.add(it) }
-                }
+                EqMode.PARAMETRIC -> eq.parametricBands.take(ParametricEQ.MAX_BANDS)
                 EqMode.GRAPHIC -> {
                     val gains = effectiveBandGainsDb ?: eq.activeBandGains
                     val q = EqMath.graphicPeakQ(graphicFrequencies.size)
-                    graphicFrequencies.forEachIndexed { index, freq ->
-                        bands.add(
-                            ParametricEQBand(
-                                frequency = freq.toDouble(),
-                                gain = gains.getOrElse(index) { 0f }.toDouble(),
-                                q = q,
-                                filterType = FilterType.PK,
-                                enabled = true,
-                            ),
+                    graphicFrequencies.mapIndexed { index, freq ->
+                        ParametricEQBand(
+                            frequency = freq.toDouble(),
+                            gain = gains.getOrElse(index) { 0f }.toDouble(),
+                            q = q,
+                            filterType = FilterType.PK,
+                            enabled = true,
                         )
                     }
                 }
             }
         }
+    }
+    val curveBands = remember(eqBands, tone) {
+        val bands = ArrayList<ParametricEQBand>(eqBands.size + 2)
+        bands.addAll(eqBands)
         if (tone.enabled) {
             if (abs(tone.bassDb) >= 0.04f) {
                 bands.add(
@@ -599,11 +606,28 @@ private fun EqResponseCurveCard(
         }
         bands
     }
+    val autoPreampCutDb = remember(eq, eqBands, effectivePreampDb) {
+        if (eq.enabled && eq.autoPreamp) {
+            EqMath.computeAutoPreampCutDb(
+                bands = eqBands,
+                preampDb = effectivePreampDb.toDouble(),
+                outputBoostDb = 0.0,
+                filterMode = eq.filterMode,
+            )
+        } else {
+            0.0
+        }
+    }
     val curveFrequencies = remember { ResponseCurve.logSpaced(128) }
-    val magnitudes = remember(eq, curveBands, effectivePreampDb) {
+    val magnitudes = remember(eq, curveBands, effectivePreampDb, autoPreampCutDb) {
+        val preampDb = if (eq.enabled) {
+            effectivePreampDb.toDouble() - autoPreampCutDb + eq.outputGainDb.toDouble()
+        } else {
+            0.0
+        }
         EqMath.computeResponseCurve(
             bands = curveBands,
-            preampDb = if (eq.enabled) effectivePreampDb.toDouble() else 0.0,
+            preampDb = preampDb,
             points = curveFrequencies.size,
             filterMode = eq.filterMode,
         )
@@ -668,8 +692,8 @@ private fun EqResponseCurveCard(
                     val plotW = (plotRight - plotLeft).coerceAtLeast(1f)
                     val plotH = (plotBottom - plotTop).coerceAtLeast(1f)
                     val midY = (plotTop + plotBottom) * 0.5f
-                    val minLog = ln(20.0)
-                    val maxLog = ln(20_000.0)
+                    val minLog = ln(ParametricEQ.EDITOR_MIN_FREQUENCY_HZ)
+                    val maxLog = ln(ParametricEQ.EDITOR_MAX_FREQUENCY_HZ)
                     val gridLineColor = onSurfaceVariant.copy(alpha = 0.14f)
                     val zeroLineColor = onSurfaceVariant.copy(alpha = 0.32f)
                     val strokeColor = if (curveActive) primary else onSurfaceVariant.copy(alpha = 0.45f)
@@ -685,7 +709,14 @@ private fun EqResponseCurveCard(
                     val freqLabelTopGap = 3.dp.toPx()
 
                     fun xForFreq(freq: Double): Float {
-                        val t = ((ln(freq.coerceIn(20.0, 20_000.0)) - minLog) / (maxLog - minLog)).toFloat()
+                        val t = (
+                            (ln(
+                                freq.coerceIn(
+                                    ParametricEQ.EDITOR_MIN_FREQUENCY_HZ,
+                                    ParametricEQ.EDITOR_MAX_FREQUENCY_HZ,
+                                ),
+                            ) - minLog) / (maxLog - minLog)
+                            ).toFloat()
                         return plotLeft + t * plotW
                     }
 
@@ -723,7 +754,10 @@ private fun EqResponseCurveCard(
                         endY = plotBottom,
                     )
                     val dotCenters = curveDots.map { dot ->
-                        val gain = dot.gainDb.coerceIn(-12f, 12f)
+                        val gain = dot.gainDb.coerceIn(
+                            ParametricEQ.EDITOR_MIN_GAIN_DB.toFloat(),
+                            ParametricEQ.EDITOR_MAX_GAIN_DB.toFloat(),
+                        )
                         Offset(xForFreq(dot.frequency), yForDb(gain))
                     }
 
@@ -778,5 +812,27 @@ private fun EqResponseCurveCard(
                     }
                 },
         )
+        if (eq.enabled && eq.autoPreamp && autoPreampCutDb >= 0.05) {
+            Text(
+                text = stringResource(
+                    R.string.audio_lab_eq_auto_preamp_cut,
+                    String.format(Locale.US, "%.1f", autoPreampCutDb),
+                ),
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontFeatureSettings = "tnum",
+                    fontWeight = FontWeight.Medium,
+                ),
+                color = onSurfaceVariant,
+                maxLines = 1,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 5.dp, end = 12.dp)
+                    .background(
+                        color = surface.copy(alpha = 0.86f),
+                        shape = RoundedCornerShape(4.dp),
+                    )
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+            )
+        }
     }
 }

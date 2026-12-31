@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.audiodsp.EqChannel
 import re.muwmix.yuma.audiodsp.FilterType
+import re.muwmix.yuma.audiodsp.ParametricEQ
 import re.muwmix.yuma.audiodsp.ParametricEQBand
 import re.muwmix.yuma.ui.component.PreferenceEntry
 import re.muwmix.yuma.ui.component.PreferenceGroup
@@ -43,13 +44,6 @@ import re.muwmix.yuma.ui.component.YumaPopupSheet
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import kotlin.math.ln
 import kotlin.math.pow
-
-private const val BandMinFrequencyHz = 20.0
-private const val BandMaxFrequencyHz = 20_000.0
-private const val BandMinGainDb = -12.0
-private const val BandMaxGainDb = 12.0
-private const val BandMinQ = 0.1
-private const val BandMaxQ = 15.0
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -158,17 +152,17 @@ internal fun AudioLabParametricBandSheet(
                     EqSliderEntry(
                         title = stringResource(R.string.audio_lab_eq_band_gain),
                         value = displayed.gain.toFloat().coerceIn(
-                            BandMinGainDb.toFloat(),
-                            BandMaxGainDb.toFloat(),
+                            ParametricEQ.EDITOR_MIN_GAIN_DB.toFloat(),
+                            ParametricEQ.EDITOR_MAX_GAIN_DB.toFloat(),
                         ),
-                        range = BandMinGainDb.toFloat()..BandMaxGainDb.toFloat(),
+                        range = ParametricEQ.EDITOR_MIN_GAIN_DB.toFloat()..ParametricEQ.EDITOR_MAX_GAIN_DB.toFloat(),
                         valueText = { formatEqDbWithUnit(it) },
                         onValueChangeFinished = { gain ->
                             onUpdate(
                                 displayed.copy(
                                     gain = gain.coerceIn(
-                                        BandMinGainDb.toFloat(),
-                                        BandMaxGainDb.toFloat(),
+                                        ParametricEQ.EDITOR_MIN_GAIN_DB.toFloat(),
+                                        ParametricEQ.EDITOR_MAX_GAIN_DB.toFloat(),
                                     ).toDouble(),
                                 ),
                             )
@@ -179,13 +173,19 @@ internal fun AudioLabParametricBandSheet(
                 item {
                     EqSliderEntry(
                         title = stringResource(R.string.audio_lab_eq_band_q),
-                        value = displayed.q.toFloat().coerceIn(BandMinQ.toFloat(), BandMaxQ.toFloat()),
-                        range = BandMinQ.toFloat()..BandMaxQ.toFloat(),
+                        value = displayed.q.toFloat().coerceIn(
+                            ParametricEQ.EDITOR_MIN_Q.toFloat(),
+                            ParametricEQ.EDITOR_MAX_Q.toFloat(),
+                        ),
+                        range = ParametricEQ.EDITOR_MIN_Q.toFloat()..ParametricEQ.EDITOR_MAX_Q.toFloat(),
                         valueText = { formatEqQ(it.toDouble()) },
                         onValueChangeFinished = { q ->
                             onUpdate(
                                 displayed.copy(
-                                    q = q.coerceIn(BandMinQ.toFloat(), BandMaxQ.toFloat()).toDouble(),
+                                    q = q.coerceIn(
+                                        ParametricEQ.EDITOR_MIN_Q.toFloat(),
+                                        ParametricEQ.EDITOR_MAX_Q.toFloat(),
+                                    ).toDouble(),
                                 ),
                             )
                         },
@@ -211,16 +211,22 @@ internal fun AudioLabParametricBandSheet(
 
 private fun frequencyToSlider(frequencyHz: Double): Float {
     val clamped = if (frequencyHz.isFinite()) {
-        frequencyHz.coerceIn(BandMinFrequencyHz, BandMaxFrequencyHz)
+        frequencyHz.coerceIn(
+            ParametricEQ.EDITOR_MIN_FREQUENCY_HZ,
+            ParametricEQ.EDITOR_MAX_FREQUENCY_HZ,
+        )
     } else {
         1000.0
     }
-    return (ln(clamped / BandMinFrequencyHz) / ln(BandMaxFrequencyHz / BandMinFrequencyHz))
-        .toFloat()
+    return (
+        ln(clamped / ParametricEQ.EDITOR_MIN_FREQUENCY_HZ) /
+            ln(ParametricEQ.EDITOR_MAX_FREQUENCY_HZ / ParametricEQ.EDITOR_MIN_FREQUENCY_HZ)
+        ).toFloat()
         .coerceIn(0f, 1f)
 }
 
 private fun sliderToFrequency(norm: Float): Double {
     val clamped = norm.coerceIn(0f, 1f).toDouble()
-    return BandMinFrequencyHz * (BandMaxFrequencyHz / BandMinFrequencyHz).pow(clamped)
+    return ParametricEQ.EDITOR_MIN_FREQUENCY_HZ *
+        (ParametricEQ.EDITOR_MAX_FREQUENCY_HZ / ParametricEQ.EDITOR_MIN_FREQUENCY_HZ).pow(clamped)
 }

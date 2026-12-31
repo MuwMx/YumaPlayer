@@ -12,6 +12,7 @@ import org.junit.Test
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.sin
 
 @Suppress("DEPRECATION")
@@ -261,6 +262,48 @@ class PcmFloatSupportTest {
             config.loudnessReductionDb > 0f,
         )
         assertTrue("Gain reduction telemetry must be finite", config.loudnessReductionDb.isFinite())
+    }
+
+    @Test
+    fun loudnessCompressionWithoutMakeupDoesNotBoostAboveInput() {
+        val inputPeak = 0.8f
+        val config = TestConfigProvider(
+            loudness = LoudnessParams(
+                enabled = true,
+                boostDb = 0f,
+                compression = 0.8f,
+                thresholdDb = -40f,
+                ratio = 8f,
+                attackMs = 5f,
+                releaseMs = 50f,
+                kneeDb = 2f,
+                makeupDb = 0f,
+                sidechainHz = 24_000f,
+            ),
+        )
+        val processor = LoudnessAudioProcessor(config, useLegacyLimiter = false)
+        assertEquals(floatStereoFormat, processor.configure(floatStereoFormat))
+        processor.flush()
+        val frames = 4_096
+        processor.queueInput(floatBuffer(FloatArray(frames * 2) { inputPeak }))
+        val out = processor.output
+        assertEquals(frames * 2 * 4, out.remaining())
+        val duplicate = out.duplicate().order(ByteOrder.nativeOrder())
+        var outPeak = 0f
+        while (duplicate.hasRemaining()) {
+            val sample = duplicate.float
+            assertTrue("non-finite float sample: $sample", sample.isFinite())
+            val magnitude = abs(sample)
+            if (magnitude > outPeak) outPeak = magnitude
+        }
+        assertTrue(
+            "Expected no hidden makeup boost above $inputPeak, got $outPeak",
+            outPeak <= inputPeak + 1e-4f,
+        )
+        assertTrue(
+            "Expected compression gain reduction > 0, got ${config.loudnessReductionDb}",
+            config.loudnessReductionDb > 0f,
+        )
     }
 
     @Test

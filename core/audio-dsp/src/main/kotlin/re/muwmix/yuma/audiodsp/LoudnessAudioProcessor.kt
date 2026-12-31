@@ -87,7 +87,7 @@ class LoudnessAudioProcessor(
         val attackMs = params.attackMs.coerceIn(0.5f, 200f)
         val releaseMs = params.releaseMs.coerceIn(5f, 1000f)
         val kneeDb = params.kneeDb.coerceIn(0f, 24f)
-        val makeupDb = params.makeupDb.coerceIn(0f, 24f) + legacyMakeupDb(compression)
+        val makeupDb = params.makeupDb.coerceIn(0f, 24f)
         val sidechainHz = params.sidechainHz
 
         val fs = sampleRate.toFloat()
@@ -256,13 +256,6 @@ class LoudnessAudioProcessor(
         channels = 0
         encoding = C.ENCODING_INVALID
         bytesPerSample = 2
-    }
-
-    private fun legacyMakeupDb(compression: Float): Float {
-        if (compression <= 0f) return 0f
-        val legacyThreshold = -10f - 24f * compression
-        val legacySlope = 1f - 1f / (1f + 3f * compression)
-        return -legacyThreshold * legacySlope * 0.5f
     }
 
     companion object {

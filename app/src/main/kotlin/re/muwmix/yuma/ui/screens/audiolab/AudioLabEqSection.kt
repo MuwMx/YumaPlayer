@@ -649,7 +649,6 @@ internal fun EqSliderEntry(
     detentThreshold: Float = 0.4f,
     steps: Int = 0,
 ) {
-    val haptics = LocalYumaHaptics.current
     var dragValue by remember { mutableStateOf<Float?>(null) }
     val currentValue = (dragValue ?: value).coerceIn(range)
     val valueLabel = valueText(currentValue)
@@ -682,10 +681,6 @@ internal fun EqSliderEntry(
                         detent
                     } else {
                         raw.coerceIn(range)
-                    }
-                    val previous = dragValue ?: value
-                    if (detent != null && snapped == detent && previous != detent) {
-                        haptics.segmentTick()
                     }
                     dragValue = snapped
                 },

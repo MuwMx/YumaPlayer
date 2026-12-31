@@ -27,5 +27,11 @@ data class ParametricEQ(
 ) {
     companion object {
         const val MAX_BANDS = 20
+        const val EDITOR_MIN_FREQUENCY_HZ = 20.0
+        const val EDITOR_MAX_FREQUENCY_HZ = 20_000.0
+        const val EDITOR_MIN_GAIN_DB = -12.0
+        const val EDITOR_MAX_GAIN_DB = 12.0
+        const val EDITOR_MIN_Q = 0.1
+        const val EDITOR_MAX_Q = 15.0
     }
 }
