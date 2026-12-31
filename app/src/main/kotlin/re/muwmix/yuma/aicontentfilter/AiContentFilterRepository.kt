@@ -30,6 +30,7 @@ import kotlinx.coroutines.withContext
 import re.muwmix.yuma.constants.AiContentFilterEnabledKey
 import re.muwmix.yuma.constants.AiContentFilterIncludeModerateKey
 import re.muwmix.yuma.constants.AiContentFilterLastUpdatedKey
+import re.muwmix.yuma.constants.AiContentFilterSpotifyLastAttemptKey
 import re.muwmix.yuma.constants.SpotifyConnectedKey
 import re.muwmix.yuma.constants.UseSpotifyHomeKey
 import re.muwmix.yuma.constants.UseSpotifySearchKey
@@ -142,22 +143,37 @@ class AiContentFilterRepository
 
                     val spotifyMode = isSpotifyMode(preferences)
                     val lastUpdated = preferences[AiContentFilterLastUpdatedKey] ?: 0L
+                    val lastSpotifyAttemptMs =
+                        preferences[AiContentFilterSpotifyLastAttemptKey] ?: 0L
                     val now = System.currentTimeMillis()
                     val cached = loadLists()
                     val hasBlocklist = cached.blocklistIds.isNotEmpty() || cached.blocklistNames.isNotEmpty()
-                    val needsSpotifyDownload = spotifyMode && !spotifyBlocklistFile.baseFile.exists()
+                    val hasSpotifyCache = spotifyBlocklistFile.baseFile.exists()
+                    val needsSpotifyDownload =
+                        shouldDownloadSpotifyList(
+                            spotifyMode = spotifyMode,
+                            hasSpotifyCache = hasSpotifyCache,
+                            lastSpotifyAttemptMs = lastSpotifyAttemptMs,
+                            nowMs = now,
+                            force = force,
+                            backoffMillis = SPOTIFY_RETRY_BACKOFF_MILLIS,
+                        )
                     if (!force && hasBlocklist && !needsSpotifyDownload && now - lastUpdated < REFRESH_INTERVAL_MILLIS) {
                         return@withLock AiContentFilterRefreshResult.Success(cached.toStatus(lastUpdated))
                     }
 
+                    val fetchSpotify = spotifyMode && (force || hasSpotifyCache || needsSpotifyDownload)
                     val (downloadedBlocklist, downloadedWarnlist, downloadedSpotify) =
                         coroutineScope {
                             val blocklist = async { downloadList(YTM_BLOCKLIST_URL) }
                             val warnlist = async { downloadList(YTM_WARNLIST_URL) }
-                            val spotify = if (spotifyMode) async { downloadList(SPOTIFY_BLOCKLIST_URL) } else null
+                            val spotify = if (fetchSpotify) async { downloadList(SPOTIFY_BLOCKLIST_URL) } else null
                             Triple(blocklist.await(), warnlist.await(), spotify?.await())
                         }
                     if (downloadedBlocklist == null && downloadedWarnlist == null && downloadedSpotify == null) {
+                        if (fetchSpotify) {
+                            recordSpotifyAttemptFailure(now)
+                        }
                         return@withLock if (hasBlocklist) {
                             AiContentFilterRefreshResult.Success(cached.toStatus(lastUpdated))
                         } else {
@@ -174,6 +190,9 @@ class AiContentFilterRepository
                     val storedSpotify = parsedSpotify?.takeIf { writeAtomic(spotifyBlocklistFile, downloadedSpotify.orEmpty()) }
 
                     if (storedBlocklist == null && storedWarnlist == null && storedSpotify == null) {
+                        if (fetchSpotify) {
+                            recordSpotifyAttemptFailure(now)
+                        }
                         return@withLock if (hasBlocklist) {
                             AiContentFilterRefreshResult.Success(cached.toStatus(lastUpdated))
                         } else {
@@ -193,6 +212,10 @@ class AiContentFilterRepository
                     val updatedAt = System.currentTimeMillis()
                     context.dataStore.edit { prefs ->
                         prefs[AiContentFilterLastUpdatedKey] = updatedAt
+                        if (fetchSpotify) {
+                            prefs[AiContentFilterSpotifyLastAttemptKey] =
+                                if (storedSpotify != null) 0L else updatedAt
+                        }
                     }
                     refreshed
                         .toStatus(updatedAt)
@@ -256,6 +279,12 @@ class AiContentFilterRepository
                 Timber.w(exception, "Failed to store AI content filter cache")
                 false
             }
+
+        private suspend fun recordSpotifyAttemptFailure(timestamp: Long) {
+            context.dataStore.edit { preferences ->
+                preferences[AiContentFilterSpotifyLastAttemptKey] = timestamp
+            }
+        }
 
         private suspend fun downloadList(url: String): String? =
             suspendCancellableCoroutine { continuation ->
@@ -344,13 +373,32 @@ class AiContentFilterRepository
             private const val YTM_WARNLIST_URL =
                 "https://github.com/mankidev/aimusic-blocklist/releases/latest/download/suspects.json"
             private const val SPOTIFY_BLOCKLIST_URL =
-                "https://raw.githubusercontent.com/CennoxX/spotify-ai-blocker/main/artists.csv"
+                "https://raw.githubusercontent.com/CennoxX/spotify-ai-blocker/main/SpotifyAiArtists.csv"
             private const val USER_AGENT = "YumaPlayer-AiContentFilter"
             private const val MAX_RESPONSE_BYTES = 15 * 1024 * 1024
             private const val BUFFER_SIZE_BYTES = 8 * 1024
             private const val REFRESH_INTERVAL_MILLIS = 24 * 60 * 60 * 1000L
         }
     }
+
+/** Retry window after a failed Spotify blocklist download before bypassing the 24h cache again. */
+internal const val SPOTIFY_RETRY_BACKOFF_MILLIS = 6 * 60 * 60 * 1000L
+
+internal fun shouldDownloadSpotifyList(
+    spotifyMode: Boolean,
+    hasSpotifyCache: Boolean,
+    lastSpotifyAttemptMs: Long,
+    nowMs: Long,
+    force: Boolean,
+    backoffMillis: Long = SPOTIFY_RETRY_BACKOFF_MILLIS,
+): Boolean {
+    if (!spotifyMode) return false
+    if (force) return true
+    if (hasSpotifyCache) return false
+    if (lastSpotifyAttemptMs <= 0L) return true
+    if (nowMs < lastSpotifyAttemptMs) return true
+    return nowMs - lastSpotifyAttemptMs >= backoffMillis
+}
 
 internal fun normalizeChannelKey(value: String): String? =
     value
