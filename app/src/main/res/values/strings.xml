@@ -2208,8 +2208,11 @@
     <string name="audio_lab_eq_preamp">Preamp</string>
     <string name="audio_lab_eq_preset">Preset</string>
     <string name="audio_lab_eq_reset">Reset EQ</string>
-    <string name="audio_lab_eq_status_dsp_active">DSP Equalizer is active (system EQ bypassed)</string>
-    <string name="audio_lab_eq_status_system_active">System Equalizer is active</string>
+    <string name="audio_lab_eq_status_dsp_active">DSP active</string>
+    <string name="audio_lab_eq_status_system_active">System EQ</string>
+    <string name="audio_lab_eq_preamp_a11y">Preamp %1$s dB</string>
+    <string name="audio_lab_eq_band_a11y">%1$s Hz, %2$s dB</string>
+    <string name="audio_lab_eq_reset_to_zero">Reset to 0 dB</string>
 
     <string name="audio_lab_preset_flat">Flat</string>
     <string name="audio_lab_preset_bass_boost">Bass Boost</string>

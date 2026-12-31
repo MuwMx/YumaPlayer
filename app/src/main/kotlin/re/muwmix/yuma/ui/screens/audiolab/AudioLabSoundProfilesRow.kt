@@ -88,8 +88,8 @@ fun AudioLabSoundProfilesRow(
 
                 Box(
                     modifier = Modifier
-                        .clip(chipShape)
                         .yumaClickable { onSelectProfile(profile.id) }
+                        .clip(chipShape)
                         .background(bg)
                         .border(1.dp, borderColor, chipShape)
                         .padding(horizontal = 14.dp, vertical = 8.dp),
