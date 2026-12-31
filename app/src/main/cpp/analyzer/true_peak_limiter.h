@@ -59,7 +59,7 @@ private:
 
     std::vector<float> average_;
     int averagePos_ = 0;
-    float averageSum_ = 1.0f;
+    double averageSum_ = 1.0;
 
     long long frame_ = 0;
     long long since_ = 0;

@@ -487,7 +487,7 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
             }
             // the bass cut fades into the path when it's wanted and back out once it's done, never switched in one step
             val bassCutWanted = params.bassCut > 0.001f
-            if (bassCutOn) bassCutOn = true
+            if (bassCutWanted) bassCutOn = true
             val bassCutStep = 1f / (0.03f * sr)
             if (bassCutOn) {
                 val hz = BassCutFromHz * (BassCutToHz / BassCutFromHz).pow(params.bassCut.coerceIn(0f, 1f))

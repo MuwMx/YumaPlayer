@@ -49,7 +49,7 @@ void TruePeakLimiter::Reset() {
     waiting_ = 0;
     ClearDeque();
     averagePos_ = 0;
-    averageSum_ = static_cast<float>(average_.size());
+    averageSum_ = static_cast<double>(average_.size());
     frame_ = 0;
     since_ = 0;
     gain_ = 1.0f;
@@ -102,11 +102,11 @@ float TruePeakLimiter::NextGain(float least) {
 
 float TruePeakLimiter::NextSmooth(float gain) {
     if (average_.empty()) return gain;
-    averageSum_ += gain - average_[static_cast<size_t>(averagePos_)];
+    averageSum_ += static_cast<double>(gain) - static_cast<double>(average_[static_cast<size_t>(averagePos_)]);
     average_[static_cast<size_t>(averagePos_)] = gain;
     ++averagePos_;
     if (averagePos_ >= static_cast<int>(average_.size())) averagePos_ = 0;
-    return averageSum_ / static_cast<float>(average_.size());
+    return static_cast<float>(averageSum_ / static_cast<double>(average_.size()));
 }
 
 void TruePeakLimiter::Process(float* buffer, int frames, float volume) {
@@ -213,7 +213,7 @@ int TruePeakLimiter::Drain(float* out, int maxFrames, float volume) {
         ClearDeque();
         std::fill(average_.begin(), average_.end(), 1.0f);
         averagePos_ = 0;
-        averageSum_ = static_cast<float>(average_.size());
+        averageSum_ = static_cast<double>(average_.size());
     }
     return count;
 }
