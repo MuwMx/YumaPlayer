@@ -216,7 +216,7 @@ internal fun MusicService.rebindAudioEffectSession(newSessionId: Int, forceReope
     }
     when (resolveAudioEffectRebindAction(oldSessionId, newSessionId, forceReopen)) {
         AudioEffectRebindAction.NoOp -> {
-            Timber.tag(PlaybackConstants.TAG).i(
+            Timber.tag(PlaybackConstants.TAG).d(
                 "rebindAudioEffectSession: %s -> %d (no-op, already bound)",
                 oldSessionId,
                 newSessionId,
