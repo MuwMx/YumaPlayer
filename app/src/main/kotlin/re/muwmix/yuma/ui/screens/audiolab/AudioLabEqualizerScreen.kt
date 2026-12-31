@@ -230,6 +230,7 @@ fun AudioLabEqualizerScreen(
             onModeSelected = viewModel::setEqMode,
             onBandCountSelected = viewModel::setGraphicBandCount,
             onPresetsClick = { showPresetsSheet = true },
+            onResetClick = viewModel::resetEq,
             modifier = Modifier
                 .fillMaxWidth()
                 .animateContentSize(SettingsAnimations.resizeSpring())
@@ -406,7 +407,6 @@ fun AudioLabEqualizerScreen(
             showPresetsSheet = false
             showSaveProfileDialog = true
         },
-        onResetClick = viewModel::resetEq,
         onExportClick = {
             val activeName = state.customEqPresets.firstOrNull { it.id == state.eq.presetId }?.name
                 ?: AudioLabEqPresets.byId(state.eq.presetId)?.name
@@ -478,6 +478,7 @@ private fun EqControlChips(
     onModeSelected: (EqMode) -> Unit,
     onBandCountSelected: (Int) -> Unit,
     onPresetsClick: () -> Unit,
+    onResetClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -532,12 +533,12 @@ private fun EqControlChips(
                 },
             )
         }
-        if (mode == EqMode.GRAPHIC) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (mode == EqMode.GRAPHIC) {
                 ModeBandCounts.forEach { count ->
                     YumaChip(
                         label = count.toString(),
@@ -546,6 +547,19 @@ private fun EqControlChips(
                     )
                 }
             }
+            Spacer(Modifier.weight(1f))
+            YumaChip(
+                label = stringResource(R.string.reset),
+                selected = false,
+                onClick = onResetClick,
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(R.drawable.replay),
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                },
+            )
         }
     }
 }

@@ -72,7 +72,6 @@ internal fun AudioLabEqPresetsSheet(
     onSelectCustomPreset: (AudioLabEqPreset) -> Unit,
     onDeleteCustomPreset: (String) -> Unit,
     onSaveClick: () -> Unit,
-    onResetClick: () -> Unit,
     onExportClick: () -> Unit,
     onImportClick: () -> Unit,
     onImportAutoEqClick: () -> Unit,
@@ -118,13 +117,13 @@ internal fun AudioLabEqPresetsSheet(
                     )
                 }
                 YumaButton(
-                    onClick = onResetClick,
+                    onClick = onImportAutoEqClick,
                     variant = YumaButtonVariant.Secondary,
                     contentPadding = PresetsActionButtonPadding,
                     modifier = Modifier.weight(1f),
                 ) {
                     Text(
-                        text = stringResource(R.string.reset),
+                        text = stringResource(R.string.audio_lab_eq_import_autoeq),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -159,18 +158,6 @@ internal fun AudioLabEqPresetsSheet(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-            }
-            YumaButton(
-                onClick = onImportAutoEqClick,
-                variant = YumaButtonVariant.Secondary,
-                contentPadding = PresetsActionButtonPadding,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    text = stringResource(R.string.audio_lab_eq_import_autoeq),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
             }
         }
 
