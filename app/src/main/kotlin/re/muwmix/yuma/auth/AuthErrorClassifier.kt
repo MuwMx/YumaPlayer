@@ -64,6 +64,13 @@ fun classifyAuthError(
         ENUM_BLOCK_INDICATORS.any { combinedMessages.contains(it, ignoreCase = true) } ||
             TEXT_BLOCK_INDICATORS.any { combinedMessages.contains(it, ignoreCase = true) }
     val hasAuthReason = AUTH_REASON_TOKENS.any { combinedMessages.contains(it, ignoreCase = true) }
+    val hasStructuredAuthReason = messages.any { extractInnerTubeErrorReason(it) != null }
+    val hasPlainTextResponse =
+        chain.filterIsInstance<ClientRequestException>().any { error ->
+            runCatching { error.response.headers["Content-Type"] }
+                .getOrNull()
+                ?.let(::isPlainTextOrHtmlContentType) == true
+        }
     val has401 = statuses.contains(401)
     val has403 = statuses.contains(403)
     val hasNetworkCause =
@@ -83,7 +90,7 @@ fun classifyAuthError(
             has401 -> true
             hasAuthReason -> true
             hasBlockIndicator -> false
-            has403 -> hasLoginCookie
+            has403 -> hasLoginCookie && !(hasPlainTextResponse && !hasStructuredAuthReason)
             else -> false
         }
 
@@ -118,6 +125,11 @@ private fun extractSanitizedReason(
         AUTH_REASON_TOKENS.firstOrNull { combinedMessages.contains(it, ignoreCase = true) }
             ?: ENUM_BLOCK_INDICATORS.firstOrNull { combinedMessages.contains(it, ignoreCase = true) }
     return token?.let(::sanitizeReason)
+}
+
+private fun isPlainTextOrHtmlContentType(contentType: String): Boolean {
+    val normalized = contentType.trim().lowercase()
+    return normalized.startsWith("text/plain") || normalized.startsWith("text/html")
 }
 
 private fun sanitizeReason(raw: String): String? =

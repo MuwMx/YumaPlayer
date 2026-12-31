@@ -19,10 +19,10 @@ object YumaAuthLogger {
     private val URL_CREDENTIALS_REGEX = Regex("""(?i)([a-z][a-z0-9+.-]*://)[^\s/@]+@""")
     private val BARE_CREDENTIALS_REGEX = Regex("""(?i)\b[a-z0-9._+-]+:[^\s@/]+@""")
     private val COOKIE_HEADER_REGEX =
-        Regex("""(?i)\b(?:set-cookie|cookie)\s*[:=]\s*(?:"[^"]*"|[^\s,;]+)""")
+        Regex("""(?i)"?\b(?:set-cookie|cookie)"?\s*[:=]\s*(?:"[^"]*"|[^\s,;]+)""")
     private val COOKIE_PAIR_REGEX =
         Regex(
-            """(?i)\b(SID|SAPISID|APISID|HSID|SSID|SIDCC|LOGIN_INFO|VISITOR_INFO1_LIVE|YSC|PREF|__Secure-[13]P(?:SID|APISID|SAPISID|SIDTS|SIDCC))\s*=\s*(?:"[^"]*"|[^;\s,]+)""",
+            """(?i)\b(SID|SAPISID|APISID|HSID|SSID|SIDCC|LOGIN_INFO|VISITOR_INFO1_LIVE|YSC|PREF|__Secure-[^\s=;,]+|__Host-[^\s=;,]+)\s*=\s*(?:"[^"]*"|[^;\s,]+)""",
         )
     private val AUTH_HEADER_REGEX =
         Regex(
@@ -41,6 +41,11 @@ object YumaAuthLogger {
         )
     private val LONG_TOKEN_REGEX =
         Regex("""(?<![A-Za-z0-9+/=_.-])[A-Za-z0-9+/=_.-]{32,}(?![A-Za-z0-9+/=_.-])""")
+    private val HOSTNAME_REGEX =
+        Regex(
+            """[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,24}""",
+            RegexOption.IGNORE_CASE,
+        )
 
     fun log(isWarning: Boolean, message: String) {
         val safeMessage = message.replace('\n', ' ').replace('\r', ' ').take(512)
@@ -106,7 +111,28 @@ object YumaAuthLogger {
             }
         text = IPV4_REGEX.replace(text, "[redacted-ip]")
         text = IPV6_REGEX.replace(text, "[redacted-ip]")
-        text = LONG_TOKEN_REGEX.replace(text, "[redacted-token]")
+        text =
+            LONG_TOKEN_REGEX.replace(text) { match ->
+                val token = match.value
+                if (isUrlOrHostname(token, text, match.range.first)) {
+                    token
+                } else {
+                    "[redacted-token]"
+                }
+            }
         return text.take(MAX_DIAGNOSTIC_TEXT_LENGTH)
+    }
+
+    private fun isUrlOrHostname(
+        token: String,
+        source: String,
+        start: Int,
+    ): Boolean {
+        if (token.any { it == '=' || it == '_' || it == '+' }) return false
+        val hasSchemePrefix =
+            (start >= 3 && source.substring(start - 3, start) == "://") ||
+                (token.startsWith("//") && start > 0 && source[start - 1] == ':')
+        if (hasSchemePrefix) return true
+        return HOSTNAME_REGEX.matches(token)
     }
 }

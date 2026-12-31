@@ -178,12 +178,10 @@ class OnlineSearchViewModel
             }
         }
 
-        private fun Throwable.toSearchLoadError(): SearchLoadError =
+        private fun Throwable.toSearchLoadError(usedLogin: Boolean): SearchLoadError =
             this.toSearchLoadError(
                 isConnected = networkConnectivityObserver.isCurrentlyConnected(),
-                hasLoginCookie =
-                    AuthSessionStore.useLoginForBrowse &&
-                        AuthSessionStore.hasLoginCookie(),
+                hasLoginCookie = usedLogin,
             )
 
         fun retry() {
@@ -263,7 +261,7 @@ class OnlineSearchViewModel
                         error.message,
                     )
                     reportException(error)
-                    _spotifyError.value = error.toSearchLoadError()
+                    _spotifyError.value = error.toSearchLoadError(usedLogin = false)
                 }
             } catch (e: TimeoutCancellationException) {
                 Timber.w(e, "[OnlineSearch] spotify_search_timeout")
@@ -313,6 +311,7 @@ class OnlineSearchViewModel
             isSummaryLoading = true
             summaryError = null
             try {
+                val usedLogin = AuthSessionStore.useLoginForBrowse && AuthSessionStore.hasLoginCookie()
                 YouTube
                     .searchSummary(query)
                     .onSuccess {
@@ -332,7 +331,7 @@ class OnlineSearchViewModel
                             )
                         summaryError = null
                     }.onFailure {
-                        val loadError = it.toSearchLoadError()
+                        val loadError = it.toSearchLoadError(usedLogin)
                         Timber.w(
                             it,
                             "[OnlineSearch] yt_summary_failed errorType=%s queryLen=%d",
@@ -363,6 +362,7 @@ class OnlineSearchViewModel
             filterErrorMap.remove(filterKey)
 
             try {
+                val usedLogin = AuthSessionStore.useLoginForBrowse && AuthSessionStore.hasLoginCookie()
                 YouTube
                     .search(query, filter)
                     .onSuccess { result ->
@@ -384,7 +384,7 @@ class OnlineSearchViewModel
                             )
                         filterErrorMap.remove(filterKey)
                     }.onFailure {
-                        val loadError = it.toSearchLoadError()
+                        val loadError = it.toSearchLoadError(usedLogin)
                         Timber.w(
                             it,
                             "[OnlineSearch] yt_filter_failed filter=%s errorType=%s queryLen=%d",

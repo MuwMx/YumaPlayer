@@ -768,7 +768,7 @@ private fun StorageMigrationProgressDialog(migration: StorageMigrationUiModel) {
 
 @Composable
 private fun StorageCacheClearProgressDialog(cacheClear: StorageCacheClearUiModel) {
-    val progress = cacheClear.percent / 100f
+    val progress = (cacheClear.percent / 100f).coerceIn(0f, 1f)
     val progressText =
         when (cacheClear.kind) {
             StorageCacheClearUiKind.SONGS -> stringResource(R.string.storage_clear_song_cache_progress, cacheClear.percent)

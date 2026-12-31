@@ -8,9 +8,11 @@ import io.ktor.client.call.HttpClientCall
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.request.HttpRequest
 import io.ktor.client.statement.HttpResponse
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
+import io.ktor.http.headersOf
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Assert.assertEquals
@@ -98,6 +100,45 @@ class SearchLoadErrorTest {
     }
 
     @Test
+    fun authenticated403WithPlainTextOrHtmlContentTypeAndNoAuthReasonMapsToFailed() {
+        listOf("text/plain", "text/plain; charset=UTF-8", "text/html", "TEXT/HTML; charset=utf-8")
+            .forEach { contentType ->
+                assertEquals(
+                    SearchLoadError.FAILED,
+                    clientRequestException(
+                        HttpStatusCode.Forbidden,
+                        body = "{}",
+                        contentType = contentType,
+                    ).toSearchLoadError(isConnected = true, hasLoginCookie = true),
+                )
+            }
+    }
+
+    @Test
+    fun authenticated403WithJsonContentTypeMapsToAuthRequired() {
+        assertEquals(
+            SearchLoadError.AUTH_REQUIRED,
+            clientRequestException(
+                HttpStatusCode.Forbidden,
+                body = "{}",
+                contentType = "application/json",
+            ).toSearchLoadError(isConnected = true, hasLoginCookie = true),
+        )
+    }
+
+    @Test
+    fun guest403WithJsonContentTypeMapsToFailed() {
+        assertEquals(
+            SearchLoadError.FAILED,
+            clientRequestException(
+                HttpStatusCode.Forbidden,
+                body = "{}",
+                contentType = "application/json",
+            ).toSearchLoadError(isConnected = true, hasLoginCookie = false),
+        )
+    }
+
+    @Test
     fun permissionDeniedWithExplicitAuthReasonMapsToAuthRequired() {
         assertEquals(
             SearchLoadError.AUTH_REQUIRED,
@@ -171,6 +212,7 @@ class SearchLoadErrorTest {
     private fun clientRequestException(
         status: HttpStatusCode,
         body: String = "{}",
+        contentType: String? = null,
     ): ClientRequestException {
         val url = mockk<Url>(relaxed = true)
         val request =
@@ -186,6 +228,9 @@ class SearchLoadErrorTest {
             mockk<HttpResponse> {
                 every { this@mockk.call } returns call
                 every { this@mockk.status } returns status
+                if (contentType != null) {
+                    every { this@mockk.headers } returns headersOf(HttpHeaders.ContentType, contentType)
+                }
             }
         return ClientRequestException(response, body)
     }

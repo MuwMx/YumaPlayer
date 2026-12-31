@@ -55,6 +55,85 @@ class YumaAuthDiagnosticFormatterTest {
     }
 
     @Test
+    fun sanitizeDiagnosticText_redactsGenericSecureAndHostCookiePairs() {
+        val raw =
+            "__Host-GAPS=secret-host-gaps; __Secure-CUSTOM=secret-secure-custom; " +
+                "__Host-3PAPISID=secret-host-3p; __Secure-1PSIDTS=secret-1p-ts"
+
+        val sanitized = YumaAuthLogger.sanitizeDiagnosticText(raw)
+
+        assertFalse(sanitized.contains("secret-host-gaps"))
+        assertFalse(sanitized.contains("secret-secure-custom"))
+        assertFalse(sanitized.contains("secret-host-3p"))
+        assertFalse(sanitized.contains("secret-1p-ts"))
+        assertTrue(sanitized.contains("__Host-GAPS=[redacted]"))
+        assertTrue(sanitized.contains("__Secure-CUSTOM=[redacted]"))
+    }
+
+    @Test
+    fun sanitizeDiagnosticText_redactsJsonQuotedCookieAndSetCookiePairs() {
+        val raw =
+            """{"cookie": "SID=json-cookie-sid; __Secure-1PSID=json-cookie-secure", """ +
+                """"set-cookie": "SID=json-set-cookie-sid; HSID=json-set-cookie-hsid"}"""
+
+        val sanitized = YumaAuthLogger.sanitizeDiagnosticText(raw)
+
+        assertFalse(sanitized.contains("json-cookie-sid"))
+        assertFalse(sanitized.contains("json-cookie-secure"))
+        assertFalse(sanitized.contains("json-set-cookie-sid"))
+        assertFalse(sanitized.contains("json-set-cookie-hsid"))
+        assertTrue(sanitized.contains("[redacted-cookie]"))
+    }
+
+    @Test
+    fun sanitizeDiagnosticText_preservesUrlsAndHostnamesAndRedactsOpaqueTokens() {
+        val raw =
+            "extraError=https://very-long-hostname-for-proxy-gateway.example.com/path " +
+                "resolved dot-separated-very-long-hostname-example.com " +
+                "blob=AbCdEfGhIjKlMnOpQrStUvWxYz0123456789+/AbCdEf"
+
+        val sanitized = YumaAuthLogger.sanitizeDiagnosticText(raw)
+
+        assertTrue(sanitized.contains("very-long-hostname-for-proxy-gateway.example.com/path"))
+        assertTrue(sanitized.contains("dot-separated-very-long-hostname-example.com"))
+        assertFalse(sanitized.contains("AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"))
+        assertTrue(sanitized.contains("[redacted-token]"))
+    }
+
+    @Test
+    fun sanitizeDiagnosticText_preservesMixedCaseUrlHostname() {
+        val raw = "proxy=https://Very-Long-Proxy-Gateway-Node.Example.COM/api/v1"
+
+        val sanitized = YumaAuthLogger.sanitizeDiagnosticText(raw)
+
+        assertTrue(sanitized.contains("Very-Long-Proxy-Gateway-Node.Example.COM/api/v1"))
+    }
+
+    @Test
+    fun sanitizeDiagnosticText_preservesLongInternalHostnameWithoutTld() {
+        val raw = "endpoint=https://internal-proxy-gateway-node-without-tld/v1/status"
+
+        val sanitized = YumaAuthLogger.sanitizeDiagnosticText(raw)
+
+        assertTrue(sanitized.contains("internal-proxy-gateway-node-without-tld/v1/status"))
+    }
+
+    @Test
+    fun sanitizeDiagnosticText_redactsKeyValueAndTokensWithSpecialChars() {
+        val raw =
+            "key=opaque.secret.value.endpoint.com " +
+                "underscored=opaque_secret_value_abcdefghijklmnopqrstuvwxyz " +
+                "plused=opaque+secret+value+abcdefghijklmnopqrstuvwxyz"
+
+        val sanitized = YumaAuthLogger.sanitizeDiagnosticText(raw)
+
+        assertFalse(sanitized.contains("opaque.secret.value.endpoint.com"))
+        assertFalse(sanitized.contains("opaque_secret_value_abcdefghijklmnopqrstuvwxyz"))
+        assertFalse(sanitized.contains("opaque+secret+value+abcdefghijklmnopqrstuvwxyz"))
+        assertTrue(sanitized.contains("[redacted-token]"))
+    }
+
+    @Test
     fun formatDiagnosticSummary_includesOnlySafeFields() {
         GlobalLog.clear()
         try {
