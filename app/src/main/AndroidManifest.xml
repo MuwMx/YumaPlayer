@@ -85,6 +85,9 @@
                 <data
                     android:host="together"
                     android:scheme="yumaplayer" />
+                <data
+                    android:host="login"
+                    android:scheme="yuma" />
             </intent-filter>
 
             <!-- Youtube filter -->

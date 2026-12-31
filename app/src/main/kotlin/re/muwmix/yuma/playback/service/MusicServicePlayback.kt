@@ -384,7 +384,7 @@ internal fun MusicService.createPlaybackRecoveryEngine(): PlaybackRecoveryEngine
         loginPrompt = object : PlaybackRecoveryEngine.LoginPrompt {
             override fun isAppInForeground(): Boolean = this@createPlaybackRecoveryEngine.isAppInForeground()
             override fun openLogin(mediaId: String, targetUrl: String) {
-                val deepLink = "archivetune://login?url=${Uri.encode(targetUrl)}".toUri()
+                val deepLink = "yuma://login?url=${Uri.encode(targetUrl)}".toUri()
                 val intent =
                     Intent(Intent.ACTION_VIEW, deepLink, this@createPlaybackRecoveryEngine, MainActivity::class.java).apply {
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

@@ -175,11 +175,12 @@ internal fun SpotifyGoogleSignIn(
                             .consumeWindowInsets(innerPadding)
                             .imePadding(),
                     factory = { context ->
-                        CookieManager.getInstance().apply {
-                            removeAllCookies(null)
-                            flush()
-                        }
+                        val cookieManager = CookieManager.getInstance()
+                        cookieManager.setAcceptCookie(true)
                         WebView(context).apply {
+                            // Global CookieManager is shared with the YouTube login WebView; avoid removeAllCookies.
+                            // Account selection is handled by prompt=select_account in spotifyGoogleUrl.
+                            cookieManager.setAcceptThirdPartyCookies(this, true)
                             keepScrollGestures()
                             settings.apply {
                                 javaScriptEnabled = true

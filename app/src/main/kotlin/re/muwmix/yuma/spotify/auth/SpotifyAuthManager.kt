@@ -26,7 +26,6 @@ import re.muwmix.yuma.constants.SpotifySpKeyKey
 import re.muwmix.yuma.spotify.Spotify
 import re.muwmix.yuma.spotify.SpotifyGraphqlClient
 import re.muwmix.yuma.ui.screens.settings.SPOTIFY_GOOGLE_REDIRECT
-import re.muwmix.yuma.utils.clearWebAuthSession
 import re.muwmix.yuma.utils.dataStore
 import timber.log.Timber
 
@@ -271,7 +270,6 @@ internal class SpotifyAuthManager private constructor(
         withContext(Dispatchers.IO) {
             authLock.withLock {
                 clearAllSessionStateLocked()
-                runCatching { clearWebAuthSession(context) }
                 Timber.tag(TAG).i("stage=logout outcome=cleared")
             }
         }

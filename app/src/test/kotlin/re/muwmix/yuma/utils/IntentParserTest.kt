@@ -118,6 +118,18 @@ class IntentParserTest {
     }
 
     @Test
+    fun parseYumaLoginDeepLinkDecodesTargetUrl() {
+        val intent =
+            mockIntent(
+                data = mockUri("yuma://login?$LOGIN_URL_ARGUMENT=https%3A%2F%2Fexample.com%2Fauth%3Fnext%3D1"),
+            )
+        assertEquals(
+            ParsedIntentAction.Login("https://example.com/auth?next=1"),
+            IntentParser.parse(intent, context),
+        )
+    }
+
+    @Test
     fun parseHandlesHierarchicalExtraTextDeepLink() {
         val intent = mockIntent(extraText = "https://www.youtube.com/playlist?list=PL999")
         assertEquals(
