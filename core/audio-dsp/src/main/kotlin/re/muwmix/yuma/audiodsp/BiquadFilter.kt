@@ -18,8 +18,13 @@ object Biquad {
     const val Stride = 5
     const val MaxGainDb = 12.0
 
-    fun coefficients(band: ParametricEQBand, sampleRate: Int, out: DoubleArray, offset: Int = 0) =
-        coefficients(band.filterType, band.frequency, band.gain, band.q, sampleRate, out, offset)
+    fun coefficients(
+        band: ParametricEQBand,
+        sampleRate: Int,
+        out: DoubleArray,
+        offset: Int = 0,
+        filterMode: EqFilterMode = EqFilterMode.RBJ,
+    ) = coefficients(band.filterType, band.frequency, band.gain, band.q, sampleRate, out, offset, filterMode)
 
     fun coefficients(
         type: FilterType,
@@ -29,12 +34,34 @@ object Biquad {
         sampleRate: Int,
         out: DoubleArray,
         offset: Int = 0,
+        filterMode: EqFilterMode = EqFilterMode.RBJ,
     ) {
-        val nyquistSafe = frequency.coerceIn(10.0, sampleRate * 0.49)
+        if (sampleRate <= 0) {
+            writeIdentity(out, offset)
+            return
+        }
+        val q = quality.coerceIn(0.05, 30.0)
+        if (filterMode == EqFilterMode.MATCHED_VICANEK) {
+            val matched = when (type) {
+                FilterType.PK -> EqMath.calcMatchedPeaking(frequency, gainDb, q, sampleRate.toDouble())
+                FilterType.HSC -> EqMath.calcMatchedHighShelf(frequency, gainDb, q, sampleRate.toDouble())
+                else -> null
+            }
+            if (matched != null && isFinite(matched)) {
+                out[offset] = matched[0]
+                out[offset + 1] = matched[1]
+                out[offset + 2] = matched[2]
+                out[offset + 3] = matched[3]
+                out[offset + 4] = matched[4]
+                return
+            }
+        }
+        val nyqUpper = sampleRate * 0.49
+        val nyqLower = kotlin.math.min(10.0, nyqUpper)
+        val nyquistSafe = frequency.coerceIn(nyqLower, nyqUpper)
         val omega = 2.0 * PI * nyquistSafe / sampleRate
         val sinW = sin(omega)
         val cosW = cos(omega)
-        val q = quality.coerceIn(0.05, 30.0)
         val alpha = sinW / (2.0 * q)
         val a = 10.0.pow(gainDb / 40.0)
 
@@ -96,11 +123,33 @@ object Biquad {
                 a2 = 1.0 - alpha
             }
         }
-        out[offset] = b0 / a0
-        out[offset + 1] = b1 / a0
-        out[offset + 2] = b2 / a0
-        out[offset + 3] = a1 / a0
-        out[offset + 4] = a2 / a0
+        val c0 = b0 / a0
+        val c1 = b1 / a0
+        val c2 = b2 / a0
+        val c3 = a1 / a0
+        val c4 = a2 / a0
+        if (!c0.isFinite() || !c1.isFinite() || !c2.isFinite() || !c3.isFinite() || !c4.isFinite()) {
+            writeIdentity(out, offset)
+            return
+        }
+        out[offset] = EqMath.flushDenormal(c0)
+        out[offset + 1] = EqMath.flushDenormal(c1)
+        out[offset + 2] = EqMath.flushDenormal(c2)
+        out[offset + 3] = EqMath.flushDenormal(c3)
+        out[offset + 4] = EqMath.flushDenormal(c4)
+    }
+
+    private fun isFinite(values: DoubleArray): Boolean {
+        for (value in values) if (!value.isFinite()) return false
+        return true
+    }
+
+    private fun writeIdentity(out: DoubleArray, offset: Int) {
+        out[offset] = 1.0
+        out[offset + 1] = 0.0
+        out[offset + 2] = 0.0
+        out[offset + 3] = 0.0
+        out[offset + 4] = 0.0
     }
 
     fun magnitudeDb(c: DoubleArray, offset: Int, frequency: Double, sampleRate: Int): Double {
@@ -127,14 +176,18 @@ object Biquad {
     }
 }
 
-class ResponseCurve(val frequencies: DoubleArray, private val sampleRate: Int = 48_000) {
+class ResponseCurve(
+    val frequencies: DoubleArray,
+    private val sampleRate: Int = 48_000,
+    private val filterMode: EqFilterMode = EqFilterMode.RBJ,
+) {
     private val cos1 = DoubleArray(frequencies.size) { cos(2.0 * PI * frequencies[it] / sampleRate) }
     private val cos2 = DoubleArray(frequencies.size) { cos(4.0 * PI * frequencies[it] / sampleRate) }
     private val scratch = DoubleArray(Biquad.Stride)
 
     fun accumulate(band: ParametricEQBand, into: DoubleArray) {
         if (!Biquad.isAudible(band)) return
-        Biquad.coefficients(band, sampleRate, scratch)
+        Biquad.coefficients(band, sampleRate, scratch, filterMode = filterMode)
         for (i in frequencies.indices) into[i] += Biquad.magnitudeDb(scratch, 0, cos1[i], cos2[i])
     }
 

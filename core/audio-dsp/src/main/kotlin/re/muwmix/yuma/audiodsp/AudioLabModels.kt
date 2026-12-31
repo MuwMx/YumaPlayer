@@ -66,20 +66,32 @@ data class AudioLabEqSettings(
         }
 
     fun toParametricEq(): ParametricEQ {
-        val bands = StandardEqFrequencies.mapIndexed { index, freq ->
-            val gain = bandGainsDb.getOrElse(index) { 0f }.toDouble()
-            ParametricEQBand(
-                frequency = freq.toDouble(),
-                gain = gain,
-                q = 1.41,
-                filterType = FilterType.PK,
-                enabled = true,
-            )
+        val bands = when (mode) {
+            EqMode.PARAMETRIC -> parametricBands.take(ParametricEQ.MAX_BANDS)
+            EqMode.GRAPHIC -> {
+                val (frequencies, gains) = when (graphicBandCount) {
+                    15 -> StandardEq15Frequencies to graphic15Db
+                    31 -> StandardEq31Frequencies to graphic31Db
+                    else -> StandardEqFrequencies to bandGainsDb
+                }
+                frequencies.mapIndexed { index, freq ->
+                    ParametricEQBand(
+                        frequency = freq.toDouble(),
+                        gain = gains.getOrElse(index) { 0f }.toDouble(),
+                        q = EqMath.GRAPHIC_PEAK_Q,
+                        filterType = FilterType.PK,
+                        enabled = true,
+                    )
+                }
+            }
         }
         return ParametricEQ(
             preamp = preampDb.toDouble(),
             bands = bands,
             metadata = mapOf("preset" to presetId),
+            outputGain = outputGainDb.toDouble(),
+            autoPreamp = autoPreamp,
+            filterMode = filterMode,
         )
     }
 }

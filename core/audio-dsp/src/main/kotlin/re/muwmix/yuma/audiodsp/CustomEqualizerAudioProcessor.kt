@@ -271,11 +271,17 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
         private val count: Int,
         private val channels: Int,
         private val coefficients: DoubleArray,
-        private val gain: Double,
+        private val bandChannels: Array<EqChannel>,
+        private val preampGain: Double,
+        private val outputGain: Double,
     ) {
         private val state = DoubleArray(count * channels * 4)
 
         fun process(buffer: DoubleArray, frames: Int) {
+            val total = frames * channels
+            if (preampGain != 1.0) {
+                for (i in 0 until total) buffer[i] *= preampGain
+            }
             for (k in 0 until count) {
                 val o = k * Biquad.Stride
                 val b0 = coefficients[o]
@@ -283,7 +289,28 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
                 val b2 = coefficients[o + 2]
                 val a1 = coefficients[o + 3]
                 val a2 = coefficients[o + 4]
-                for (c in 0 until channels) {
+                val chStart: Int
+                val chEnd: Int
+                when (bandChannels[k]) {
+                    EqChannel.STEREO -> {
+                        chStart = 0
+                        chEnd = channels
+                    }
+                    EqChannel.LEFT -> {
+                        chStart = 0
+                        chEnd = 1
+                    }
+                    EqChannel.RIGHT -> {
+                        if (channels >= 2) {
+                            chStart = 1
+                            chEnd = 2
+                        } else {
+                            chStart = 0
+                            chEnd = 1
+                        }
+                    }
+                }
+                for (c in chStart until chEnd) {
                     val s = (k * channels + c) * 4
                     var x1 = state[s]
                     var x2 = state[s + 1]
@@ -292,7 +319,7 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
                     var i = c
                     for (f in 0 until frames) {
                         val x = buffer[i]
-                        val y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
+                        val y = EqMath.flushDenormal(b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2)
                         x2 = x1
                         x1 = x
                         y2 = y1
@@ -302,12 +329,12 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
                     }
                     state[s] = x1
                     state[s + 1] = x2
-                    state[s + 2] = y1
-                    state[s + 3] = y2
+                    state[s + 2] = EqMath.flushDenormal(y1)
+                    state[s + 3] = EqMath.flushDenormal(y2)
                 }
             }
-            if (gain != 1.0) {
-                for (i in 0 until frames * channels) buffer[i] *= gain
+            if (outputGain != 1.0) {
+                for (i in 0 until total) buffer[i] *= outputGain
             }
         }
 
@@ -323,19 +350,39 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
             fun build(eq: ParametricEQ, sampleRate: Int, channels: Int): FilterBank? {
                 if (sampleRate <= 0 || channels <= 0) return null
                 val bands = eq.bands.filter { Biquad.isAudible(it) && it.frequency < sampleRate / 2.0 }
-                val gain = 10.0.pow(eq.preamp / 20.0)
-                if (bands.isEmpty() && gain == 1.0) return null
-                val coefficients = DoubleArray(bands.size * Biquad.Stride)
-                bands.forEachIndexed { index, band ->
-                    Biquad.coefficients(band, sampleRate, coefficients, index * Biquad.Stride)
+                val autoPreampCutDb = if (eq.autoPreamp) {
+                    EqMath.computeAutoPreampCutDb(
+                        bands = bands,
+                        preampDb = eq.preamp,
+                        outputBoostDb = eq.outputGain,
+                        filterMode = eq.filterMode,
+                        sampleRate = sampleRate,
+                    )
+                } else {
+                    0.0
                 }
-                return FilterBank(bands.size, channels, coefficients, gain)
+                val effectivePreampDb = eq.preamp - autoPreampCutDb
+                val preampGain = 10.0.pow((if (effectivePreampDb.isFinite()) effectivePreampDb else 0.0) / 20.0)
+                val outputGain = 10.0.pow((if (eq.outputGain.isFinite()) eq.outputGain else 0.0) / 20.0)
+                if (bands.isEmpty() && preampGain == 1.0 && outputGain == 1.0) return null
+                val coefficients = DoubleArray(bands.size * Biquad.Stride)
+                val bandChannels = Array(bands.size) { bands[it].channel }
+                bands.forEachIndexed { index, band ->
+                    Biquad.coefficients(
+                        band = band,
+                        sampleRate = sampleRate,
+                        out = coefficients,
+                        offset = index * Biquad.Stride,
+                        filterMode = eq.filterMode,
+                    )
+                }
+                return FilterBank(bands.size, channels, coefficients, bandChannels, preampGain, outputGain)
             }
         }
     }
 
     companion object {
-        private const val FadeSeconds = 0.03
+        private const val FadeSeconds = 0.01
         private val EMPTY_BUFFER: ByteBuffer = ByteBuffer.allocateDirect(0).order(ByteOrder.nativeOrder())
     }
 }

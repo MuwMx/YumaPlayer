@@ -20,7 +20,10 @@ data class ParametricEQBand(
 data class ParametricEQ(
     val preamp: Double,
     val bands: List<ParametricEQBand>,
-    val metadata: Map<String, String> = emptyMap()
+    val metadata: Map<String, String> = emptyMap(),
+    val outputGain: Double = 0.0,
+    val autoPreamp: Boolean = false,
+    val filterMode: EqFilterMode = EqFilterMode.RBJ,
 ) {
     companion object {
         const val MAX_BANDS = 20
