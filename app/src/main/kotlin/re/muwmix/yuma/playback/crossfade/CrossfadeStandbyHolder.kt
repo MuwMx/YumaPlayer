@@ -152,7 +152,12 @@ internal fun MusicService.hasBufferedForSmoothStart(
         } else {
             Long.MAX_VALUE
         }
-    val requiredBufferedMs = minimumBufferedMs.coerceAtMost(remainingDuration)
+    val effectiveSpeed = effectiveDeckSpeed(
+        targetPlayer.playbackParameters.speed,
+        playerEngineHolder.varispeedFor(targetPlayer)?.effectiveSpeed() ?: 1f,
+    )
+    val requiredBufferedMs = requiredBufferedMediaMs(minimumBufferedMs, effectiveSpeed)
+        .coerceAtMost(remainingDuration)
     if (requiredBufferedMs <= 0L) return true
 
     val bufferedDuration = targetPlayer.totalBufferedDuration.coerceAtLeast(0L)

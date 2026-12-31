@@ -51,9 +51,13 @@ internal suspend fun MusicService.finishCrossfade(
         incomingPlayer.volume = currentEffectivePlayerVolumeForMediaId(target.mediaId).coerceIn(0f, maxSafeGainFactor)
         val userPlaybackSpeed = localPlayer.playbackParameters.takeIf { it != PlaybackParameters.DEFAULT }
 
+        val outgoingPlayer = (playerEngineHolder.controller as? ExoDeckController)?.activeDeck?.player
         playerEngineHolder.controller.completeHandoff()
-        VarispeedEffectsState.onTrackChanged(
-            incomingPlayer.currentMediaItem?.mediaId ?: incomingPlayer.currentMetadata?.id,
+        pinOutgoingVarispeedForTrackChange(
+            outgoing = playerEngineHolder.varispeedFor(outgoingPlayer),
+            incoming = playerEngineHolder.varispeedFor(incomingPlayer),
+            currentEffect = VarispeedEffectsState.current,
+            nextMediaId = incomingPlayer.currentMediaItem?.mediaId ?: incomingPlayer.currentMetadata?.id,
         )
 
         if (plan?.tier == TransitionTier.SMART_BEATMATCH) {

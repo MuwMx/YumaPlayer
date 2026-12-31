@@ -24,6 +24,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import re.muwmix.yuma.playback.TransitionMarker
+import re.muwmix.yuma.playback.crossfade.effectiveDeckSpeed
+import re.muwmix.yuma.playback.crossfade.mediaToWallClockMs
 import re.muwmix.yuma.playback.smart.TrackAnalyzer
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -66,6 +68,8 @@ class CrossmixDirector(
         suspend fun lyrics(item: MediaItem): String?
         /** the listener's own speed and pitch, which the transition returns to */
         fun baseParameters(): PlaybackParameters
+        /** active varispeed speed multiplier for [player] (1 when inactive or unsupported) */
+        fun varispeedSpeed(player: ExoPlayer): Float = 1f
         /** two songs are playing together (true) or the outgoing one has gone (false) */
         fun onMixingChanged(mixing: Boolean)
         /** what Crossmix is doing now, in a line, for the settings screen */
@@ -824,7 +828,16 @@ class CrossmixDirector(
                     if (abs(median) < 600.0) {
                         if (firstCorrection) {
                             // a positive error means it was heard early: next time, start it later
-                            startLatencyMs = (startLatencyMs - median * 0.5).coerceIn(20.0, 250.0)
+                            val incomingSpeed = effectiveDeckSpeed(
+                                incoming.playbackParameters.speed,
+                                host.varispeedSpeed(incoming),
+                            )
+                            val medianWallMs = if (median < 0) {
+                                -mediaToWallClockMs((-median).toLong(), incomingSpeed).toDouble()
+                            } else {
+                                mediaToWallClockMs(median.toLong(), incomingSpeed).toDouble()
+                            }
+                            startLatencyMs = (startLatencyMs - medianWallMs * 0.5).coerceIn(20.0, 250.0)
                             host.onStartLatencyLearned(startLatencyMs)
                             firstCorrection = false
                         }
@@ -877,7 +890,11 @@ class CrossmixDirector(
             applyPlaybackParameters(incoming, PlaybackParameters(nextSpeed, base.pitch))
             session.lastSetSpeed = nextSpeed
             // two bars between steps
-            delay((8 * session.plan.inMediaPerBeat / max(0.25f, nextSpeed)).toLong().coerceIn(1_000L, 8_000L))
+            val effectiveNextSpeed = effectiveDeckSpeed(nextSpeed, host.varispeedSpeed(incoming))
+            delay(
+                mediaToWallClockMs((8 * session.plan.inMediaPerBeat).toLong(), effectiveNextSpeed)
+                    .coerceIn(1_000L, 8_000L),
+            )
         }
         session.tempoSettled = true
         finishSession(session)
@@ -1017,8 +1034,8 @@ class CrossmixDirector(
             if (shouldStopEarly()) return true
             val remaining = targetProvider() - player.currentPosition
             if (remaining <= 0) return true
-            val speed = player.playbackParameters.speed.coerceAtLeast(0.25f)
-            val wall = remaining / speed
+            val speed = effectiveDeckSpeed(player.playbackParameters.speed, host.varispeedSpeed(player))
+            val wall = mediaToWallClockMs(remaining.toLong(), speed).toDouble()
             val waitMs = when {
                 !player.isPlaying -> 250L
                 wall > 3_000 -> min(1_000L, (wall - 2_000).toLong())
@@ -1035,8 +1052,8 @@ class CrossmixDirector(
             if (!stillCurrent(player, item)) return false
             val remaining = targetMs - player.currentPosition
             if (remaining <= 0) return true
-            val speed = player.playbackParameters.speed.coerceAtLeast(0.25f)
-            val wall = remaining / speed
+            val speed = effectiveDeckSpeed(player.playbackParameters.speed, host.varispeedSpeed(player))
+            val wall = mediaToWallClockMs(remaining.toLong(), speed).toDouble()
             delay(
                 when {
                     !player.isPlaying -> 250L

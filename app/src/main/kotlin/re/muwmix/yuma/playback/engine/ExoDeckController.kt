@@ -31,6 +31,7 @@ import re.muwmix.yuma.playback.audio.applyEffectiveVolumeImmediately
 import re.muwmix.yuma.playback.audio.isPlayerInitialized
 import re.muwmix.yuma.playback.audio.reconcileAudioEffectSession
 import re.muwmix.yuma.playback.createSecondaryCrossfadePlayer
+import re.muwmix.yuma.playback.crossfade.beatmatchPlaybackParameters
 import timber.log.Timber
 
 class ExoDeckController(
@@ -171,7 +172,8 @@ class ExoDeckController(
         incoming.applyAutomation(0f, plan)
 
         if (plan.tier == TransitionTier.SMART_BEATMATCH) {
-            incoming.player.playbackParameters = PlaybackParameters(plan.incomingTempoRatio)
+            incoming.player.playbackParameters =
+                beatmatchPlaybackParameters(service.player.playbackParameters, plan.incomingTempoRatio)
         } else {
             incoming.player.playbackParameters = service.player.playbackParameters
         }

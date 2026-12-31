@@ -46,6 +46,7 @@ import re.muwmix.yuma.playback.audio.playbackAudioAttributes
 import re.muwmix.yuma.playback.audio.reconcileAudioEffectSession
 import re.muwmix.yuma.playback.crossfade.kickOffTrackAnalysis
 import re.muwmix.yuma.playback.crossfade.kickOffUpcomingTrackAnalysis
+import re.muwmix.yuma.playback.crossfade.pinOutgoingVarispeedForTrackChange
 import re.muwmix.yuma.playback.crossfade.scheduleCrossfade
 import re.muwmix.yuma.playback.engine.ExoDeckController
 import re.muwmix.yuma.playback.engine.SafeTrackSelectionFactory
@@ -59,6 +60,9 @@ internal class MusicServiceCrossmixHost(
     private val service: MusicService,
 ) : CrossmixDirector.Host {
     override val currentPlayer: ExoPlayer get() = service.localPlayer
+
+    override fun varispeedSpeed(player: ExoPlayer): Float =
+        service.playerEngineHolder.varispeedFor(player)?.effectiveSpeed() ?: 1f
 
     internal fun updateTransitionMarker(marker: TransitionMarker?) {
         val blocked = when (service.transitionMode) {
@@ -220,9 +224,12 @@ internal class MusicServiceCrossmixHost(
         runCatching { incoming.setShuffleOrder(outgoing.shuffleOrder) }
 
         service.localPlayer = incoming
-        service.playerEngineHolder.varispeedFor(outgoing)?.pinnedEffect = VarispeedEffectsState.current
-        service.playerEngineHolder.varispeedFor(incoming)?.pinnedEffect = null
-        VarispeedEffectsState.onTrackChanged(incoming.currentMediaItem?.mediaId ?: incoming.currentMetadata?.id)
+        pinOutgoingVarispeedForTrackChange(
+            outgoing = service.playerEngineHolder.varispeedFor(outgoing),
+            incoming = service.playerEngineHolder.varispeedFor(incoming),
+            currentEffect = VarispeedEffectsState.current,
+            nextMediaId = incoming.currentMediaItem?.mediaId ?: incoming.currentMetadata?.id,
+        )
         service.updateAudioOffload(service.dataStore.get(AudioOffload, false))
         service.reconcileAudioEffectSession()
         service.publishStreamTelemetry(incoming)

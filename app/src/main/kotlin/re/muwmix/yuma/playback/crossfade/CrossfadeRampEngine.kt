@@ -17,6 +17,7 @@ import re.muwmix.yuma.playback.PlaybackConstants
 
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
 import java.io.EOFException
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
@@ -155,7 +156,13 @@ internal fun MusicService.startCrossfade(
                         if (incomingProducing) {
                             bufferingStartMs = null
                             stallWarnedForEpisode = false
-                            elapsedMs = (elapsedMs + (nowMs - lastTickMs)).coerceAtMost(durationMs)
+                            val outgoingPlayer = activeDeck.player
+                            val effectiveSpeed = effectiveDeckSpeed(
+                                outgoingPlayer.playbackParameters.speed,
+                                playerEngineHolder.varispeedFor(outgoingPlayer as? ExoPlayer)?.effectiveSpeed() ?: 1f,
+                            )
+                            val tickMediaMs = ((nowMs - lastTickMs) * effectiveSpeed).toLong()
+                            elapsedMs = (elapsedMs + tickMediaMs).coerceAtMost(durationMs)
                             crossfadeState.crossfadeProgress = fadeProgress(elapsedMs, elapsedBeforeStartMs, durationMs)
                             activeDeck.applyAutomation(crossfadeState.crossfadeProgress, effectivePlan)
                             transitionDeck?.applyAutomation(crossfadeState.crossfadeProgress, effectivePlan)
