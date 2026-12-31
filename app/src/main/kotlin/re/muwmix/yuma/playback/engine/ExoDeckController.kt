@@ -292,6 +292,7 @@ class ExoDeckController(
         service.crossmixProcessorByPlayer.remove(playerToRelease)
         service.playerEngineHolder.varispeedFor(playerToRelease)?.pinnedEffect = null
         service.playerEngineHolder.varispeedByPlayer.remove(playerToRelease)
+        service.playerEngineHolder.releaseEqualizerFor(playerToRelease)
     }
 
     fun releaseReserveDeck() {
@@ -305,6 +306,7 @@ class ExoDeckController(
         runCatching { service.crossmixProcessorByPlayer.remove(player) }
         runCatching { service.playerEngineHolder.varispeedFor(player)?.pinnedEffect = null }
         runCatching { service.playerEngineHolder.varispeedByPlayer.remove(player) }
+        runCatching { service.playerEngineHolder.releaseEqualizerFor(player) }
         runCatching { player.release() }
         if (releasedSessionId != C.AUDIO_SESSION_ID_UNSET && releasedSessionId == activeDeck.player.audioSessionId) {
             service.reconcileAudioEffectSession(forceReopen = true)

@@ -191,6 +191,7 @@ fun AudioLabEqualizerScreen(
     YumaSettingsScaffold(
         title = { Text(stringResource(R.string.audio_lab_eq_title)) },
         onBackClick = { navController.navigateUp() },
+        opaqueHeaderBackdrop = true,
     ) {
         EqResponseCurveCard(
             eq = state.eq,

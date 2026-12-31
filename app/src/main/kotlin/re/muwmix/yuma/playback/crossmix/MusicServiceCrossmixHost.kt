@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import re.muwmix.yuma.audiodsp.CustomEqualizerAudioProcessor
 import re.muwmix.yuma.audiodsp.DjFilterAudioProcessor
 import re.muwmix.yuma.audiodsp.VarispeedEffectsAudioProcessor
 import re.muwmix.yuma.audiodsp.VarispeedEffectsState
@@ -171,10 +172,19 @@ internal class MusicServiceCrossmixHost(
         val incomingCrossmixProcessor = CrossmixTransitionAudioProcessor()
         val incomingVarispeed = VarispeedEffectsAudioProcessor(bypassLimiter = true)
         val incomingInspector = service.createDeckStreamInspector()
+        var incomingEqualizer: CustomEqualizerAudioProcessor? = null
         val incoming = ExoPlayer
             .Builder(service.applicationContext)
             .setMediaSourceFactory(service.createMediaSourceFactory())
-            .setRenderersFactory(service.createRenderersFactory(incomingDjFilter, incomingCrossmixProcessor, incomingInspector, incomingVarispeed))
+            .setRenderersFactory(
+                service.createRenderersFactory(
+                    incomingDjFilter,
+                    incomingCrossmixProcessor,
+                    incomingInspector,
+                    incomingVarispeed,
+                    onEqualizerCreated = { incomingEqualizer = it },
+                ),
+            )
             .setLoadControl(service.createPrimaryLoadControl())
             .setTrackSelector(DefaultTrackSelector(service, SafeTrackSelectionFactory()))
             .setHandleAudioBecomingNoisy(false)
@@ -190,6 +200,7 @@ internal class MusicServiceCrossmixHost(
         service.playerEngineHolder.djFilterByPlayer[incoming] = incomingDjFilter
         service.crossmixProcessorByPlayer[incoming] = incomingCrossmixProcessor
         service.playerEngineHolder.varispeedByPlayer[incoming] = incomingVarispeed
+        incomingEqualizer?.let { service.playerEngineHolder.eqByPlayer[incoming] = it }
 
         val queueItems = (0 until service.player.mediaItemCount).mapNotNull {
             runCatching { service.player.getMediaItemAt(it) }.getOrNull()
@@ -278,6 +289,7 @@ internal class MusicServiceCrossmixHost(
         service.playerEngineHolder.varispeedByPlayer.remove(outgoing)
         service.crossmixProcessorByPlayer.remove(outgoing)
         service.playerEngineHolder.djFilterByPlayer.remove(outgoing)
+        service.playerEngineHolder.releaseEqualizerFor(outgoing)
         if (releasedSessionId != C.AUDIO_SESSION_ID_UNSET && releasedSessionId == service.localPlayer.audioSessionId) {
             service.reconcileAudioEffectSession(forceReopen = true)
         }
@@ -293,6 +305,7 @@ internal class MusicServiceCrossmixHost(
         service.playerEngineHolder.varispeedByPlayer.remove(incoming)
         service.crossmixProcessorByPlayer.remove(incoming)
         service.playerEngineHolder.djFilterByPlayer.remove(incoming)
+        service.playerEngineHolder.releaseEqualizerFor(incoming)
     }
 
     override fun crossmixBlocker(): String? = when {

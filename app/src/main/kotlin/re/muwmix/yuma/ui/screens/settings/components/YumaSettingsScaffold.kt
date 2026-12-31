@@ -95,6 +95,7 @@ fun YumaSettingsScaffold(
     scrollProgress: (() -> Float)? = null,
     isScrolled: Boolean? = null,
     glassState: GlassState? = null,
+    opaqueHeaderBackdrop: Boolean = false,
     content: @Composable ColumnScope.(PaddingValues) -> Unit,
 ) {
     val internalScrollState = rememberScrollState()
@@ -151,6 +152,7 @@ fun YumaSettingsScaffold(
             actions = actions,
             snackbarHost = snackbarHost,
             externalGlassState = glassState,
+            opaqueHeaderBackdrop = opaqueHeaderBackdrop,
         ) { headerPadding ->
             val baseModifier = Modifier
                 .fillMaxSize()

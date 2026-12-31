@@ -56,14 +56,16 @@ class CustomEqualizerAudioProcessor(
     fun applyProfile(parametricEQ: ParametricEQ) {
         design = parametricEQ
         designVersion++
-        Timber.tag("CustomEqualizer").d(
-            "applyProfile: version=%d enabled=true bands=%d preamp=%.2f sampleRate=%d channels=%d",
-            designVersion,
-            parametricEQ.bands.size,
-            parametricEQ.preamp,
-            sampleRate,
-            channels,
-        )
+        if (sampleRate > 0 && channels > 0) {
+            Timber.tag("CustomEqualizer").d(
+                "applyProfile: version=%d enabled=true bands=%d preamp=%.2f sampleRate=%d channels=%d",
+                designVersion,
+                parametricEQ.bands.size,
+                parametricEQ.preamp,
+                sampleRate,
+                channels,
+            )
+        }
     }
 
     fun disable() {

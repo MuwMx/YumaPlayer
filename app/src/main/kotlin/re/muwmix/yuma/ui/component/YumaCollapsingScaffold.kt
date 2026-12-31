@@ -101,6 +101,7 @@ internal fun YumaCollapsingScaffoldInternal(
     subHeader: (@Composable () -> Unit)? = null,
     snackbarHost: @Composable () -> Unit = {},
     externalGlassState: GlassState? = null,
+    opaqueHeaderBackdrop: Boolean = false,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val internalGlassState = rememberGlassState()
@@ -247,6 +248,7 @@ internal fun YumaCollapsingScaffoldInternal(
                 height = collapsedBackdropHeightDp,
                 alwaysShowFallback = true,
                 surfaceColor = surfaceColor,
+                opaqueBackdrop = opaqueHeaderBackdrop,
             )
         }.map { it.measure(looseConstraints) }
 

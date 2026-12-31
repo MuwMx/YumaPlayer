@@ -7,6 +7,7 @@ package re.muwmix.yuma.ui.scaffold
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,6 +46,7 @@ fun HeaderGlassBackdrop(
     @Suppress("UNUSED_PARAMETER") blurRadius: Float? = null,
     height: Dp? = null,
     alwaysShowFallback: Boolean = false,
+    opaqueBackdrop: Boolean = false,
     surfaceColor: Color = MaterialTheme.colorScheme.surface,
 ) {
     val (disableBlur) = rememberPreference(DisableBlurKey, false)
@@ -68,14 +70,18 @@ fun HeaderGlassBackdrop(
     val hasArtworkSurface = LocalArtworkSurfaceColor.current != null
     val effectiveSurfaceColor = if (effectivePureBlack && !hasArtworkSurface) Color.Black else surfaceColor
     val backdropAlphaProvider = LocalPlayerBackdropAlpha.current
-    val effectiveAlpha: () -> Float = {
-        val p = progress()
-        val baseAlpha = if (hasCollapsibleHeader) {
-            smoothstep(0.70f, 0.95f, p)
-        } else {
-            if (isBlurActive || !alwaysShowFallback) p else 1f
+    val effectiveAlpha: () -> Float = if (opaqueBackdrop) {
+        { 1f }
+    } else {
+        {
+            val p = progress()
+            val baseAlpha = if (hasCollapsibleHeader) {
+                smoothstep(0.70f, 0.95f, p)
+            } else {
+                if (isBlurActive || !alwaysShowFallback) p else 1f
+            }
+            baseAlpha * backdropAlphaProvider()
         }
-        baseAlpha * backdropAlphaProvider()
     }
 
     Box(
@@ -87,7 +93,32 @@ fun HeaderGlassBackdrop(
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             },
     ) {
-        if (isBlurActive) {
+        if (opaqueBackdrop) {
+            val barHeight = height ?: (AppBarHeight + statusBarTop)
+            Column(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(barHeight)
+                        .background(effectiveSurfaceColor),
+                )
+                if (!pixelMode) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(
+                                        effectiveSurfaceColor,
+                                        Color.Transparent,
+                                    ),
+                                ),
+                            ),
+                    )
+                }
+            }
+        } else if (isBlurActive) {
             ProgressiveGlassBackground(
                 state = glassState,
                 maxBlurRadius = { SettingsDimensions.BlurRadiusDefault },

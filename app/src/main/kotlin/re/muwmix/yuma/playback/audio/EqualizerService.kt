@@ -28,7 +28,7 @@ class EqualizerService @Inject constructor() {
     val isActiveFlow: StateFlow<Boolean> = _isActiveFlow.asStateFlow()
 
     fun addAudioProcessor(processor: CustomEqualizerAudioProcessor) {
-        audioProcessors.add(processor)
+        if (!audioProcessors.addIfAbsent(processor)) return
         current?.let(processor::applyProfile) ?: processor.disable()
     }
 

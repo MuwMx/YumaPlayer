@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.audiodsp.CustomEqualizerAudioProcessor
 import re.muwmix.yuma.cast.CastMediaItemResolver
 import re.muwmix.yuma.cast.CastPlaybackRepositoryLocator
 import re.muwmix.yuma.constants.AudioOffload
@@ -242,18 +243,26 @@ internal suspend fun MusicService.handlePresenceAndListenBrainzInternal(
 internal fun MusicService.initializePlaybackCore(timingStartNanos: Long) {
     val localInspector = createDeckStreamInspector()
     playerListeners = createMusicServicePlayerListeners()
+    var localEqualizer: CustomEqualizerAudioProcessor? = null
     val localDjFilter =
         playerEngineHolder.initializeLocalPlayer(
             context = this,
             mediaSourceFactory = createMediaSourceFactory(),
             renderersFactoryProvider = { djFilter, crossmixProcessor, varispeed ->
-                createRenderersFactory(djFilter, crossmixProcessor, localInspector, varispeed)
+                createRenderersFactory(
+                    djFilter,
+                    crossmixProcessor,
+                    localInspector,
+                    varispeed,
+                    onEqualizerCreated = { localEqualizer = it },
+                )
             },
             loadControl = createPrimaryLoadControl(),
             audioAttributes = playbackAudioAttributes(),
             analyticsListener = PlaybackStatsListener(false, playerListeners),
             audioEffectPlayerListener = playerListeners.audioEffectPlayerListener,
         )
+    localEqualizer?.let { playerEngineHolder.eqByPlayer[localPlayer] = it }
     registerStreamInspector(localPlayer, localInspector)
     if (BuildConfig.DEBUG) {
         PlaybackTiming.log("PLAYER_CREATED", startNanos = timingStartNanos)

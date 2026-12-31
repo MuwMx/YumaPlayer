@@ -113,6 +113,8 @@ class PlayerEngineHolder {
     val djFilterByPlayer = ConcurrentHashMap<ExoPlayer, DjFilterAudioProcessor>()
     val crossmixProcessorByPlayer = ConcurrentHashMap<ExoPlayer, CrossmixTransitionAudioProcessor>()
     val varispeedByPlayer = ConcurrentHashMap<ExoPlayer, VarispeedEffectsAudioProcessor>()
+    val eqByPlayer = ConcurrentHashMap<ExoPlayer, CustomEqualizerAudioProcessor>()
+    private var equalizerService: EqualizerService? = null
 
     val mediaOkHttpClient: OkHttpClient by lazy {
         OkHttpClient
@@ -214,6 +216,11 @@ class PlayerEngineHolder {
         runCatching { varispeedByPlayer.remove(localPlayer)?.pinnedEffect = null }
     }
 
+    fun releaseEqualizerFor(player: ExoPlayer) {
+        val processor = eqByPlayer.remove(player) ?: return
+        equalizerService?.removeAudioProcessor(processor)
+    }
+
     fun transferAudioEffects(to: ExoPlayer, listener: Player.Listener) {
         localPlayer.removeListener(listener)
         to.addListener(listener)
@@ -293,9 +300,14 @@ class PlayerEngineHolder {
         varispeed: VarispeedEffectsAudioProcessor = VarispeedEffectsAudioProcessor(bypassLimiter = true),
         streamInspector: StreamInspector? = null,
         isEqualizerActive: () -> Boolean,
+        onEqualizerCreated: (CustomEqualizerAudioProcessor) -> Unit = {},
     ): DefaultRenderersFactory {
         val eq = CustomEqualizerAudioProcessor(useLegacyLimiter = false)
-        equalizerService?.addAudioProcessor(eq)
+        equalizerService?.let {
+            this.equalizerService = it
+            it.addAudioProcessor(eq)
+        }
+        onEqualizerCreated(eq)
         val toneStereo = audioFxService?.let { fx ->
             ToneStereoAudioProcessor(
                 config = fx,
@@ -451,11 +463,12 @@ class PlayerEngineHolder {
                             songs?.sourceFormat = newFormat
                             prec?.sourceFormat = newFormat
                             val evaluation = super.canReuseCodec(codecInfo, oldFormat, newFormat, isBypassing)
+                            val floatPipelineActive = audioOutputs != null && audioPass != null
                             val wantFloat = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
                                 codecInfo.codecMimeType != MimeTypes.AUDIO_RAW &&
                                 newFormat.channelCount > 0 &&
                                 newFormat.sampleRate > 0 &&
-                                AudioDecoderPolicy.shouldRequestFloatForMediaCodec(newFormat) &&
+                                (floatPipelineActive || AudioDecoderPolicy.shouldRequestFloatForMediaCodec(newFormat)) &&
                                 audioSink.getFormatSupport(
                                     Util.getPcmFormat(
                                         C.ENCODING_PCM_FLOAT,
@@ -497,8 +510,9 @@ class PlayerEngineHolder {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && codecMimeType != MimeTypes.AUDIO_RAW) {
                                 val superRequestedFloat = mediaFormat.containsKey(MediaFormat.KEY_PCM_ENCODING) &&
                                     mediaFormat.getInteger(MediaFormat.KEY_PCM_ENCODING) == AudioFormat.ENCODING_PCM_FLOAT
+                                val floatPipelineActive = audioOutputs != null && audioPass != null
                                 val allowFloat = superRequestedFloat &&
-                                    AudioDecoderPolicy.shouldRequestFloatForMediaCodec(format)
+                                    (floatPipelineActive || AudioDecoderPolicy.shouldRequestFloatForMediaCodec(format))
                                 if (!allowFloat) {
                                     mediaFormat.setInteger(
                                         MediaFormat.KEY_PCM_ENCODING,
@@ -544,6 +558,7 @@ class PlayerEngineHolder {
             }
         }.apply {
             setEnableDecoderFallback(true)
+            setEnableAudioFloatOutput(true)
         }
 
     fun initializeLocalPlayer(
@@ -612,6 +627,7 @@ class PlayerEngineHolder {
         crossmixProcessorByPlayer.remove(player)
         if (isLocalPlayerInitialized) {
             varispeedByPlayer.remove(localPlayer)?.pinnedEffect = null
+            releaseEqualizerFor(localPlayer)
         }
         player.release()
     }

@@ -26,6 +26,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import re.muwmix.yuma.audiodsp.CrossfadeTarget
+import re.muwmix.yuma.audiodsp.CustomEqualizerAudioProcessor
 import re.muwmix.yuma.audiodsp.DjFilterAudioProcessor
 import re.muwmix.yuma.audiodsp.VarispeedEffectsAudioProcessor
 import re.muwmix.yuma.extensions.setOffloadEnabled
@@ -59,11 +60,20 @@ internal fun MusicService.createSecondaryCrossfadePlayer(): ExoPlayer {
     val crossmixProcessor = CrossmixTransitionAudioProcessor()
     val varispeed = VarispeedEffectsAudioProcessor(bypassLimiter = true)
     val inspector = createDeckStreamInspector()
+    var equalizer: CustomEqualizerAudioProcessor? = null
     val activeSessionId = if (isPlayerInitialized()) localPlayer.audioSessionId else C.AUDIO_SESSION_ID_UNSET
     return ExoPlayer
         .Builder(applicationContext)
         .setMediaSourceFactory(createMediaSourceFactory())
-        .setRenderersFactory(createRenderersFactory(djFilter, streamInspector = inspector, crossmixProcessor = crossmixProcessor, varispeed = varispeed))
+        .setRenderersFactory(
+            createRenderersFactory(
+                djFilter,
+                streamInspector = inspector,
+                crossmixProcessor = crossmixProcessor,
+                varispeed = varispeed,
+                onEqualizerCreated = { equalizer = it },
+            ),
+        )
         .setLoadControl(createCrossfadeLoadControl())
         .setTrackSelector(DefaultTrackSelector(this, SafeTrackSelectionFactory()))
         .setHandleAudioBecomingNoisy(false)
@@ -80,6 +90,7 @@ internal fun MusicService.createSecondaryCrossfadePlayer(): ExoPlayer {
             playerEngineHolder.djFilterByPlayer[this] = djFilter
             crossmixProcessorByPlayer[this] = crossmixProcessor
             playerEngineHolder.varispeedByPlayer[this] = varispeed
+            equalizer?.let { playerEngineHolder.eqByPlayer[this] = it }
             addListener(secondaryCrossfadeListener)
             setOffloadEnabled(false)
             skipSilenceEnabled = localPlayer.skipSilenceEnabled

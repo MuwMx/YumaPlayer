@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.audiodsp.AudioDeck
+import re.muwmix.yuma.audiodsp.CustomEqualizerAudioProcessor
 import re.muwmix.yuma.audiodsp.DjFilterAudioProcessor
 import re.muwmix.yuma.audiodsp.VarispeedEffectsAudioProcessor
 import re.muwmix.yuma.cast.CastPlaybackRepository
@@ -674,6 +675,7 @@ class MusicService : MediaLibraryService() {
         crossmixProcessor: CrossmixTransitionAudioProcessor? = null,
         streamInspector: StreamInspector? = null,
         varispeed: VarispeedEffectsAudioProcessor = VarispeedEffectsAudioProcessor(bypassLimiter = true),
+        onEqualizerCreated: (CustomEqualizerAudioProcessor) -> Unit = {},
     ): androidx.media3.exoplayer.DefaultRenderersFactory =
         playerEngineHolder.createRenderersFactory(
             context = this,
@@ -686,6 +688,7 @@ class MusicService : MediaLibraryService() {
             varispeed = varispeed,
             streamInspector = streamInspector,
             isEqualizerActive = { isEqualizerServiceActive },
+            onEqualizerCreated = onEqualizerCreated,
         )
 
     internal fun djFilterFor(player: ExoPlayer?): DjFilterAudioProcessor? = playerEngineHolder.djFilterFor(player)
