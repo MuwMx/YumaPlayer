@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.constants.BlurNavBarKey
 import re.muwmix.yuma.constants.DisableBlurKey
+import re.muwmix.yuma.ui.component.glass.FrostTintAlpha
 import re.muwmix.yuma.ui.component.glass.FrostedChromeGlass
 import re.muwmix.yuma.ui.component.glass.GlassState
 import re.muwmix.yuma.ui.component.glass.drawChromeOutline
@@ -94,7 +95,7 @@ internal fun PlayerSheetGlassUnderlay(
         state = glassState,
         pureBlack = pureBlack,
         tintColor = tintColor,
-        tintAlpha = 0.48f,
+        tintAlpha = FrostTintAlpha,
         foundationColor = foundationColor,
         modifier = modifier,
     )
