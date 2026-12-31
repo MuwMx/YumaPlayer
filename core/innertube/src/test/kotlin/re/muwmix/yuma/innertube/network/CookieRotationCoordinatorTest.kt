@@ -718,7 +718,7 @@ class CookieRotationCoordinatorTest {
     fun rotateCookiesIfNeeded_rotationKeyChangeTriggersRotateReuse() = runBlocking {
         listOf(
             "__Secure-1PSIDTS=passive-new; Path=/",
-            "SIDCC=passive-cc; Path=/",
+            "__Secure-3PSIDTS=passive-new; Path=/",
         ).forEach { header ->
             var state = authState()
             var executorCalls = 0
@@ -747,6 +747,41 @@ class CookieRotationCoordinatorTest {
     }
 
     @Test
+    fun rotateCookiesIfNeeded_sidccOnlyPassiveChangeStillCallsRotateCookies() = runBlocking {
+        var state = authState()
+        var executorCalls = 0
+        val logs = mutableListOf<Pair<Boolean, String>>()
+        val coordinator =
+            CookieRotationCoordinator(
+                readAuthState = { state },
+                writeAuthState = { state = it },
+                rotateExecutor = {
+                    executorCalls++
+                    RotateCookiesResponse(
+                        200,
+                        "application/json",
+                        """[["identity.hfcr",600]]""",
+                        listOf("__Secure-1PSIDTS=rotated-1; Path=/"),
+                    )
+                },
+                debounceMs = 0L,
+                logger = { warning, message -> logs += warning to message },
+            )
+        val tag = coordinator.captureRequestTag(state)
+        coordinator.onPassiveSetCookies(
+            "music.youtube.com",
+            listOf("SIDCC=passive-cc; Path=/"),
+            tag,
+        )
+        assertTrue(state.cookie.orEmpty().contains("SIDCC=passive-cc"))
+
+        assertEquals(RotateOutcome.UPDATED, coordinator.rotateCookiesIfNeeded(tag, "search", 401))
+        assertEquals(1, executorCalls)
+        assertTrue(state.cookie.orEmpty().contains("__Secure-1PSIDTS=rotated-1"))
+        assertTrue(logs.none { it.second.contains("event=rotate_reuse") })
+    }
+
+    @Test
     fun onPassiveSetCookies_duringScopedDelegatedSessionBypassIsNotDropped() = runBlocking {
         val original = authState(COOKIE_A, dataSyncId = "dsid-a||extra")
         val originalKey = accountIdentityKey(original)
@@ -758,7 +793,8 @@ class CookieRotationCoordinatorTest {
                 rotateExecutor = { error("unused") },
                 debounceMs = 0L,
             )
-        coordinator.enterScopedDelegatedSessionBypass(original.delegatedSessionId)
+        val bypassToken =
+            coordinator.enterScopedDelegatedSessionBypass(original.delegatedSessionId)
         try {
             state = original.copy(dataSyncId = null).normalized()
             val tag = coordinator.captureRequestTag(state)
@@ -771,8 +807,36 @@ class CookieRotationCoordinatorTest {
             )
             assertTrue(state.cookie.orEmpty().contains("__Secure-1PSIDTS=bypass-new"))
         } finally {
-            coordinator.exitScopedDelegatedSessionBypass()
+            coordinator.exitScopedDelegatedSessionBypass(bypassToken)
         }
+    }
+
+    @Test
+    fun onAccountBoundaryChanged_resetsPinnedDelegatedSessionIdBypass() = runBlocking {
+        val brand = authState(COOKIE_A, dataSyncId = "dsid-brand||extra")
+        val brandKey = accountIdentityKey(brand)
+        var state = brand
+        val coordinator =
+            CookieRotationCoordinator(
+                readAuthState = { state },
+                writeAuthState = { state = it },
+                rotateExecutor = { error("unused") },
+                debounceMs = 0L,
+            )
+        val bypassToken = coordinator.enterScopedDelegatedSessionBypass(brand.delegatedSessionId)
+
+        val bypassed = brand.copy(dataSyncId = null).normalized()
+        assertEquals(brandKey, coordinator.captureRequestTag(bypassed).accountKey)
+
+        coordinator.onAccountBoundaryChanged("switch_account")
+        val primary = authState(COOKIE_B, dataSyncId = "dsid-primary")
+        state = primary
+        val primaryKey = accountIdentityKey(primary)
+        assertNotEquals(brandKey, primaryKey)
+        assertEquals(primaryKey, coordinator.captureRequestTag(primary).accountKey)
+
+        coordinator.exitScopedDelegatedSessionBypass(bypassToken)
+        assertEquals(primaryKey, coordinator.captureRequestTag(primary).accountKey)
     }
 
     @Test

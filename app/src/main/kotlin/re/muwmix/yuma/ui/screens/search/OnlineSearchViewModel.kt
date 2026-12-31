@@ -181,7 +181,9 @@ class OnlineSearchViewModel
         private fun Throwable.toSearchLoadError(): SearchLoadError =
             this.toSearchLoadError(
                 isConnected = networkConnectivityObserver.isCurrentlyConnected(),
-                hasLoginCookie = AuthSessionStore.hasLoginCookie(),
+                hasLoginCookie =
+                    AuthSessionStore.useLoginForBrowse &&
+                        AuthSessionStore.hasLoginCookie(),
             )
 
         fun retry() {

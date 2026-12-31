@@ -34,6 +34,27 @@ class YumaAuthDiagnosticFormatterTest {
     }
 
     @Test
+    fun sanitizeDiagnosticText_redactsSecurePapisidQuotedKeysAndAuthHeaders() {
+        val raw =
+            "__Secure-1PAPISID=secret-1p; __Secure-3PAPISID=secret-3p " +
+                """{"password": "json-secret", "token": "tok-secret"} """ +
+                "Proxy-Authorization: Basic dXNlcjpwYXNz Authorization: Basic YWRtaW46cGFzcw=="
+
+        val sanitized = YumaAuthLogger.sanitizeDiagnosticText(raw)
+
+        assertFalse(sanitized.contains("secret-1p"))
+        assertFalse(sanitized.contains("secret-3p"))
+        assertFalse(sanitized.contains("json-secret"))
+        assertFalse(sanitized.contains("tok-secret"))
+        assertFalse(sanitized.contains("dXNlcjpwYXNz"))
+        assertFalse(sanitized.contains("YWRtaW46cGFzcw=="))
+        assertFalse(sanitized.contains("Basic"))
+        assertTrue(sanitized.contains("password=[redacted]"))
+        assertTrue(sanitized.contains("Proxy-Authorization=[redacted]"))
+        assertTrue(sanitized.contains("Authorization=[redacted]"))
+    }
+
+    @Test
     fun formatDiagnosticSummary_includesOnlySafeFields() {
         GlobalLog.clear()
         try {

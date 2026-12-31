@@ -141,8 +141,6 @@ internal class InnerTubeHttp(
                     val sel = this@InnerTubeHttp.proxySelector
                     if (sel != null) {
                         proxySelector(sel)
-                    } else if (this@InnerTubeHttp.proxy == null) {
-                        proxy(Proxy.NO_PROXY)
                     }
                     if (!proxyUsername.isNullOrBlank() && !proxyPassword.isNullOrBlank()) {
                         val authUsername = proxyUsername.orEmpty()

@@ -22,13 +22,17 @@ object YumaAuthLogger {
         Regex("""(?i)\b(?:set-cookie|cookie)\s*[:=]\s*(?:"[^"]*"|[^\s,;]+)""")
     private val COOKIE_PAIR_REGEX =
         Regex(
-            """(?i)\b(SID|SAPISID|APISID|HSID|SSID|SIDCC|LOGIN_INFO|VISITOR_INFO1_LIVE|YSC|PREF|__Secure-[13]P(?:SID|SAPISID|SIDTS|SIDCC))\s*=\s*(?:"[^"]*"|[^;\s,]+)""",
+            """(?i)\b(SID|SAPISID|APISID|HSID|SSID|SIDCC|LOGIN_INFO|VISITOR_INFO1_LIVE|YSC|PREF|__Secure-[13]P(?:SID|APISID|SAPISID|SIDTS|SIDCC))\s*=\s*(?:"[^"]*"|[^;\s,]+)""",
+        )
+    private val AUTH_HEADER_REGEX =
+        Regex(
+            """(?i)\b((?:Proxy-)?Authorization)\s*[:=]\s*(?:Basic|Bearer|Digest|Negotiate|NTLM)\s+\S+""",
         )
     private val SAPISIDHASH_REGEX = Regex("""(?i)\bSAPISIDHASH\s+\S+""")
     private val BEARER_TOKEN_REGEX = Regex("""(?i)\bBearer\s+\S+""")
     private val SENSITIVE_KEY_REGEX =
         Regex(
-            """(?i)\b(proxyusername|proxypassword|proxy_password|proxy_user|username|password|passwd|pwd|token|access_token|refresh_token|id_token|secret|api_key|apikey|authorization|sapisid|sapisidhash|credential|credentials)\s*[:=]\s*(?:"[^"]*"|[^\s,;]+)""",
+            """(?i)"?\b(proxyusername|proxypassword|proxy_password|proxy_user|username|password|passwd|pwd|token|access_token|refresh_token|id_token|secret|api_key|apikey|authorization|sapisid|sapisidhash|credential|credentials)"?\s*[:=]\s*(?:"[^"]*"|[^\s,;]+)""",
         )
     private val IPV4_REGEX = Regex("""\b(?:\d{1,3}\.){3}\d{1,3}\b""")
     private val IPV6_REGEX =
@@ -88,6 +92,10 @@ object YumaAuthLogger {
         text = COOKIE_HEADER_REGEX.replace(text, "[redacted-cookie]")
         text =
             COOKIE_PAIR_REGEX.replace(text) { match ->
+                "${match.groupValues[1]}=[redacted]"
+            }
+        text =
+            AUTH_HEADER_REGEX.replace(text) { match ->
                 "${match.groupValues[1]}=[redacted]"
             }
         text = SAPISIDHASH_REGEX.replace(text, "SAPISIDHASH [redacted]")

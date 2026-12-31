@@ -114,9 +114,10 @@ suspend fun <T> Context.retryWithoutPlaybackLoginContext(block: suspend () -> Re
             false,
             "event=datasyncid_retry_scoped hasDataSyncId=${!currentAuthState.dataSyncId.isNullOrBlank()}",
         )
-        AuthSessionStore.cookieRotation.enterScopedDelegatedSessionBypass(
-            currentAuthState.delegatedSessionId,
-        )
+        val bypassToken =
+            AuthSessionStore.cookieRotation.enterScopedDelegatedSessionBypass(
+                currentAuthState.delegatedSessionId,
+            )
         YouTube.authState = currentAuthState.withoutPlaybackLoginContext()
         YTPlayerUtils.clearPlaybackAuthCaches()
 
@@ -137,7 +138,7 @@ suspend fun <T> Context.retryWithoutPlaybackLoginContext(block: suspend () -> Re
                         YTPlayerUtils.clearPlaybackAuthCaches()
                     }
                 } finally {
-                    AuthSessionStore.cookieRotation.exitScopedDelegatedSessionBypass()
+                    AuthSessionStore.cookieRotation.exitScopedDelegatedSessionBypass(bypassToken)
                 }
             }
         if (retryResult.isSuccess) {
@@ -184,9 +185,8 @@ private fun Context.scheduleDataSyncIdRefresh(
     ) {
         return
     }
-    AuthSessionStore.cookieRotation.markDataSyncIdRefreshAttempt()
-
     AuthSessionStore.cookieRotation.runDataSyncIdRefreshSingleFlight {
+        AuthSessionStore.cookieRotation.markDataSyncIdRefreshAttempt()
         val refreshResult = YouTube.accountDataSyncId()
         val failure = refreshResult.exceptionOrNull()
         if (failure is CancellationException) throw failure

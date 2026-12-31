@@ -30,6 +30,7 @@ private val ENUM_BLOCK_INDICATORS =
         "CAPTCHA",
         "FORBIDDEN_BY_PROXY",
         "PROXY_AUTH",
+        "PERMISSION_DENIED",
         "GEO_BLOCKED",
         "RATE_LIMIT",
         "QUOTA_EXCEEDED",
@@ -80,8 +81,8 @@ fun classifyAuthError(
         when {
             isNetworkFailure -> false
             has401 -> true
-            hasBlockIndicator -> false
             hasAuthReason -> true
+            hasBlockIndicator -> false
             has403 -> hasLoginCookie
             else -> false
         }

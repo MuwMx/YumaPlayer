@@ -33,9 +33,6 @@ internal val ROTATION_AUTH_COOKIE_KEYS =
     setOf(
         "__Secure-1PSIDTS",
         "__Secure-3PSIDTS",
-        "__Secure-1PSIDCC",
-        "__Secure-3PSIDCC",
-        "SIDCC",
     )
 
 private val ROTATE_INTERVAL_REGEX = """\[\s*"identity\.hfcr"\s*,\s*(\d+)\s*]""".toRegex()
@@ -230,23 +227,26 @@ class CookieRotationCoordinator(
     private var lastDataSyncIdRefreshMs = -1L
     private var pinnedDelegatedSessionId: String? = null
     private var scopedBypassCount = 0
+    private var bypassGeneration = 0L
 
     fun currentGeneration(): Long = generation.get()
 
     fun proxyMode(): String = currentProxyMode()
 
-    fun enterScopedDelegatedSessionBypass(delegatedSessionId: String?) {
-        val normalized = delegatedSessionId?.trim()?.takeIf { it.isNotEmpty() } ?: return
+    fun enterScopedDelegatedSessionBypass(delegatedSessionId: String?): Long {
+        val normalized = delegatedSessionId?.trim()?.takeIf { it.isNotEmpty() } ?: return -1L
         synchronized(stateLock) {
             if (scopedBypassCount == 0) {
                 pinnedDelegatedSessionId = normalized
             }
             scopedBypassCount += 1
+            return bypassGeneration
         }
     }
 
-    fun exitScopedDelegatedSessionBypass() {
+    fun exitScopedDelegatedSessionBypass(bypassToken: Long) {
         synchronized(stateLock) {
+            if (bypassToken < 0L || bypassToken != bypassGeneration) return
             if (scopedBypassCount > 0) {
                 scopedBypassCount -= 1
             }
@@ -296,6 +296,9 @@ class CookieRotationCoordinator(
         synchronized(stateLock) {
             generation.incrementAndGet()
             rotateEpoch.set(0L)
+            pinnedDelegatedSessionId = null
+            scopedBypassCount = 0
+            bypassGeneration += 1L
             pendingPersistJob?.cancel()
             pendingPersistJob = null
             pendingVisitorPersistJob?.cancel()

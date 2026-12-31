@@ -82,6 +82,7 @@ class LoginRecoveryGateTest {
             "unusual traffic",
             "CAPTCHA",
             "PROXY_AUTH",
+            "PERMISSION_DENIED",
             "FAILED_PRECONDITION",
         ).forEach { body ->
             assertFalse(
@@ -98,6 +99,15 @@ class LoginRecoveryGateTest {
         assertTrue(isConfirmedAuthFailure(RuntimeException("UNAUTHENTICATED")))
         assertTrue(isConfirmedAuthFailure(RuntimeException("login_required")))
         assertTrue(isConfirmedAuthFailure(RuntimeException("outer", IllegalStateException("UNAUTHENTICATED"))))
+        assertTrue(
+            isConfirmedAuthFailure(
+                clientRequestException(
+                    HttpStatusCode.Forbidden,
+                    """{"error":{"status":"UNAUTHENTICATED","reason":"PERMISSION_DENIED"}}""",
+                ),
+                hasLoginCookie = true,
+            ),
+        )
     }
 
     @Test

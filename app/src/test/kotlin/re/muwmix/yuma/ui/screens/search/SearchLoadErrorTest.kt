@@ -86,6 +86,7 @@ class SearchLoadErrorTest {
             "unusual traffic",
             "CAPTCHA",
             "PROXY_AUTH",
+            "PERMISSION_DENIED",
             "FAILED_PRECONDITION",
         ).forEach { body ->
             assertEquals(
@@ -94,6 +95,17 @@ class SearchLoadErrorTest {
                     .toSearchLoadError(isConnected = true, hasLoginCookie = true),
             )
         }
+    }
+
+    @Test
+    fun permissionDeniedWithExplicitAuthReasonMapsToAuthRequired() {
+        assertEquals(
+            SearchLoadError.AUTH_REQUIRED,
+            clientRequestException(
+                HttpStatusCode.Forbidden,
+                """{"error":{"status":"UNAUTHENTICATED","reason":"PERMISSION_DENIED"}}""",
+            ).toSearchLoadError(isConnected = true, hasLoginCookie = true),
+        )
     }
 
     @Test
