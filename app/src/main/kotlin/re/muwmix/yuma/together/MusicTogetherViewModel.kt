@@ -225,6 +225,10 @@ sealed interface MusicTogetherEffect {
     data class ToastMessage(
         @StringRes val messageResId: Int,
     ) : MusicTogetherEffect
+
+    data class ToastText(
+        val message: String,
+    ) : MusicTogetherEffect
 }
 
 @HiltViewModel
@@ -515,6 +519,10 @@ class MusicTogetherViewModel
             val model = successModel() ?: return
             if (!model.join.canJoin) return
             submitJoinInput(model.join.input)
+        }
+
+        fun reportLocalNetworkPermissionDenied(message: String) {
+            effectsFlow.tryEmit(MusicTogetherEffect.ToastText(message))
         }
 
         fun leaveSession() {

@@ -1215,6 +1215,7 @@
     <string name="together_connection_timed_out">Connection timed out</string>
     <string name="together_session_not_found">Session not found</string>
     <string name="together_server_error">Server error, please try again later</string>
+    <string name="together_local_network_permission_denied">Local network permission is required for LAN sessions on Android 17+. Enable it in app settings and try again.</string>
     <string name="leave">Leave</string>
     <string name="join">Join</string>
     <string name="joined">Joined</string>

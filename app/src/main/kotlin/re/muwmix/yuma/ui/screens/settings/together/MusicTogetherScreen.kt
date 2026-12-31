@@ -11,7 +11,11 @@ package re.muwmix.yuma.ui.screens.settings
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
@@ -64,6 +68,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -81,6 +88,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -110,6 +118,8 @@ import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.together.LocalNetworkPermissionAction
+import re.muwmix.yuma.together.PERMISSION_ACCESS_LOCAL_NETWORK
 import re.muwmix.yuma.together.MusicTogetherActivityLogItemUiModel
 import re.muwmix.yuma.together.MusicTogetherActivityLogUiModels
 import re.muwmix.yuma.together.MusicTogetherDialogUiState
@@ -124,8 +134,15 @@ import re.muwmix.yuma.together.MusicTogetherSessionShareUiModel
 import re.muwmix.yuma.together.MusicTogetherStatusUiModel
 import re.muwmix.yuma.together.MusicTogetherUiModel
 import re.muwmix.yuma.together.MusicTogetherViewModel
+import re.muwmix.yuma.together.isLanJoinInput
+import re.muwmix.yuma.together.resolveLocalNetworkPermissionAction
 import re.muwmix.yuma.ui.component.IconButton as AtIconButton
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+
+private enum class PendingLanAction {
+    START,
+    JOIN,
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -138,9 +155,61 @@ fun MusicTogetherScreen(
     val screenState by viewModel.state.collectAsStateWithLifecycle()
     val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
     val useSupportingPane = windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    val deniedMessage = stringResource(R.string.together_local_network_permission_denied)
+    var pendingLanAction by remember { mutableStateOf<PendingLanAction?>(null) }
+    var hasRequestedLocalNetwork by remember { mutableStateOf(false) }
 
     LaunchedEffect(playerConnection?.service) {
         viewModel.attachService(playerConnection?.service)
+    }
+
+    fun runPendingLanAction(action: PendingLanAction) {
+        when (action) {
+            PendingLanAction.START -> viewModel.startSession()
+            PendingLanAction.JOIN -> viewModel.joinSession()
+        }
+    }
+
+    val permissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            val action = pendingLanAction
+            pendingLanAction = null
+            if (granted) {
+                hasRequestedLocalNetwork = false
+                if (action != null) {
+                    runPendingLanAction(action)
+                }
+            } else {
+                viewModel.reportLocalNetworkPermissionDenied(deniedMessage)
+            }
+        }
+
+    fun proceedWithLanPermission(
+        action: PendingLanAction,
+        isLanMode: Boolean,
+    ) {
+        val permissionAction =
+            resolveLocalNetworkPermissionAction(
+                sdkInt = Build.VERSION.SDK_INT,
+                isLanMode = isLanMode,
+                isGranted =
+                    ContextCompat.checkSelfPermission(
+                        context,
+                        PERMISSION_ACCESS_LOCAL_NETWORK,
+                    ) == PackageManager.PERMISSION_GRANTED,
+                hasRequestedOnce = hasRequestedLocalNetwork,
+            )
+        when (permissionAction) {
+            LocalNetworkPermissionAction.PROCEED -> runPendingLanAction(action)
+            LocalNetworkPermissionAction.REQUEST_PERMISSION -> {
+                pendingLanAction = action
+                hasRequestedLocalNetwork = true
+                permissionLauncher.launch(PERMISSION_ACCESS_LOCAL_NETWORK)
+            }
+            LocalNetworkPermissionAction.SHOW_DENIED_ERROR -> {
+                viewModel.reportLocalNetworkPermissionDenied(deniedMessage)
+            }
+        }
     }
 
     LaunchedEffect(viewModel) {
@@ -164,6 +233,10 @@ fun MusicTogetherScreen(
 
                 is MusicTogetherEffect.ToastMessage -> {
                     Toast.makeText(context, effect.messageResId, Toast.LENGTH_SHORT).show()
+                }
+
+                is MusicTogetherEffect.ToastText -> {
+                    Toast.makeText(context, effect.message, Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -215,6 +288,18 @@ fun MusicTogetherScreen(
                             useSupportingPane = useSupportingPane,
                             viewModel = viewModel,
                             listState = listState,
+                            onStartSession = {
+                                proceedWithLanPermission(
+                                    action = PendingLanAction.START,
+                                    isLanMode = !state.model.host.onlineMode,
+                                )
+                            },
+                            onJoinSession = {
+                                proceedWithLanPermission(
+                                    action = PendingLanAction.JOIN,
+                                    isLanMode = !state.model.join.onlineMode && isLanJoinInput(state.model.join.input),
+                                )
+                            },
                             topPadding = headerTopPadding,
                         )
                     }
@@ -230,6 +315,8 @@ private fun MusicTogetherContent(
     useSupportingPane: Boolean,
     viewModel: MusicTogetherViewModel,
     listState: LazyListState,
+    onStartSession: () -> Unit,
+    onJoinSession: () -> Unit,
     topPadding: Dp = 0.dp,
 ) {
     if (useSupportingPane) {
@@ -269,6 +356,7 @@ private fun MusicTogetherContent(
                             host = model.host,
                             onlineServers = model.onlineServers,
                             viewModel = viewModel,
+                            onStartSession = onStartSession,
                         )
                     }
                 }
@@ -278,6 +366,7 @@ private fun MusicTogetherContent(
                             join = model.join,
                             onlineServers = model.onlineServers,
                             viewModel = viewModel,
+                            onJoinSession = onJoinSession,
                         )
                     }
                 }
@@ -346,6 +435,7 @@ private fun MusicTogetherContent(
                         host = model.host,
                         onlineServers = model.onlineServers,
                         viewModel = viewModel,
+                        onStartSession = onStartSession,
                     )
                 }
             }
@@ -355,6 +445,7 @@ private fun MusicTogetherContent(
                         join = model.join,
                         onlineServers = model.onlineServers,
                         viewModel = viewModel,
+                        onJoinSession = onJoinSession,
                     )
                 }
             }
@@ -726,6 +817,7 @@ private fun HostControlsCard(
     host: MusicTogetherHostUiModel,
     onlineServers: List<String>,
     viewModel: MusicTogetherViewModel,
+    onStartSession: () -> Unit,
 ) {
     SectionCard(
         iconResId = R.drawable.fire,
@@ -807,7 +899,7 @@ private fun HostControlsCard(
         YumaButton(
             variant = YumaButtonVariant.Primary,
             enabled = host.startEnabled,
-            onClick = viewModel::startSession,
+            onClick = onStartSession,
             modifier = Modifier.fillMaxWidth(),
         ) {
             if (host.loading) {
@@ -835,6 +927,7 @@ private fun JoinControlsCard(
     join: MusicTogetherJoinUiModel,
     onlineServers: List<String>,
     viewModel: MusicTogetherViewModel,
+    onJoinSession: () -> Unit,
 ) {
     SectionCard(
         iconResId = R.drawable.multi_user,
@@ -887,7 +980,7 @@ private fun JoinControlsCard(
         YumaButton(
             variant = YumaButtonVariant.Secondary,
             enabled = join.canJoin,
-            onClick = viewModel::joinSession,
+            onClick = onJoinSession,
             modifier = Modifier.fillMaxWidth(),
         ) {
             when {
