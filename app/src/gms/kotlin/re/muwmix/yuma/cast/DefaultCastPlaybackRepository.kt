@@ -19,7 +19,6 @@ import androidx.media3.cast.RemoteCastPlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.ExoPlayer
 import com.google.android.gms.cast.MediaInfo
 import com.google.android.gms.cast.MediaQueueItem
 import com.google.android.gms.cast.framework.CastContext
@@ -41,8 +40,11 @@ import io.ktor.server.response.respond
 import io.ktor.server.response.respondOutputStream
 import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
 import re.muwmix.yuma.utils.reportException
 import timber.log.Timber
 import java.io.ByteArrayInputStream
@@ -94,7 +96,7 @@ class DefaultCastPlaybackRepository(
 
     override fun createPlayer(
         context: Context,
-        localPlayer: ExoPlayer,
+        localPlayer: Player,
         mediaItemResolver: CastMediaItemResolver,
     ): Player {
         val targetContext = context.applicationContext
@@ -306,19 +308,13 @@ private class GmsCastMediaItemConverter(
         if (uri.isLocalFileUrl()) {
             return localMediaServer.prepare(this) ?: this
         }
-        val resolvedItem =
-            runCatching { mediaItemResolver.resolveForCast(this) }
-                .onFailure(::reportException)
-                .getOrDefault(this)
-        val resolvedUri = resolvedItem.localConfiguration?.uri ?: return resolvedItem
-        if (resolvedUri.isLocalFileUrl()) {
-            return localMediaServer.prepare(resolvedItem) ?: resolvedItem
-        }
-        if (resolvedUri.isHttpUrl()) {
-            val itemWithMimeType = resolvedItem.withResolvedMimeType(resolvedUri)
-            return localMediaServer.prepare(itemWithMimeType, mediaItemResolver) ?: itemWithMimeType
-        }
-        return resolvedItem
+        val itemForReceiver =
+            if (uri.isHttpUrl()) {
+                withResolvedMimeType(uri)
+            } else {
+                buildUpon().setMimeType(DEFAULT_AUDIO_MIME_TYPE).build()
+            }
+        return localMediaServer.prepare(itemForReceiver, mediaItemResolver) ?: itemForReceiver
     }
 
     private fun MediaItem.withResolvedMimeType(uri: Uri): MediaItem {
@@ -476,7 +472,7 @@ private class LocalCastMediaServer(
         val mimeType =
             mediaItem.localConfiguration?.mimeType?.substringBefore(";")?.trim()?.takeIf { it.isNotEmpty() }
                 ?: mimeType(uri, DEFAULT_AUDIO_MIME_TYPE)
-        val preResolved = if (uri.isHttpUrl()) mediaItem else null
+        val preResolved = mediaItem.takeIf { uri.isHttpUrl() && mediaItemResolver == null }
         servedItems[token] =
             ServedItem(
                 mediaItem = mediaItem,
@@ -530,9 +526,12 @@ private class LocalCastMediaServer(
                                     call.respond(HttpStatusCode.NotFound)
                                     return@get
                                 }
-                                val source = openSource(item, call.request.header(HttpHeaders.Range))
+                                val source =
+                                    withContext(Dispatchers.IO) {
+                                        openSource(item, call.request.header(HttpHeaders.Range))
+                                    }
                                 if (source == null) {
-                                    call.respond(HttpStatusCode.NotFound)
+                                    call.respond(HttpStatusCode.BadGateway)
                                     return@get
                                 }
                                 call.respondSource(source)
@@ -544,9 +543,12 @@ private class LocalCastMediaServer(
                                     call.respond(HttpStatusCode.NotFound)
                                     return@get
                                 }
-                                val source = openSource(artwork, call.request.header(HttpHeaders.Range))
+                                val source =
+                                    withContext(Dispatchers.IO) {
+                                        openSource(artwork, call.request.header(HttpHeaders.Range))
+                                    }
                                 if (source == null) {
-                                    call.respond(HttpStatusCode.NotFound)
+                                    call.respond(HttpStatusCode.BadGateway)
                                     return@get
                                 }
                                 call.respondSource(source)
@@ -588,11 +590,13 @@ private class LocalCastMediaServer(
             response.header(HttpHeaders.AcceptRanges, "bytes")
             nonNullSource.length?.let { response.header(HttpHeaders.ContentLength, it.toString()) }
             nonNullSource.contentRange?.let { response.header(HttpHeaders.ContentRange, it) }
-            respondOutputStream(
-                contentType = ContentType.parse(nonNullSource.mimeType),
-                status = nonNullSource.status,
-            ) {
-                nonNullSource.input.copyTo(this)
+            withContext(Dispatchers.IO) {
+                respondOutputStream(
+                    contentType = ContentType.parse(nonNullSource.mimeType),
+                    status = nonNullSource.status,
+                ) {
+                    nonNullSource.input.copyTo(this)
+                }
             }
         }
     }
@@ -677,9 +681,32 @@ private class LocalCastMediaServer(
         rangeHeader: String?,
     ): OpenSource? {
         val resolved =
-            item.resolvedMediaItem ?: item.mediaItemResolver?.resolveForCast(item.mediaItem)?.also { item.resolvedMediaItem = it }
-        val resolvedUri = resolved?.localConfiguration?.uri ?: return null
+            synchronized(item) {
+                item.resolvedMediaItem ?: try {
+                    item.mediaItemResolver?.resolveForCast(item.mediaItem)?.also { item.resolvedMediaItem = it }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    reportException(error)
+                    Timber.tag("Cast").w(error, "Unable to resolve Cast stream")
+                    null
+                }
+            }
+        val resolvedUri =
+            resolved?.localConfiguration?.uri
+                ?: run {
+                    Timber.tag("Cast").w("Cast stream resolver returned no URI for %s", item.mediaItem.mediaId)
+                    return null
+                }
         if (!resolvedUri.isHttpUrl()) {
+            if (!resolvedUri.isLocalFileUrl()) {
+                Timber.tag("Cast").w(
+                    "Cast stream resolver returned unsupported URI scheme %s for %s",
+                    resolvedUri.scheme,
+                    item.mediaItem.mediaId,
+                )
+                return null
+            }
             val resolvedItem =
                 item.copy(
                     uri = resolvedUri,

@@ -97,6 +97,8 @@ class PlayerEngineHolder {
 
     val dualForwardingPlayer: DualForwardingPlayer
         get() = (controller as ExoDeckController).dualForwardingPlayer
+    val localPlayerForwarder: DualForwardingPlayer
+        get() = (controller as ExoDeckController).localPlayerForwarder
     val dualPlayerRoleHolder: DualPlayerRoleHolder
         get() = if (isControllerInitialized) (controller as ExoDeckController).dualPlayerRoleHolder else DualPlayerRoleHolder()
     val secondaryCrossfadePlayer: ExoPlayer?
@@ -576,6 +578,7 @@ class PlayerEngineHolder {
         service: MusicService,
         basePlayer: Player,
         localDjFilter: DjFilterAudioProcessor,
+        localPlayerForwarder: DualForwardingPlayer,
     ): DualForwardingPlayer {
         val initialDualForwardingPlayer = DualForwardingPlayer(basePlayer)
         val initialDeck = ExoDeck(player = localPlayer, djFilter = localDjFilter)
@@ -584,9 +587,12 @@ class PlayerEngineHolder {
                 service = service,
                 initialDeck = initialDeck,
                 dualForwardingPlayer = initialDualForwardingPlayer,
+                localPlayerForwarder = localPlayerForwarder,
             )
         return initialDualForwardingPlayer
     }
+
+    fun createLocalPlayerForwarder(): DualForwardingPlayer = DualForwardingPlayer(localPlayer)
 
     fun releaseReserveAndTransitionDecks() {
         if (isControllerInitialized) {

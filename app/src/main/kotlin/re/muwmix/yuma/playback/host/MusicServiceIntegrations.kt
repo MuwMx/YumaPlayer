@@ -25,12 +25,14 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.BuildConfig
 import re.muwmix.yuma.cast.CastMediaItemResolver
 import re.muwmix.yuma.cast.CastPlaybackRepositoryLocator
+import re.muwmix.yuma.cast.CastScreenState
 import re.muwmix.yuma.constants.AudioOffload
 import re.muwmix.yuma.constants.CrossfadeEnabledKey
 import re.muwmix.yuma.constants.DiscordTokenKey
@@ -38,6 +40,7 @@ import re.muwmix.yuma.constants.EnableDiscordRPCKey
 import re.muwmix.yuma.constants.ListenBrainzEnabledKey
 import re.muwmix.yuma.constants.ListenBrainzTokenKey
 import re.muwmix.yuma.constants.SkipSilenceKey
+import re.muwmix.yuma.constants.TransitionMode
 import re.muwmix.yuma.constants.TransitionModeKey
 import re.muwmix.yuma.extensions.currentMetadata
 import re.muwmix.yuma.models.MediaMetadata
@@ -54,6 +57,9 @@ import re.muwmix.yuma.playback.isOffloadBlockedByTransition
 import re.muwmix.yuma.playback.parseTransitionMode
 import re.muwmix.yuma.playback.engine.createMediaSourceFactory
 import re.muwmix.yuma.playback.engine.resolveMediaItemForCast
+import re.muwmix.yuma.playback.cancelCrossfade
+import re.muwmix.yuma.playback.isCastConnected
+import re.muwmix.yuma.playback.scheduleCrossfade
 import re.muwmix.yuma.playback.history.PlaybackHistoryStore
 import re.muwmix.yuma.playback.history.PlaybackHistoryTracker
 import re.muwmix.yuma.playback.history.remotePlaybackTrackingUrl as storeRemotePlaybackTrackingUrl
@@ -259,11 +265,12 @@ internal fun MusicService.initializePlaybackCore(timingStartNanos: Long) {
         PlaybackTiming.log("PLAYER_CREATED", startNanos = timingStartNanos)
     }
     castPlaybackRepository = CastPlaybackRepositoryLocator.get(this)
+    val localPlayerForwarder = playerEngineHolder.createLocalPlayerForwarder()
     val basePlayer =
         castPlaybackRepository
             .createPlayer(
                 context = this,
-                localPlayer = localPlayer,
+                localPlayer = localPlayerForwarder,
                 mediaItemResolver = CastMediaItemResolver(::resolveMediaItemForCast),
             )
     player =
@@ -272,6 +279,7 @@ internal fun MusicService.initializePlaybackCore(timingStartNanos: Long) {
                 service = this,
                 basePlayer = basePlayer,
                 localDjFilter = localDjFilter,
+                localPlayerForwarder = localPlayerForwarder,
             ).apply {
                 addListener(playerListeners)
                 sleepTimer = AdvancedSleepTimer(scope, this)
@@ -293,6 +301,23 @@ internal fun MusicService.initializePlaybackCore(timingStartNanos: Long) {
 internal fun MusicService.initializePlaybackIntegrations() {
     crossmixDirector = CrossmixDirector(scope = scope, host = crossmixHost)
     crossmixHost.observeTransitionSettings()
+    var wasCastConnected = isCastConnected()
+    scope.launch {
+        castPlaybackRepository.screenState.collect { state ->
+            val isConnected = (state as? CastScreenState.Success)?.uiState?.isConnected == true
+            if (isConnected == wasCastConnected) return@collect
+            wasCastConnected = isConnected
+            if (isConnected) {
+                if (transitionMode == TransitionMode.CROSSMIX) {
+                    crossmixDirector.release()
+                } else {
+                    cancelCrossfade(resetVolume = true, resetPauseAtEnd = true)
+                }
+            } else {
+                scheduleCrossfade()
+            }
+        }
+    }
     queueManager
     widgetUpdater =
         MusicServiceWidgetUpdater(

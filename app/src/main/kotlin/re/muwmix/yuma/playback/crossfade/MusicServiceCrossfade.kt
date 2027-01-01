@@ -19,6 +19,7 @@ import java.util.concurrent.atomic.AtomicLong
 import re.muwmix.yuma.audiodsp.AutomixPlan
 import re.muwmix.yuma.audiodsp.CrossfadeTarget
 import re.muwmix.yuma.audiodsp.TrackAnalysisResult
+import re.muwmix.yuma.cast.CastScreenState
 import re.muwmix.yuma.playback.crossfade.analyzeCachedTrack as analyzeCachedTrackImpl
 import re.muwmix.yuma.playback.crossfade.awaitCrossfadePlayerReady as awaitCrossfadePlayerReadyImpl
 import re.muwmix.yuma.playback.crossfade.awaitPrimaryCrossfadeHandoffReady as awaitPrimaryCrossfadeHandoffReadyImpl
@@ -36,6 +37,8 @@ import re.muwmix.yuma.playback.crossfade.startCrossfade as startCrossfadeImpl
 
 internal val crossfadePlanGeneration = AtomicLong(0L)
 internal fun bumpCrossfadePlanGeneration(): Long = crossfadePlanGeneration.incrementAndGet()
+internal fun MusicService.isCastConnected(): Boolean =
+    (castPlaybackRepository.screenState.value as? CastScreenState.Success)?.uiState?.isConnected == true
 
 internal fun MusicService.scheduleCrossfade() = scheduleCrossfadeImpl()
 internal fun MusicService.prepareSecondaryCrossfadePlayer(target: CrossfadeTarget, startPositionMs: Long = 0L): ExoPlayer? =

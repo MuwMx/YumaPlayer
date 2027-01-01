@@ -226,7 +226,7 @@ internal class MusicServiceCrossmixHost(
         service.updateAudioOffload(service.dataStore.get(AudioOffload, false))
         service.reconcileAudioEffectSession()
         service.publishStreamTelemetry(incoming)
-        service.playerEngineHolder.dualForwardingPlayer.attachPlayer(incoming)
+        service.playerEngineHolder.localPlayerForwarder.attachPlayer(incoming)
 
         val exoDeckController = service.playerEngineHolder.controller as? ExoDeckController
         if (exoDeckController != null) {

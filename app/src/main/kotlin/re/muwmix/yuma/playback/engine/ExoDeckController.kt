@@ -37,6 +37,7 @@ class ExoDeckController(
     private val service: MusicService,
     initialDeck: ExoDeck,
     val dualForwardingPlayer: DualForwardingPlayer,
+    val localPlayerForwarder: DualForwardingPlayer,
 ) : DeckController {
 
     override var activeDeck: ExoDeck = initialDeck
@@ -218,7 +219,7 @@ class ExoDeckController(
         service.reconcileAudioEffectSession()
         service.publishStreamTelemetry(incomingPlayer)
 
-        dualForwardingPlayer.attachPlayer(incomingPlayer)
+        localPlayerForwarder.attachPlayer(incomingPlayer)
 
         outgoingPlayer.playWhenReady = false
         outgoingPlayer.volume = 0f
@@ -243,7 +244,7 @@ class ExoDeckController(
             clearMediaItems()
         }
         if (service.isPlayerInitialized()) {
-            dualForwardingPlayer.attachPlayer(activeDeck.player)
+            localPlayerForwarder.attachPlayer(activeDeck.player)
         }
         activeDeck.clearAutomation()
         secondary?.clearAutomation()
