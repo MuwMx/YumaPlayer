@@ -46,6 +46,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -63,6 +64,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import re.muwmix.yuma.R
+import re.muwmix.yuma.audiodsp.AudioLabEqPreset
 import re.muwmix.yuma.audiodsp.AudioLabEqPresets
 import re.muwmix.yuma.audiodsp.AudioLabEqSettings
 import re.muwmix.yuma.audiodsp.EqMath
@@ -143,6 +145,12 @@ fun AudioLabEqualizerScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val bypassed by viewModel.bypassed.collectAsStateWithLifecycle()
+    val eqPresetLabel = resolveEqPresetLabel(
+        presetId = state.eq.presetId,
+        customPresets = state.customEqPresets,
+        customLabel = stringResource(R.string.custom),
+        fallbackLabel = stringResource(R.string.eq_presets),
+    )
     val playerConnection = LocalPlayerConnection.current
     val isPlaying = playerConnection?.isPlaying?.collectAsStateWithLifecycle()?.value ?: false
 
@@ -204,25 +212,36 @@ fun AudioLabEqualizerScreen(
                 .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding),
         )
 
-        Spacer(Modifier.height(SettingsDimensions.SectionSpacing))
+        Spacer(Modifier.height(SettingsDimensions.SpaceS))
 
         PreferenceGroup {
             item {
                 EqMasterSwitchRow(
                     eqEnabled = state.eq.enabled,
                     anyDspActive = viewModel.isAnyDspActive(state, bypassed),
+                    subtitle = when (state.eq.mode) {
+                        EqMode.GRAPHIC -> stringResource(
+                            R.string.audio_lab_eq_preset_summary_graphic,
+                            state.eq.graphicBandCount,
+                        )
+                        EqMode.PARAMETRIC -> stringResource(
+                            R.string.audio_lab_eq_preset_summary_parametric,
+                            state.eq.parametricBands.size,
+                        )
+                    },
                     onToggleEq = viewModel::setEqEnabled,
                 )
             }
         }
 
-        Spacer(Modifier.height(SettingsDimensions.SectionSpacing))
+        Spacer(Modifier.height(SettingsDimensions.SpaceS))
 
         EqControlChips(
             limiterEnabled = state.limiter.enabled,
             autoPreampEnabled = state.eq.autoPreamp,
             mode = state.eq.mode,
             graphicBandCount = state.eq.graphicBandCount,
+            presetLabel = eqPresetLabel,
             onToggleLimiter = {
                 viewModel.updateLimiter(state.limiter.copy(enabled = !state.limiter.enabled))
             },
@@ -237,7 +256,7 @@ fun AudioLabEqualizerScreen(
                 .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding),
         )
 
-        Spacer(Modifier.height(SettingsDimensions.SectionSpacing))
+        Spacer(Modifier.height(SettingsDimensions.SpaceS))
 
         if (state.eq.mode == EqMode.GRAPHIC) {
             PreferenceGroup(
@@ -291,6 +310,7 @@ fun AudioLabEqualizerScreen(
                         viewModel.updateTone(updated.copy(enabled = updated.bassDb != 0f || updated.trebleDb != 0f))
                     },
                     detent = 0f,
+                    bipolar = true,
                 )
             }
             item {
@@ -305,6 +325,7 @@ fun AudioLabEqualizerScreen(
                         viewModel.updateTone(updated.copy(enabled = updated.bassDb != 0f || updated.trebleDb != 0f))
                     },
                     detent = 0f,
+                    bipolar = true,
                 )
             }
             item {
@@ -315,6 +336,7 @@ fun AudioLabEqualizerScreen(
                     valueText = { formatEqDbWithUnit(it) },
                     onValueChangeFinished = viewModel::setEqOutputGain,
                     detent = 0f,
+                    bipolar = true,
                 )
             }
         }
@@ -431,10 +453,23 @@ fun AudioLabEqualizerScreen(
     )
 }
 
+private fun resolveEqPresetLabel(
+    presetId: String,
+    customPresets: List<AudioLabEqPreset>,
+    customLabel: String,
+    fallbackLabel: String,
+): String {
+    if (presetId == "custom") return customLabel
+    val resolvedName = customPresets.firstOrNull { it.id == presetId }?.name
+        ?: AudioLabEqPresets.byId(presetId)?.name
+    return resolvedName?.takeIf { it.isNotBlank() } ?: fallbackLabel
+}
+
 @Composable
 private fun EqMasterSwitchRow(
     eqEnabled: Boolean,
     anyDspActive: Boolean,
+    subtitle: String,
     onToggleEq: (Boolean) -> Unit,
 ) {
     SwitchPreference(
@@ -461,7 +496,7 @@ private fun EqMasterSwitchRow(
                 )
             }
         },
-        description = stringResource(R.string.audio_lab_eq_subtitle),
+        description = subtitle,
         checked = eqEnabled,
         onCheckedChange = onToggleEq,
     )
@@ -473,6 +508,7 @@ private fun EqControlChips(
     autoPreampEnabled: Boolean,
     mode: EqMode,
     graphicBandCount: Int,
+    presetLabel: String,
     onToggleLimiter: () -> Unit,
     onToggleAutoPreamp: () -> Unit,
     onModeSelected: (EqMode) -> Unit,
@@ -483,7 +519,7 @@ private fun EqControlChips(
 ) {
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceXS),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -521,9 +557,10 @@ private fun EqControlChips(
                 modifier = Modifier.weight(1f),
             )
             YumaChip(
-                label = stringResource(R.string.eq_presets),
+                label = presetLabel,
                 selected = false,
                 onClick = onPresetsClick,
+                modifier = Modifier.weight(1f),
                 leadingIcon = {
                     Icon(
                         painter = painterResource(R.drawable.tune),
@@ -657,16 +694,18 @@ private fun EqResponseCurveCard(
             0.0
         }
     }
-    val curveFrequencies = remember { ResponseCurve.logSpaced(128) }
-    val magnitudes = remember(eq, curveBands, effectivePreampDb, autoPreampCutDb) {
-        val preampDb = if (eq.enabled) {
+    val preampOffsetDb = remember(eq.enabled, effectivePreampDb, autoPreampCutDb, eq.outputGainDb) {
+        if (eq.enabled) {
             effectivePreampDb.toDouble() - autoPreampCutDb + eq.outputGainDb.toDouble()
         } else {
             0.0
         }
+    }
+    val curveFrequencies = remember { ResponseCurve.logSpaced(128) }
+    val magnitudes = remember(eq, curveBands, preampOffsetDb) {
         EqMath.computeResponseCurve(
             bands = curveBands,
-            preampDb = preampDb,
+            preampDb = preampOffsetDb,
             points = curveFrequencies.size,
             filterMode = eq.filterMode,
         )
@@ -710,7 +749,7 @@ private fun EqResponseCurveCard(
     Box(
         modifier = modifier
             .padding(end = shadowPad, bottom = shadowPad)
-            .height(180.dp)
+            .height(148.dp)
             .yumaHardShadow(
                 shape = shape,
                 enabled = tokens.hardShadowEnabled,
@@ -799,6 +838,14 @@ private fun EqResponseCurveCard(
                         )
                         Offset(xForFreq(dot.frequency), yForDb(gain))
                     }
+                    val preampLineVisible = abs(preampOffsetDb.toFloat()) >= 0.05f
+                    val preampLineY = yForDb(preampOffsetDb.toFloat())
+                    val preampLineColor = strokeColor.copy(alpha = 0.45f)
+                    val preampLineStroke = 1.1.dp.toPx()
+                    val preampLineDash = PathEffect.dashPathEffect(
+                        floatArrayOf(4.dp.toPx(), 3.dp.toPx()),
+                        0f,
+                    )
 
                     onDrawBehind {
                         CurveDbValues.forEachIndexed { index, db ->
@@ -838,6 +885,15 @@ private fun EqResponseCurveCard(
                         }
 
                         drawPath(path = fillPath, brush = fillBrush)
+                        if (preampLineVisible) {
+                            drawLine(
+                                color = preampLineColor,
+                                start = Offset(plotLeft, preampLineY),
+                                end = Offset(plotRight, preampLineY),
+                                strokeWidth = preampLineStroke,
+                                pathEffect = preampLineDash,
+                            )
+                        }
                         drawPath(
                             path = linePath,
                             color = strokeColor,

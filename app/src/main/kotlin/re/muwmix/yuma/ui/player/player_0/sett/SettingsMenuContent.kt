@@ -28,11 +28,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.util.Locale
 import kotlin.math.abs
 import kotlinx.coroutines.flow.MutableStateFlow
 import re.muwmix.yuma.R
+import re.muwmix.yuma.audiodsp.EqMode
 import re.muwmix.yuma.audiodsp.VarispeedEffectsState
 import re.muwmix.yuma.constants.SpeedDialSongIdsKey
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
@@ -55,6 +57,7 @@ import re.muwmix.yuma.utils.parseSpeedDialPins
 import re.muwmix.yuma.utils.rememberPreference
 import re.muwmix.yuma.utils.serializeSpeedDialPins
 import re.muwmix.yuma.utils.toggleSpeedDialPin
+import re.muwmix.yuma.viewmodels.AudioLabViewModel
 
 @Composable
 fun SettingsMenuContent(
@@ -94,6 +97,9 @@ fun SettingsMenuContent(
     val undoText = stringResource(R.string.undo)
     val mediaMetadata by (playerConnection?.mediaMetadata ?: remember { MutableStateFlow(null) }).collectAsStateWithLifecycle()
     val varispeedEffect by VarispeedEffectsState.state.collectAsStateWithLifecycle()
+    val audioLabViewModel: AudioLabViewModel = hiltViewModel()
+    val audioLabState by audioLabViewModel.state.collectAsStateWithLifecycle()
+    val audioLabBypassed by audioLabViewModel.bypassed.collectAsStateWithLifecycle()
     val markedAiArtists by (playerConnection?.markedAiArtists ?: remember { MutableStateFlow(emptyList()) }).collectAsStateWithLifecycle()
     val primaryArtist = remember(mediaMetadata, state.artist, songId) {
         val fromMeta = mediaMetadata?.artists?.firstOrNull { it.name.isNotBlank() }
@@ -129,6 +135,18 @@ fun SettingsMenuContent(
         val vibrantColor = Color(state.vibrantColor)
         val isSleepTimerActive = sleepTimerText != null
         val isVarispeedActive = abs(varispeedEffect.speed - 1f) >= 0.005f || varispeedEffect.reverb > 0f
+        val isEqActive = audioLabViewModel.isAnyDspActive(audioLabState, audioLabBypassed)
+        val eqStatusText = when {
+            isEqActive && audioLabState.eq.enabled -> stringResource(
+                if (audioLabState.eq.mode == EqMode.GRAPHIC) {
+                    R.string.audio_lab_eq_mode_graphic
+                } else {
+                    R.string.audio_lab_eq_mode_parametric
+                },
+            )
+            isEqActive -> stringResource(R.string.audio_lab_eq_status_dsp_active)
+            else -> stringResource(R.string.disabled)
+        }
         val speedStatusText = remember(varispeedEffect.speed) {
             if (abs(varispeedEffect.speed - 1f) < 0.005f) {
                 "1x"
@@ -200,8 +218,10 @@ fun SettingsMenuContent(
                 MiniBentoTile(
                     iconResId = R.drawable.equalizer,
                     title = stringResource(R.string.equalizer),
-                    statusLabel = stringResource(R.string.system_audio_effects),
+                    statusLabel = eqStatusText,
                     onClick = onOpenEqualizer,
+                    isActive = isEqActive,
+                    activeColor = vibrantColor,
                     modifier = Modifier.weight(1f),
                 )
             }

@@ -94,6 +94,7 @@ fun YumaElasticSlider(
     activeTrackColor: Color = MaterialTheme.colorScheme.primary,
     inactiveTrackColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
     steps: Int = 0,
+    bipolar: Boolean = false,
 ) {
     val haptics = LocalYumaHaptics.current
     val disableAnimations = LocalDisableAnimations.current
@@ -112,6 +113,11 @@ fun YumaElasticSlider(
 
     val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(1e-6f)
     val targetFraction = ((value - valueRange.start) / span).coerceIn(0f, 1f)
+    val originFraction = if (bipolar) {
+        ((0f - valueRange.start) / span).coerceIn(0f, 1f)
+    } else {
+        0f
+    }
     var isDragging by remember { mutableStateOf(false) }
     var widthPx by remember { mutableIntStateOf(0) }
     var stretchTargetPx by remember { mutableFloatStateOf(0f) }
@@ -301,18 +307,22 @@ fun YumaElasticSlider(
                         onDrawBehind {
                             @Suppress("UNUSED_EXPRESSION")
                             particleFrame
-                            val filledWidth = usableWidth * displayFraction.coerceIn(0f, 1f)
-                            val thumbLeft = trackLeft + filledWidth - thumbRadiusPx
+                            val currentFraction = displayFraction.coerceIn(0f, 1f)
+                            val segmentStart = min(originFraction, currentFraction)
+                            val segmentWidth = abs(currentFraction - originFraction)
+                            val thumbLeft = trackLeft + currentFraction * usableWidth - thumbRadiusPx
 
                             drawRect(
                                 color = resolvedInactive,
                                 topLeft = trackTopLeft,
                                 size = trackSize,
                             )
-                            if (filledWidth > 0.5f) {
+                            if (segmentWidth * usableWidth > 0.5f) {
+                                val filledLeft = trackLeft + segmentStart * usableWidth
+                                val filledWidth = segmentWidth * usableWidth
                                 drawRect(
                                     color = resolvedActive,
-                                    topLeft = trackTopLeft,
+                                    topLeft = Offset(filledLeft, trackTop),
                                     size = Size(filledWidth, trackHeightPx),
                                 )
                                 if (stardust && isDragging) {
@@ -330,7 +340,7 @@ fun YumaElasticSlider(
                                             val ps = dotBaseSizePx * p.radiusScale * (0.85f + 0.25f * twinkle)
                                             drawRect(
                                                 color = resolvedParticleColor,
-                                                topLeft = Offset(trackLeft + relX - ps / 2f, trackTop + p.normY * trackHeightPx - ps / 2f),
+                                                topLeft = Offset(filledLeft + relX - ps / 2f, trackTop + p.normY * trackHeightPx - ps / 2f),
                                                 size = Size(ps, ps),
                                                 alpha = a,
                                             )
@@ -391,8 +401,12 @@ fun YumaElasticSlider(
                             @Suppress("UNUSED_EXPRESSION")
                             particleFrame
                             val alphaMul = if (enabled) 1f else SettingsDimensions.SliderDisabledAlpha
-                            val filledWidth = usableWidth * displayFraction.coerceIn(0f, 1f)
-                            val thumbX = trackLeft + filledWidth
+                            val currentFraction = displayFraction.coerceIn(0f, 1f)
+                            val segmentStart = min(originFraction, currentFraction)
+                            val segmentWidth = abs(currentFraction - originFraction)
+                            val filledLeft = trackLeft + segmentStart * usableWidth
+                            val filledWidth = segmentWidth * usableWidth
+                            val thumbX = trackLeft + currentFraction * usableWidth
                             drawRoundRect(
                                 color = inactiveTrackColor.copy(alpha = inactiveTrackColor.alpha * alphaMul),
                                 topLeft = Offset(trackLeft, trackTop),
@@ -400,7 +414,7 @@ fun YumaElasticSlider(
                                 cornerRadius = trackRadius,
                             )
                             if (filledWidth > 0.5f) {
-                                drawRoundRect(activeBrush, Offset(trackLeft, trackTop), Size(filledWidth, trackHeightPx), trackRadius, alpha = alphaMul)
+                                drawRoundRect(activeBrush, Offset(filledLeft, trackTop), Size(filledWidth, trackHeightPx), trackRadius, alpha = alphaMul)
                                 if (stardust && isDragging) {
                                     val fadePx = trackHeightPx * 1.4f
                                     for (i in particles.indices) {
@@ -416,7 +430,7 @@ fun YumaElasticSlider(
                                             drawCircle(
                                                 particleColor,
                                                 dotBaseRadiusPx * p.radiusScale * (0.85f + 0.25f * twinkle),
-                                                Offset(trackLeft + relX, trackTop + p.normY * trackHeightPx),
+                                                Offset(filledLeft + relX, trackTop + p.normY * trackHeightPx),
                                                 a,
                                             )
                                         }

@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,7 +48,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -93,7 +91,7 @@ private val EqFaderColumnWidth = 52.dp
 private val EqScaleColumnWidth = 26.dp
 private val EqGainReadoutHeight = 16.dp
 private val EqFaderTrackPad = 12.dp
-private val EqFaderHeight = 220.dp
+private val EqFaderHeight = 208.dp
 private val EqFaderLabelSpacing = 4.dp
 private val EqFreqLabelHeight = 14.dp
 private val EqFaderTotalHeight = EqGainReadoutHeight + EqFaderLabelSpacing + EqFaderHeight +
@@ -629,7 +627,6 @@ internal fun ParametricBandsCard(
             PreferenceEntry(
                 title = { Text(stringResource(R.string.audio_lab_eq_add_band)) },
                 description = if (canAdd) null else stringResource(R.string.audio_lab_eq_band_limit_reached),
-                icon = { Icon(painterResource(R.drawable.add), null) },
                 isEnabled = canAdd,
                 onClick = onAddBand,
             )
@@ -648,6 +645,7 @@ internal fun EqSliderEntry(
     detent: Float? = null,
     detentThreshold: Float = 0.4f,
     steps: Int = 0,
+    bipolar: Boolean = false,
 ) {
     var dragValue by remember { mutableStateOf<Float?>(null) }
     val currentValue = (dragValue ?: value).coerceIn(range)
@@ -676,6 +674,7 @@ internal fun EqSliderEntry(
                 value = currentValue,
                 valueRange = range,
                 steps = steps,
+                bipolar = bipolar,
                 onValueChange = { raw ->
                     val snapped = if (detent != null && abs(raw - detent) <= detentThreshold) {
                         detent

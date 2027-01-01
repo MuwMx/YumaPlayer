@@ -142,6 +142,7 @@ fun <T> ListPreference(
     valueDescription: (@Composable (T) -> String)? = null,
     onValueSelected: (T) -> Unit,
     isEnabled: Boolean = true,
+    inlineValue: Boolean = false,
 ) {
     var showBottomSheet by remember {
         mutableStateOf(false)
@@ -167,17 +168,27 @@ fun <T> ListPreference(
         title = title,
         description = description,
         icon = icon,
-        content = {
-            Spacer(Modifier.height(10.dp))
-            PreferenceValueChip(valueText(selectedValue))
+        content = if (inlineValue) {
+            null
+        } else {
+            {
+                Spacer(Modifier.height(10.dp))
+                PreferenceValueChip(valueText(selectedValue))
+            }
         },
         trailingContent = {
-            Icon(
-                painter = painterResource(R.drawable.ic_arrow_right),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(22.dp),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (inlineValue) {
+                    PreferenceValueChip(valueText(selectedValue))
+                    Spacer(Modifier.width(SettingsDimensions.BadgePaddingH))
+                }
+                Icon(
+                    painter = painterResource(R.drawable.ic_arrow_right),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
         },
         onClick = { showBottomSheet = true },
         isEnabled = isEnabled,
@@ -194,6 +205,7 @@ inline fun <reified T : Enum<T>> EnumListPreference(
     noinline valueText: @Composable (T) -> String,
     noinline onValueSelected: (T) -> Unit,
     isEnabled: Boolean = true,
+    inlineValue: Boolean = false,
 ) {
     val values = remember { enumValues<T>().toList() }
 
@@ -207,6 +219,7 @@ inline fun <reified T : Enum<T>> EnumListPreference(
         valueText = valueText,
         onValueSelected = onValueSelected,
         isEnabled = isEnabled,
+        inlineValue = inlineValue,
     )
 }
 
