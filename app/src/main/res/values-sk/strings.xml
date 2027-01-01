@@ -575,7 +575,6 @@
     <string name="audio_lab_transitions_title">Prechody</string>
     <string name="audio_lab_stage_sources_count">%1$d zdrojov</string>
     <string name="audio_lab_eq_title">Ekvalizér</string>
-    <string name="audio_lab_eq_subtitle">10-pásmový parametrický DSP ekvalizér</string>
     <string name="audio_lab_eq_enabled">Povoliť ekvalizér</string>
     <string name="explore">Preskúmať</string>
     <string name="refresh_suggestions">Obnoviť návrhy</string>

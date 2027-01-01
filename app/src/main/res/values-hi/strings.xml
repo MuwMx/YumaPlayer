@@ -2065,7 +2065,6 @@
     <string name="audio_lab_transitions_title">ट्रांज़िशन</string>
     <string name="audio_lab_stage_sources_count">%1$d सोर्स</string>
     <string name="audio_lab_eq_title">इक्वलाइज़र</string>
-    <string name="audio_lab_eq_subtitle">10-बैंड पैरामेट्रिक DSP इक्वलाइज़र</string>
     <string name="audio_lab_eq_enabled">इक्वलाइज़र चालू करें</string>
     <string name="audio_lab_eq_preamp">प्रीएम्प</string>
     <string name="audio_lab_eq_preset">प्रीसेट</string>

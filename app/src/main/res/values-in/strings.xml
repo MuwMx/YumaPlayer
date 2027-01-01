@@ -1998,7 +1998,6 @@
     <string name="audio_lab_quality_title">Kualitas audio</string>
     <string name="audio_lab_transitions_title">Transisi</string>
     <string name="audio_lab_stage_sources_count">%1$d sumber</string>
-    <string name="audio_lab_eq_subtitle">Equalizer DSP parametrik 10-band</string>
     <string name="audio_lab_eq_enabled">Aktifkan equalizer</string>
     <string name="audio_lab_eq_preamp">Preamp</string>
     <string name="qobuz_enable">Aktifkan Qobuz</string>

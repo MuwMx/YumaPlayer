@@ -2008,7 +2008,6 @@
     <string name="audio_lab_transitions_title">Transizioni</string>
     <string name="audio_lab_stage_sources_count">%1$d sorgenti</string>
     <string name="audio_lab_eq_title">Equalizzatore</string>
-    <string name="audio_lab_eq_subtitle">10-band parametric equalizzatore DSP</string>
     <string name="audio_lab_eq_enabled">Abilita Equalizzatore</string>
     <string name="audio_lab_eq_preamp">Preamp</string>
     <string name="audio_lab_eq_preset">Preset</string>

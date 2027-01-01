@@ -2203,7 +2203,6 @@
     <string name="audio_lab_stage_sources_count">%1$d sources</string>
 
     <string name="audio_lab_eq_title">Equalizer</string>
-    <string name="audio_lab_eq_subtitle">10-band parametric DSP equalizer</string>
     <string name="audio_lab_eq_enabled">Enable Equalizer</string>
     <string name="audio_lab_eq_preamp">Preamp</string>
     <string name="audio_lab_eq_preset">Preset</string>
