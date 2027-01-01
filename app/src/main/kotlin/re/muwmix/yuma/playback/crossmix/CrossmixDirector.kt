@@ -40,9 +40,9 @@ import kotlin.math.min
  * is prepared silently well ahead; only once it's actually ready is the outgoing side touched, and
  * if it isn't ready in time the song simply ends and the next one starts as it always did. The
  * next player starts slightly early by a measured amount and its beat is then locked to the
- * outgoing one by a small delay inside its renderer, mostly while it's still silent. Tempo is set
- * once before it starts and eased back after the overlap, never moved while both are playing,
- * because Media3 drains and resets the whole audio chain on every speed change.
+ * outgoing one by a small delay inside its renderer, mostly while it's still silent. Tempo moves
+ * on each deck's native pitch-fader instead of Media3 playback parameters, so it can glide
+ * smoothly into and out of the mix without draining and resetting the audio chain.
  */
 @UnstableApi
 class CrossmixDirector(
@@ -70,6 +70,8 @@ class CrossmixDirector(
         fun baseParameters(): PlaybackParameters
         /** active varispeed speed multiplier for [player] (1 when inactive or unsupported) */
         fun varispeedSpeed(player: ExoPlayer): Float = 1f
+        /** sets the smooth Crossmix pitch-fader for [player] without touching Media3 playback parameters */
+        fun setCrossmixSpeed(player: ExoPlayer, speed: Float, glideSeconds: Float = 0f)
         /** two songs are playing together (true) or the outgoing one has gone (false) */
         fun onMixingChanged(mixing: Boolean)
         /** what Crossmix is doing now, in a line, for the settings screen */
@@ -78,9 +80,6 @@ class CrossmixDirector(
         fun albumOf(index: Int): String?
         /** the listener's choices: overlap length, tempo matching, a style of their own, stunts */
         fun settings(): CrossmixSettings
-        /** how long play() takes to be heard on this phone, remembered between launches (null until the first mix taught it) */
-        fun learnedStartLatencyMs(): Double?
-        fun onStartLatencyLearned(ms: Double)
         fun kickOffAnalysis(item: MediaItem) {}
         fun onPlannedMarkerChanged(marker: TransitionMarker?) {}
         fun fallbackDurationMs(): Long
@@ -95,7 +94,6 @@ class CrossmixDirector(
     // the test tool's jump to just before the next planned hand-over
     private var testJump = false
     private var selfSeeking = false
-    private var selfChangingSpeed = false
     private var planPublished = false
     private var isFallbackPlan = false
     private var fallbackAttempted = false
@@ -103,15 +101,11 @@ class CrossmixDirector(
     private var publishedOutStartMs = 0L
     private var activeReplanSignal: Channel<Unit>? = null
 
-    // how long play() takes to be heard, learnt from each transition's first beat-lock reading and kept across launches
-    private var startLatencyMs = host.learnedStartLatencyMs() ?: DefaultStartLatencyMs
+    // how long play() takes to be heard, learnt from each transition's first beat-lock reading
+    private var startLatencyMs = DefaultStartLatencyMs
 
-    /** the outgoing song brought up to a faster next song's tempo, and the speed it goes back to if the mix is called off */
-    private class SpeedRamp(val player: ExoPlayer, val base: PlaybackParameters) {
-        var lastSet = base.speed
-    }
-
-    private var speedRamp: SpeedRamp? = null
+    /** the outgoing song currently brought up to a faster next song's tempo by the pitch-fader */
+    private var rampedOutgoing: ExoPlayer? = null
 
     val isTransitioning: Boolean get() = running != null
 
@@ -146,12 +140,10 @@ class CrossmixDirector(
         val incoming: ExoPlayer,
         val outProcessor: CrossmixTransitionAudioProcessor,
         val inProcessor: CrossmixTransitionAudioProcessor,
-        val base: PlaybackParameters,
     ) {
         val jobs = ArrayList<Job>()
         var released = false
         var tempoSettled = false
-        var lastSetSpeed = 0f
     }
 
     /** called whenever the playing song, its position or its state may have changed */
@@ -208,7 +200,7 @@ class CrossmixDirector(
         if (
             armed == null &&
             running == null &&
-            speedRamp == null &&
+            rampedOutgoing == null &&
             planningJob?.isActive == true &&
             planPublished &&
             !isFallbackPlan &&
@@ -221,7 +213,6 @@ class CrossmixDirector(
     }
 
     fun onPlaybackParametersChanged() {
-        if (selfChangingSpeed) return
         schedule()
     }
 
@@ -270,7 +261,8 @@ class CrossmixDirector(
         planningJob = null
         planningKey = null
         resetPlanState()
-        restoreSpeed()
+        rampedOutgoing?.let { host.setCrossmixSpeed(it, 1.0f, glideSeconds = 0.25f) }
+        rampedOutgoing = null
         armed?.let { incoming ->
             host.processorFor(incoming)?.clear()
             host.discard(incoming)
@@ -450,7 +442,7 @@ class CrossmixDirector(
         val replanJob = if (outAnalysis == null || inAnalysis == null) {
             scope.launch {
                 trackAnalyzer.analysisEvents.collect { (mediaId, result) ->
-                    if (armed != null || running != null || speedRamp != null) return@collect
+                    if (armed != null || running != null || rampedOutgoing != null) return@collect
                     var updated = false
                     if (mediaId == outMediaId && outAnalysis == null) {
                         outAnalysis = result.toCrossmixAnalysis(complete = true)
@@ -466,7 +458,7 @@ class CrossmixDirector(
                         return@collect
                     }
                     val updatedPlan = computePlan(item, next, durationMs, outAnalysis, inAnalysis, outText, inText, settings)
-                    if (armed != null || running != null || speedRamp != null) return@collect
+                    if (armed != null || running != null || rampedOutgoing != null) return@collect
                     plan = updatedPlan
                     firstMoveMs = updatedPlan.outMediaAt(min(updatedPlan.inStartBeat, 0f))
                     rampMs = if (updatedPlan.outSpeed > 1.0005f) {
@@ -524,49 +516,24 @@ class CrossmixDirector(
             replanSignal.close()
             if (activeReplanSignal === replanSignal) activeReplanSignal = null
             // called off at any point before the mix took this song over: it plays on at the listener's own speed
-            if (running?.outgoing !== outgoing) restoreSpeed()
+            if (running?.outgoing !== outgoing && rampedOutgoing === outgoing) {
+                rampedOutgoing = null
+                host.setCrossmixSpeed(outgoing, 1.0f, glideSeconds = 0.25f)
+            }
         }
     }
 
-    /** brings the outgoing song up to the faster next one's tempo in steps too small to hear, a beat apart, finishing by untilMs */
-    private suspend fun rampOutgoing(outgoing: ExoPlayer, item: MediaItem, plan: CrossmixPlan, base: PlaybackParameters, untilMs: Double): Boolean {
-        val ramp = SpeedRamp(outgoing, base).also { speedRamp = it }
-        val target = base.speed * plan.outSpeed
-        val beatsLeft = ((untilMs - outgoing.currentPosition) / plan.outBeatMs).toInt()
-        val steps = min(ceil((plan.outSpeed - 1f) / RampStep).toInt(), beatsLeft).coerceAtLeast(1)
-        for (index in 0 until steps) {
-            if (!stillCurrent(outgoing, item)) return false
-            // the listener changed the speed themselves: theirs wins and this mix is off
-            if (abs(outgoing.playbackParameters.speed - ramp.lastSet) > 0.0005f) {
-                speedRamp = null
-                return false
-            }
-            val speed = if (index == steps - 1) target else base.speed + (target - base.speed) * (index + 1) / steps
-            applyPlaybackParameters(outgoing, PlaybackParameters(speed, base.pitch))
-            ramp.lastSet = speed
-            if (index < steps - 1 && !waitForOutgoing(outgoing, item, outgoing.currentPosition + plan.outBeatMs)) return false
-        }
+    /** brings the outgoing song up to a faster next one's tempo on its pitch-fader, finishing by untilMs */
+    private fun rampOutgoing(outgoing: ExoPlayer, item: MediaItem, plan: CrossmixPlan, base: PlaybackParameters, untilMs: Double): Boolean {
+        if (!stillCurrent(outgoing, item)) return false
+        val rampMediaMs = (untilMs - outgoing.currentPosition).coerceAtLeast(0.0)
+        val speed = effectiveDeckSpeed(base.speed, host.varispeedSpeed(outgoing))
+        val glideSeconds = (mediaToWallClockMs(rampMediaMs.toLong(), speed) / 1_000.0)
+            .toFloat()
+            .coerceAtLeast(0.1f)
+        host.setCrossmixSpeed(outgoing, plan.outSpeed, glideSeconds)
+        rampedOutgoing = outgoing
         return true
-    }
-
-    /** a sped-up outgoing song back to the listener's own speed, unless they've chosen another since */
-    private fun restoreSpeed() {
-        val ramp = speedRamp ?: return
-        speedRamp = null
-        runCatching {
-            if (abs(ramp.player.playbackParameters.speed - ramp.lastSet) < 0.0005f) {
-                applyPlaybackParameters(ramp.player, ramp.base)
-            }
-        }
-    }
-
-    private fun applyPlaybackParameters(player: ExoPlayer, parameters: PlaybackParameters) {
-        selfChangingSpeed = true
-        try {
-            player.playbackParameters = parameters
-        } finally {
-            selfChangingSpeed = false
-        }
     }
 
     private fun tryBuildFallbackPlan(
@@ -679,8 +646,7 @@ class CrossmixDirector(
         val drift = (inRate - activePlan.inSpeed / activePlan.outSpeed) * overlapMediaMs
         val initialDelayMs = (BaseDelayMs + max(0.0, drift)).coerceAtMost(400.0)
 
-        val parameters = PlaybackParameters((base.speed * activePlan.inSpeed).coerceIn(0.25f, 4f), base.pitch)
-        val incoming = runCatching { host.createIncoming(nextIndex, activePlan.inStartMs, parameters) }.getOrNull()
+        val incoming = runCatching { host.createIncoming(nextIndex, activePlan.inStartMs, base) }.getOrNull()
         if (incoming == null) {
             android.util.Log.w(
                 Tag,
@@ -712,6 +678,7 @@ class CrossmixDirector(
             override fun onPlayerError(error: PlaybackException) { failed = true }
         }
         incoming.addListener(errorListener)
+        host.setCrossmixSpeed(incoming, activePlan.inSpeed, glideSeconds = 0f)
         incoming.prepare()
 
         // go or no-go, decided before the outgoing side is touched. READY isn't enough: a paused
@@ -768,10 +735,10 @@ class CrossmixDirector(
         }
 
         armed = null
-        val session = Running(activePlan, outgoing, incoming, outProcessor, inProcessor, base)
+        val session = Running(activePlan, outgoing, incoming, outProcessor, inProcessor)
         running = session
         // the mix owns the outgoing song now: it goes when the mix is over, at whatever speed it had
-        speedRamp = null
+        rampedOutgoing = null
         planningJob = null
         planningKey = null
 
@@ -784,7 +751,6 @@ class CrossmixDirector(
         }
         host.onMixingChanged(true)
         report("Mixing · ${activePlan.style.label}")
-        session.lastSetSpeed = incoming.playbackParameters.speed
 
         session.jobs += scope.launch { lockBeat(session) }
         session.jobs += scope.launch { releaseOutgoingWhenDone(session) }
@@ -838,7 +804,6 @@ class CrossmixDirector(
                                 mediaToWallClockMs(median.toLong(), incomingSpeed).toDouble()
                             }
                             startLatencyMs = (startLatencyMs - medianWallMs * 0.5).coerceIn(20.0, 250.0)
-                            host.onStartLatencyLearned(startLatencyMs)
                             firstCorrection = false
                         }
                         if (abs(median) > 2.0) {
@@ -856,10 +821,9 @@ class CrossmixDirector(
         relaxTempo(session)
     }
 
-    /** back to the listener's own tempo in steps too small to hear, once the renderer is idle */
+    /** eases the next song back to the listener's own tempo in one smooth pitch-fader glide, once the renderer is idle */
     private suspend fun relaxTempo(session: Running) {
         val incoming = session.incoming
-        val base = session.base
         // the renderer goes idle once its delay has eased back to nothing; it can't take longer
         // than this, but if it somehow does, step it out rather than hold up every later transition
         val deadline = System.currentTimeMillis() + 90_000L
@@ -876,26 +840,10 @@ class CrossmixDirector(
             }
             delay(500)
         }
-        while (scope.isActive) {
-            val current = incoming.playbackParameters
-            // the listener changed the speed themselves: theirs wins
-            if (abs(current.speed - session.lastSetSpeed) > 0.0005f) break
-            val gap = base.speed - current.speed
-            if (abs(gap) < 0.0005f) {
-                if (current.speed != base.speed || current.pitch != base.pitch) applyPlaybackParameters(incoming, base)
-                break
-            }
-            val step = gap.coerceIn(-SpeedStep, SpeedStep)
-            val nextSpeed = current.speed + step
-            applyPlaybackParameters(incoming, PlaybackParameters(nextSpeed, base.pitch))
-            session.lastSetSpeed = nextSpeed
-            // two bars between steps
-            val effectiveNextSpeed = effectiveDeckSpeed(nextSpeed, host.varispeedSpeed(incoming))
-            delay(
-                mediaToWallClockMs((8 * session.plan.inMediaPerBeat).toLong(), effectiveNextSpeed)
-                    .coerceIn(1_000L, 8_000L),
-            )
-        }
+        val gap = abs(session.plan.inSpeed - 1f)
+        val glideSeconds = (gap / 0.06f * RelaxSecondsPerSixPercent)
+            .coerceIn(MinRelaxGlideSeconds, MaxRelaxGlideSeconds)
+        host.setCrossmixSpeed(incoming, 1.0f, glideSeconds)
         session.tempoSettled = true
         finishSession(session)
     }
@@ -993,8 +941,7 @@ class CrossmixDirector(
             }
         }
         // whatever plays next plays at the listener's own tempo
-        val current = session.incoming.playbackParameters
-        if (current.speed != session.base.speed) applyPlaybackParameters(session.incoming, session.base)
+        host.setCrossmixSpeed(session.incoming, 1.0f, glideSeconds = 0.5f)
         scope.launch { delay(150); schedule() }
     }
 
@@ -1080,9 +1027,12 @@ class CrossmixDirector(
         const val BaseDelayMs = 60.0
         const val DefaultStartLatencyMs = 70.0
         const val LockIntervalMs = 100L
-        const val SpeedStep = 0.004f
         /** how much the outgoing song speeds up per beat on its way to a faster next song */
         const val RampStep = 0.005f
+        /** how long the next song takes to glide back to the listener's tempo per 0.06 of tempo gap */
+        const val RelaxSecondsPerSixPercent = 8f
+        const val MinRelaxGlideSeconds = 2f
+        const val MaxRelaxGlideSeconds = 16f
         /** this little silence at a track boundary or less: the two run into each other */
         const val SeamlessMs = 400L
         /** the test jump lands this long before the next song is prepared */

@@ -54,6 +54,22 @@ class VarispeedEffectsAudioProcessor internal constructor(
     @Volatile
     var pinnedEffect: VarispeedEffect? = null
 
+    @Volatile
+    private var crossmixSpeedTarget: Float = 1.0f
+
+    @Volatile
+    private var crossmixSpeedCurrent: Float = 1.0f
+
+    private var crossmixSpeedStepPerFrame: Float = 0.0f
+    private var crossmixSpeedRemainingFrames: Int = 0
+
+    @Volatile
+    private var crossmixSpeedPendingGlideSeconds: Float = 0.0f
+
+    @Volatile
+    private var crossmixGlideGen: Int = 0
+    private var lastObservedGlideGen: Int = 0
+
     private val bridge: VarispeedNativeBridge = bridge ?: object : VarispeedNativeBridge {
         override val isAvailable: Boolean get() = nativeLoaded
 
@@ -108,7 +124,9 @@ class VarispeedEffectsAudioProcessor internal constructor(
         private const val MaxNativeInputFrames = 16_384
         private const val OutputMarginFrames = 4_096
         private const val NeutralTolerance = 1e-4f
+        private const val SpeedSnapTolerance = 1e-5f
         private val EmptyBuffer: ByteBuffer = ByteBuffer.allocateDirect(0).order(ByteOrder.nativeOrder())
+        private val NeutralEffect: VarispeedEffect = VarispeedEffect()
 
         val nativeLoaded: Boolean by lazy {
             runCatching { System.loadLibrary("yuma_analysis") }.isSuccess
@@ -137,14 +155,25 @@ class VarispeedEffectsAudioProcessor internal constructor(
 
     private fun resolveEffect(): VarispeedEffect =
         if (VarispeedEffectsState.isSessionLocked) {
-            VarispeedEffect()
+            NeutralEffect
         } else {
-            (pinnedEffect ?: VarispeedEffectsState.current).sanitized()
+            pinnedEffect ?: VarispeedEffectsState.current
         }
 
+    private fun sanitizeSpeed(speed: Float): Float =
+        if (speed.isFinite()) speed.coerceIn(VarispeedEffect.MIN_SPEED, VarispeedEffect.MAX_SPEED) else 1.0f
+
+    private fun sanitizeReverb(reverb: Float): Float =
+        if (reverb.isFinite()) reverb.coerceIn(VarispeedEffect.MIN_REVERB, VarispeedEffect.MAX_REVERB) else 0.0f
+
+    private fun combinedSpeed(effect: VarispeedEffect): Float =
+        (sanitizeSpeed(effect.speed) * crossmixSpeedCurrent)
+            .coerceIn(VarispeedEffect.MIN_SPEED, VarispeedEffect.MAX_SPEED)
+
     private fun isNeutral(effect: VarispeedEffect): Boolean =
-        abs(effect.speed - 1.0f) < NeutralTolerance &&
-            effect.reverb <= NeutralTolerance &&
+        abs(combinedSpeed(effect) - 1.0f) < NeutralTolerance &&
+            abs(crossmixSpeedTarget - 1.0f) < NeutralTolerance &&
+            sanitizeReverb(effect.reverb) <= NeutralTolerance &&
             abs(VarispeedEffectsState.outputVolume - 1.0f) < NeutralTolerance
 
     private fun shouldBypassNative(effect: VarispeedEffect): Boolean =
@@ -156,8 +185,61 @@ class VarispeedEffectsAudioProcessor internal constructor(
 
     fun effectiveSpeed(): Float {
         if (!bridge.isAvailable || handle == 0L) return 1.0f
-        val effect = resolveEffect()
-        return if (abs(effect.speed - 1.0f) < NeutralTolerance) 1.0f else effect.speed
+        val speed = combinedSpeed(resolveEffect())
+        return if (abs(speed - 1.0f) < NeutralTolerance) 1.0f else speed
+    }
+
+    fun setCrossmixSpeed(target: Float, glideSeconds: Float = 0f) {
+        val clamped = if (target.isFinite()) {
+            target.coerceIn(VarispeedEffect.MIN_SPEED, VarispeedEffect.MAX_SPEED)
+        } else {
+            1.0f
+        }
+        val glide = if (glideSeconds.isFinite() && glideSeconds > 0f) glideSeconds else 0f
+        if (glide <= 0f) {
+            crossmixSpeedTarget = clamped
+            crossmixSpeedCurrent = clamped
+            crossmixSpeedPendingGlideSeconds = 0f
+        } else {
+            crossmixSpeedTarget = clamped
+            crossmixSpeedPendingGlideSeconds = glide
+        }
+        crossmixGlideGen++
+    }
+
+    private fun advanceCrossmixSpeed(frames: Int) {
+        val gen = crossmixGlideGen
+        if (gen != lastObservedGlideGen) {
+            val target = crossmixSpeedTarget
+            val glide = crossmixSpeedPendingGlideSeconds
+            if (crossmixGlideGen == gen) {
+                lastObservedGlideGen = gen
+                if (glide <= 0f || sampleRate <= 0) {
+                    crossmixSpeedCurrent = target
+                    crossmixSpeedStepPerFrame = 0f
+                    crossmixSpeedRemainingFrames = 0
+                } else {
+                    val totalFrames = (glide * sampleRate).toInt().coerceAtLeast(1)
+                    crossmixSpeedStepPerFrame = (target - crossmixSpeedCurrent) / totalFrames
+                    crossmixSpeedRemainingFrames = totalFrames
+                }
+            }
+        }
+        val remaining = crossmixSpeedRemainingFrames
+        if (remaining <= 0) {
+            crossmixSpeedCurrent = crossmixSpeedTarget
+            crossmixSpeedStepPerFrame = 0f
+            return
+        }
+        if (frames <= 0) return
+        if (frames >= remaining || abs(crossmixSpeedCurrent - crossmixSpeedTarget) <= SpeedSnapTolerance) {
+            crossmixSpeedCurrent = crossmixSpeedTarget
+            crossmixSpeedStepPerFrame = 0f
+            crossmixSpeedRemainingFrames = 0
+        } else {
+            crossmixSpeedCurrent += crossmixSpeedStepPerFrame * frames
+            crossmixSpeedRemainingFrames = remaining - frames
+        }
     }
 
     override fun configure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
@@ -250,6 +332,7 @@ class VarispeedEffectsAudioProcessor internal constructor(
             return
         }
 
+        advanceCrossmixSpeed(frames)
         val effect = resolveEffect()
         if (shouldBypassNative(effect)) {
             val maxFrames = Int.MAX_VALUE / bytesPerFrame
@@ -296,8 +379,8 @@ class VarispeedEffectsAudioProcessor internal constructor(
             outputPos = 0,
             maxOutputFrames = bufferCapacityFrames,
             encoding = encoding,
-            speed = effect.speed,
-            reverb = effect.reverb,
+            speed = combinedSpeed(effect),
+            reverb = sanitizeReverb(effect.reverb),
             volume = VarispeedEffectsState.outputVolume,
             isEndOfStream = false,
         )
@@ -334,8 +417,8 @@ class VarispeedEffectsAudioProcessor internal constructor(
             outputPos = 0,
             maxOutputFrames = bufferCapacityFrames,
             encoding = encoding,
-            speed = effect.speed,
-            reverb = effect.reverb,
+            speed = combinedSpeed(effect),
+            reverb = sanitizeReverb(effect.reverb),
             volume = VarispeedEffectsState.outputVolume,
             isEndOfStream = true,
         )
@@ -475,6 +558,11 @@ class VarispeedEffectsAudioProcessor internal constructor(
         staging = EmptyBuffer
         mergeBuffer = EmptyBuffer
         bufferCapacityFrames = 0
+        crossmixSpeedTarget = 1.0f
+        crossmixSpeedCurrent = 1.0f
+        crossmixSpeedStepPerFrame = 0.0f
+        crossmixSpeedRemainingFrames = 0
+        crossmixSpeedPendingGlideSeconds = 0.0f
     }
 
     @Suppress("DEPRECATION")

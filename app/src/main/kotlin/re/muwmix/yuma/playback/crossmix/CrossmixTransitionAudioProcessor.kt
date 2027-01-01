@@ -81,6 +81,9 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
     @Volatile var silenced = false
         private set
 
+    /** current varispeed speed applied before this processor, so its clock advances on the source timeline */
+    @Volatile var varispeedSpeedProvider: () -> Float = { 1f }
+
     /** what this side is doing right now, for the service's beat lock and its clean-up */
     @Volatile var currentBeat = Float.NaN
         private set
@@ -157,6 +160,9 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
     /** from the sink: the timestamp of the buffer about to be processed */
     fun onInputTimestamp(presentationTimeUs: Long) { pendingTimestampUs = presentationTimeUs }
 
+    private fun currentVarispeedSpeed(): Float =
+        varispeedSpeedProvider().let { if (it.isFinite() && it > 0.1f) it else 1f }
+
     fun onStreamOffset(offsetUs: Long) {
         // a correction worked out before the real offset arrived would hold the clock minutes out, and the next song silent with it
         if (offsetUs != streamOffsetUs) clockCorrectionMs = 0.0
@@ -204,6 +210,7 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
         if (size == 0) return
         val output = replaceOutputBuffer(size)
         val frames = if (channels > 0) size / (channels * bytesPerSample) else 0
+        val varispeedSpeed = currentVarispeedSpeed()
 
         val timestamp = pendingTimestampUs
         if (timestamp != Long.MIN_VALUE) {
@@ -216,7 +223,7 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
         if (active == null || sampleRate <= 0 || !dsp.ready(sampleRate)) {
             output.put(inputBuffer)
             output.flip()
-            mediaFrame += frames
+            mediaFrame += frames * varispeedSpeed.toDouble()
             if (active == null) idle = true
             return
         }
@@ -229,11 +236,11 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
             }
             inputBuffer.position(inputBuffer.limit())
             output.flip()
-            mediaFrame += frames
+            mediaFrame += frames * varispeedSpeed.toDouble()
             return
         }
         inputBuffer.order(ByteOrder.nativeOrder())
-        dsp.render(inputBuffer, output, frames, channels, active)
+        dsp.render(inputBuffer, output, frames, channels, active, varispeedSpeed)
         output.flip()
         if (active.role == CrossmixRole.Outgoing && !currentBeat.isNaN() && currentBeat > active.endBeat) silenced = true
     }
@@ -401,12 +408,12 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
             gateLevel = 1f
         }
 
-        fun render(input: ByteBuffer, output: ByteBuffer, frames: Int, channelCount: Int, s: Script) {
+        fun render(input: ByteBuffer, output: ByteBuffer, frames: Int, channelCount: Int, s: Script, varispeedSpeed: Float) {
             val sr = rate.toDouble()
             var processed = 0
             while (processed < frames) {
                 val block = min(BlockFrames, frames - processed)
-                if (clockValid && !calibrated) calibrate(s, sr)
+                if (clockValid && !calibrated) calibrate(s, sr, varispeedSpeed)
                 val beat = if (clockValid) {
                     ((mediaFrame * 1_000.0 / sr + clockCorrectionMs - s.anchorMs) / s.mediaPerBeatMs).toFloat()
                 } else {
@@ -441,9 +448,9 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
                     noiseLevel = params.noiseLevel
                     started = true
                 }
-                renderBlock(input, output, block, channelCount, s, beat)
+                renderBlock(input, output, block, channelCount, s, beat, varispeedSpeed)
                 processed += block
-                mediaFrame += block
+                mediaFrame += block * varispeedSpeed.toDouble()
             }
             val delayMs = delayFrames * 1_000.0 / sr
             currentDelayMs = delayMs
@@ -463,18 +470,26 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
          * where the player is. if it doesn't (a stream offset that never arrived), trust the player
          * instead, plus the usual few hundred ms the renderer runs ahead of what's heard.
          */
-        private fun calibrate(s: Script, sr: Double) {
+        private fun calibrate(s: Script, sr: Double, varispeedSpeed: Float) {
             calibrated = true
             val elapsed = if (s.calibrationNanos > 0L) (System.nanoTime() - s.calibrationNanos) / 1_000_000.0 else 0.0
-            val expected = s.calibrationMs + elapsed
+            val expected = s.calibrationMs + elapsed * varispeedSpeed
             val clockMs = mediaFrame * 1_000.0 / sr
             clockCorrectionMs = if (abs(clockMs - expected) < 5_000.0) 0.0 else expected + 250.0 - clockMs
         }
 
-        private fun renderBlock(input: ByteBuffer, output: ByteBuffer, block: Int, channelCount: Int, s: Script, beat: Float) {
+        private fun renderBlock(
+            input: ByteBuffer,
+            output: ByteBuffer,
+            block: Int,
+            channelCount: Int,
+            s: Script,
+            beat: Float,
+            varispeedSpeed: Float,
+        ) {
             val sr = rate.toFloat()
             val inv = 1f / block
-            val musicalBeatFrames = s.musicalBeatMs * rate / 1_000.0
+            val musicalBeatFrames = (s.musicalBeatMs / varispeedSpeed) * rate / 1_000.0
 
             // block targets
             val gainT = params.gain
@@ -526,7 +541,7 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
             var gatePhase = if (gateOn) frac((beat * s.mediaPerBeatMs / s.musicalBeatMs).toFloat() * params.gateDivision) else 0f
 
             // the deck
-            updateDeck(params, beat, s)
+            updateDeck(params, beat, s, varispeedSpeed)
             val targetDelayFrames = targetDelayMs * rate / 1_000.0
             // the beat lock moves the next song like a dj nudging a platter: while it can't be heard yet it jumps straight into place, quiet under the other song it bends up to 2%, out in front it creeps at 0.35%
             val silentStill = s.role == CrossmixRole.Incoming && !beat.isNaN() && beat < 0f && gain < 0.001f && gainT < 0.001f
@@ -731,8 +746,8 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
         }
 
         /** decks change on beat boundaries; the read head starts where the music is */
-        private fun updateDeck(p: FxParams, beat: Float, s: Script) {
-            val musicalBeatFrames = s.musicalBeatMs * rate / 1_000.0
+        private fun updateDeck(p: FxParams, beat: Float, s: Script, varispeedSpeed: Float) {
+            val musicalBeatFrames = (s.musicalBeatMs / varispeedSpeed) * rate / 1_000.0
             val live = (writeHead - 1).toDouble()
             when (p.deck) {
                 FxParams.Deck.Live -> if (deckMode != FxParams.Deck.Live) { deckMode = FxParams.Deck.Live; deckFade = 0f; loopMarkBeat = Float.NaN }

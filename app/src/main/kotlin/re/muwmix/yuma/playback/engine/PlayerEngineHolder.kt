@@ -356,8 +356,9 @@ class PlayerEngineHolder {
         crossmixProcessor: CrossmixTransitionAudioProcessor? = null,
         streamInspector: StreamInspector? = null,
         isEqualizerActive: () -> Boolean = { customEq?.isEnabled() == true },
-    ) =
-        object : DefaultRenderersFactory(context.applicationContext) {
+    ): DefaultRenderersFactory {
+        crossmixProcessor?.varispeedSpeedProvider = { varispeed.effectiveSpeed() }
+        return object : DefaultRenderersFactory(context.applicationContext) {
             private var router: PassRouterSink? = null
             private var precision: PrecisionSink? = null
 
@@ -560,6 +561,7 @@ class PlayerEngineHolder {
             setEnableDecoderFallback(true)
             setEnableAudioFloatOutput(true)
         }
+    }
 
     fun initializeLocalPlayer(
         context: Context,

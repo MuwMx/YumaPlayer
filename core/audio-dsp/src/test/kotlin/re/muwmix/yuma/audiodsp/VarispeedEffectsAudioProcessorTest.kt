@@ -104,6 +104,13 @@ class VarispeedEffectsAudioProcessorTest {
         return buffer.array()
     }
 
+    private fun pcm16Frames(frames: Int, channels: Int = 2): ByteBuffer {
+        val buffer = ByteBuffer.allocateDirect(frames * channels * 2).order(ByteOrder.nativeOrder())
+        repeat(frames * channels) { buffer.putShort(0) }
+        buffer.flip()
+        return buffer
+    }
+
     private fun readShorts(buffer: ByteBuffer): ShortArray {
         val duplicate = buffer.duplicate().order(ByteOrder.nativeOrder())
         val result = ShortArray(duplicate.remaining() / 2)
@@ -221,6 +228,60 @@ class VarispeedEffectsAudioProcessorTest {
         processor.configure(stereoFormat)
 
         VarispeedEffectsState.current = VarispeedEffect(1.00005f, 0f)
+
+        assertEquals(1.0f, processor.effectiveSpeed(), 1e-6f)
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun crossmixSpeed_immediateSetUpdatesEffectiveSpeedDisablesBypassAndSurvivesFlush() {
+        val bridge = FakeNativeBridge()
+        val processor = VarispeedEffectsAudioProcessor(bridge, bypassLimiter = true)
+        processor.configure(stereoFormat)
+
+        processor.setCrossmixSpeed(1.25f, glideSeconds = 0f)
+        assertEquals(1.25f, processor.effectiveSpeed(), 1e-6f)
+
+        processor.queueInput(pcm16Buffer(1, 2, 3, 4))
+        assertEquals(1, bridge.processCalls)
+        assertArrayEquals(shortArrayOf(1, 2, 3, 4), readShorts(processor.getOutput()))
+
+        processor.flush()
+        assertEquals(1.25f, processor.effectiveSpeed(), 1e-6f)
+    }
+
+    @Test
+    fun crossmixSpeed_glideApproachesUnityMonotonicallyWithoutOvershoot() {
+        val bridge = FakeNativeBridge()
+        val processor = VarispeedEffectsAudioProcessor(bridge)
+        processor.configure(stereoFormat)
+        processor.setCrossmixSpeed(1.24f, glideSeconds = 0f)
+
+        processor.setCrossmixSpeed(1.0f, glideSeconds = 0.1f)
+        var previous = processor.effectiveSpeed()
+        assertEquals(1.24f, previous, 1e-6f)
+
+        repeat(20) {
+            processor.queueInput(pcm16Frames(240))
+            processor.getOutput()
+            val current = processor.effectiveSpeed()
+            assertTrue("glide must not overshoot: $current", current <= previous + 1e-5f)
+            assertTrue("glide must stay at or above unity: $current", current >= 1.0f - 1e-5f)
+            previous = current
+        }
+        assertEquals(1.0f, processor.effectiveSpeed(), 1e-6f)
+    }
+
+    @Test
+    fun reset_clearsCrossmixSpeedBackToUnity() {
+        val bridge = FakeNativeBridge()
+        val processor = VarispeedEffectsAudioProcessor(bridge)
+        processor.configure(stereoFormat)
+        processor.setCrossmixSpeed(1.3f, glideSeconds = 0f)
+        assertEquals(1.3f, processor.effectiveSpeed(), 1e-6f)
+
+        processor.reset()
+        processor.configure(stereoFormat)
 
         assertEquals(1.0f, processor.effectiveSpeed(), 1e-6f)
     }

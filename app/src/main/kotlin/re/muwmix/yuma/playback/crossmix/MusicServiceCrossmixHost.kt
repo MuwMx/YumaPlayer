@@ -65,6 +65,10 @@ internal class MusicServiceCrossmixHost(
     override fun varispeedSpeed(player: ExoPlayer): Float =
         service.playerEngineHolder.varispeedFor(player)?.effectiveSpeed() ?: 1f
 
+    override fun setCrossmixSpeed(player: ExoPlayer, speed: Float, glideSeconds: Float) {
+        service.playerEngineHolder.varispeedFor(player)?.setCrossmixSpeed(speed, glideSeconds)
+    }
+
     internal fun updateTransitionMarker(marker: TransitionMarker?) {
         val blocked = when (service.transitionMode) {
             TransitionMode.OFF -> true
@@ -285,7 +289,10 @@ internal class MusicServiceCrossmixHost(
             outgoing.clearMediaItems()
             outgoing.release()
         }
-        service.playerEngineHolder.varispeedFor(outgoing)?.pinnedEffect = null
+        service.playerEngineHolder.varispeedFor(outgoing)?.let {
+            it.pinnedEffect = null
+            it.setCrossmixSpeed(1.0f, 0f)
+        }
         service.playerEngineHolder.varispeedByPlayer.remove(outgoing)
         service.crossmixProcessorByPlayer.remove(outgoing)
         service.playerEngineHolder.djFilterByPlayer.remove(outgoing)
@@ -301,7 +308,10 @@ internal class MusicServiceCrossmixHost(
             incoming.clearMediaItems()
             incoming.release()
         }
-        service.playerEngineHolder.varispeedFor(incoming)?.pinnedEffect = null
+        service.playerEngineHolder.varispeedFor(incoming)?.let {
+            it.pinnedEffect = null
+            it.setCrossmixSpeed(1.0f, 0f)
+        }
         service.playerEngineHolder.varispeedByPlayer.remove(incoming)
         service.crossmixProcessorByPlayer.remove(incoming)
         service.playerEngineHolder.djFilterByPlayer.remove(incoming)
@@ -346,10 +356,6 @@ internal class MusicServiceCrossmixHost(
     }
 
     override fun settings(): CrossmixSettings = service.crossmixSettings
-
-    override fun learnedStartLatencyMs(): Double? = null
-
-    override fun onStartLatencyLearned(ms: Double) {}
 
     override fun kickOffAnalysis(item: MediaItem) {
         service.kickOffTrackAnalysis(item)

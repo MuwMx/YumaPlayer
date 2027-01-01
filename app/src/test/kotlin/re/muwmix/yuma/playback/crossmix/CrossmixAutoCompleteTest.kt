@@ -102,6 +102,26 @@ class CrossmixAutoCompleteTest {
         )
     }
 
+    @Test
+    fun varispeedSpeedScalesBeatAdvancement() {
+        val unity = armedProcessor(CrossmixRole.Incoming).apply { varispeedSpeedProvider = { 1.0f } }
+        val faster = armedProcessor(CrossmixRole.Incoming).apply { varispeedSpeedProvider = { 1.25f } }
+
+        pumpBuffer(unity, sample = 0, timestampUs = startTimestampUs)
+        pumpBuffer(faster, sample = 0, timestampUs = startTimestampUs)
+        val unityStartBeat = unity.currentBeat
+        val fasterStartBeat = faster.currentBeat
+
+        pumpBuffer(unity, sample = 0)
+        pumpBuffer(faster, sample = 0)
+        val unityAdvance = unity.currentBeat - unityStartBeat
+        val fasterAdvance = faster.currentBeat - fasterStartBeat
+
+        assertTrue("unity beat should advance: $unityAdvance", unityAdvance > 0f)
+        assertTrue("faster beat should advance: $fasterAdvance", fasterAdvance > unityAdvance)
+        assertEquals(1.25f, fasterAdvance / unityAdvance, 1e-3f)
+    }
+
     @Suppress("DEPRECATION")
     private fun armedProcessor(role: CrossmixRole): CrossmixTransitionAudioProcessor {
         val processor = CrossmixTransitionAudioProcessor()
@@ -128,9 +148,9 @@ class CrossmixAutoCompleteTest {
     private fun pumpBuffer(
         processor: CrossmixTransitionAudioProcessor,
         sample: Short,
-        timestampUs: Long,
+        timestampUs: Long? = null,
     ): ByteBuffer {
-        processor.onInputTimestamp(timestampUs)
+        timestampUs?.let { processor.onInputTimestamp(it) }
         val input = ByteBuffer.allocateDirect(framesPerBlock * 2).order(ByteOrder.nativeOrder())
         for (frame in 0 until framesPerBlock) input.putShort(sample)
         input.flip()
