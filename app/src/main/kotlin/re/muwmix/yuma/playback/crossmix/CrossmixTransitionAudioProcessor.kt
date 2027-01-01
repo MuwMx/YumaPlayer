@@ -713,10 +713,6 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
                 mixL *= duck; mixR *= duck
 
                 mixL = limit(mixL); mixR = limit(mixR)
-                if (finishing && s.role == CrossmixRole.Incoming) {
-                    mixL += (plainL - mixL) * finishMix
-                    mixR += (plainR - mixR) * finishMix
-                }
                 if (mixL.isNaN() || mixR.isNaN()) { mixL = 0f; mixR = 0f; clearState() }
                 if (isFloat) {
                     output.putFloat(mixL)

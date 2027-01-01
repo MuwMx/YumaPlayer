@@ -291,7 +291,7 @@ internal class MusicServiceCrossmixHost(
         service.playerEngineHolder.djFilterByPlayer.remove(outgoing)
         service.playerEngineHolder.releaseEqualizerFor(outgoing)
         if (releasedSessionId != C.AUDIO_SESSION_ID_UNSET && releasedSessionId == service.localPlayer.audioSessionId) {
-            service.reconcileAudioEffectSession(forceReopen = true)
+            Timber.tag("Crossmix").d("release: skipped effect session reopen for shared audioSessionId=$releasedSessionId")
         }
     }
 

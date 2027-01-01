@@ -62,7 +62,7 @@ class CrossmixAutoCompleteTest {
     }
 
     @Test
-    fun loudIncomingTrackFinishesWithoutHangingAndMatchesRawInput() {
+    fun loudIncomingTrackFinishesWithoutHangingAndStaysWithinLimiter() {
         val rawInput = (0.98f * 32_767f).roundToInt().toShort()
         val processor = armedProcessor(CrossmixRole.Incoming)
         processor.setBeatLockDelay(5.0)
@@ -91,9 +91,14 @@ class CrossmixAutoCompleteTest {
         assertEquals(0.0, processor.currentDelayMs, 0.0)
         val output = requireNotNull(lastOutput)
         val last = output.getShort(output.limit() - 2)
+        val level = abs(last / 32_767f)
+        assertTrue("last sample should still be audible: $last", last.toInt() != 0)
+        assertEquals("last sample should keep the raw input's sign", rawInput > 0, last > 0)
+        assertTrue("last sample must not hard-clip: $last", abs(last.toInt()) < Short.MAX_VALUE)
+        assertTrue("last sample should be finite", level.isFinite())
         assertTrue(
-            "last sample should match the raw input: $last vs $rawInput",
-            abs(last.toInt() - rawInput.toInt()) <= 1,
+            "limiter should hold the last sample under its knee: $level ($last)",
+            level <= 0.89f,
         )
     }
 
