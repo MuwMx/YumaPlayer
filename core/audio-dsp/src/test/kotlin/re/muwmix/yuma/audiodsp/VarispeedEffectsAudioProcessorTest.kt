@@ -23,6 +23,7 @@ class VarispeedEffectsAudioProcessorTest {
     ) : VarispeedNativeBridge {
         private var channels = 0
         val drainChunks = ArrayDeque<ByteArray>()
+        var processCalls = 0
 
         override fun create(): Long = if (isAvailable) 1L else 0L
 
@@ -48,6 +49,7 @@ class VarispeedEffectsAudioProcessorTest {
             volume: Float,
             isEndOfStream: Boolean,
         ): Long {
+            processCalls++
             val bytesPerFrame = channels * (if (encoding == C.ENCODING_PCM_FLOAT) 4 else 2)
             if (isEndOfStream) {
                 val chunk = if (drainChunks.isNotEmpty()) drainChunks.removeFirst() else ByteArray(0)
@@ -175,5 +177,51 @@ class VarispeedEffectsAudioProcessorTest {
         bypassed.configure(stereoFormat)
         bypassed.pinnedEffect = VarispeedEffect(1.5f, 0f)
         assertEquals(1.0f, bypassed.effectiveSpeed(), 1e-6f)
+    }
+
+    @Test
+    fun neutralBypass_skipsNativeAndPreservesSamples() {
+        val bridge = FakeNativeBridge()
+        val processor = VarispeedEffectsAudioProcessor(bridge, bypassLimiter = true)
+        processor.configure(stereoFormat)
+
+        processor.queueInput(pcm16Buffer(1, 2, 3, 4))
+
+        assertEquals(0, bridge.processCalls)
+        assertArrayEquals(shortArrayOf(1, 2, 3, 4), readShorts(processor.getOutput()))
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun activeThenNeutral_keepsNativeUntilFlushToDrainTail() {
+        val bridge = FakeNativeBridge()
+        val processor = VarispeedEffectsAudioProcessor(bridge, bypassLimiter = true)
+        processor.configure(stereoFormat)
+
+        VarispeedEffectsState.current = VarispeedEffect(0.75f, 0f)
+        processor.queueInput(pcm16Buffer(1, 2))
+        assertEquals(1, bridge.processCalls)
+        assertArrayEquals(shortArrayOf(1, 2), readShorts(processor.getOutput()))
+
+        VarispeedEffectsState.current = VarispeedEffect()
+        processor.queueInput(pcm16Buffer(3, 4))
+        assertEquals(2, bridge.processCalls)
+        assertArrayEquals(shortArrayOf(3, 4), readShorts(processor.getOutput()))
+
+        processor.flush()
+        processor.queueInput(pcm16Buffer(5, 6))
+        assertEquals(2, bridge.processCalls)
+        assertArrayEquals(shortArrayOf(5, 6), readShorts(processor.getOutput()))
+    }
+
+    @Test
+    fun effectiveSpeed_snapsNeutralToleranceToUnity() {
+        val bridge = FakeNativeBridge()
+        val processor = VarispeedEffectsAudioProcessor(bridge, bypassLimiter = true)
+        processor.configure(stereoFormat)
+
+        VarispeedEffectsState.current = VarispeedEffect(1.00005f, 0f)
+
+        assertEquals(1.0f, processor.effectiveSpeed(), 1e-6f)
     }
 }

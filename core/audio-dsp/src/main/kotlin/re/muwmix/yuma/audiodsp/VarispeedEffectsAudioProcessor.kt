@@ -10,6 +10,7 @@ import androidx.media3.common.util.UnstableApi
 import timber.log.Timber
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import kotlin.math.abs
 
 internal interface VarispeedNativeBridge {
     val isAvailable: Boolean
@@ -106,6 +107,7 @@ class VarispeedEffectsAudioProcessor internal constructor(
     companion object {
         private const val MaxNativeInputFrames = 16_384
         private const val OutputMarginFrames = 4_096
+        private const val NeutralTolerance = 1e-4f
         private val EmptyBuffer: ByteBuffer = ByteBuffer.allocateDirect(0).order(ByteOrder.nativeOrder())
 
         val nativeLoaded: Boolean by lazy {
@@ -130,6 +132,7 @@ class VarispeedEffectsAudioProcessor internal constructor(
 
     private var inputEnded = false
     private var nativeEnded = false
+    private var nativeDirty = false
     private var bypassLogged = false
 
     private fun resolveEffect(): VarispeedEffect =
@@ -139,9 +142,22 @@ class VarispeedEffectsAudioProcessor internal constructor(
             (pinnedEffect ?: VarispeedEffectsState.current).sanitized()
         }
 
+    private fun isNeutral(effect: VarispeedEffect): Boolean =
+        abs(effect.speed - 1.0f) < NeutralTolerance &&
+            effect.reverb <= NeutralTolerance &&
+            abs(VarispeedEffectsState.outputVolume - 1.0f) < NeutralTolerance
+
+    private fun shouldBypassNative(effect: VarispeedEffect): Boolean =
+        bypassLimiter &&
+            !nativeDirty &&
+            !nativeEnded &&
+            !hasUnreadOutput() &&
+            isNeutral(effect)
+
     fun effectiveSpeed(): Float {
         if (!bridge.isAvailable || handle == 0L) return 1.0f
-        return resolveEffect().speed
+        val effect = resolveEffect()
+        return if (abs(effect.speed - 1.0f) < NeutralTolerance) 1.0f else effect.speed
     }
 
     override fun configure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
@@ -165,6 +181,7 @@ class VarispeedEffectsAudioProcessor internal constructor(
 
         inputEnded = false
         nativeEnded = false
+        nativeDirty = false
         outputBuffer = EmptyBuffer
         buffer = EmptyBuffer
         staging = EmptyBuffer
@@ -233,6 +250,20 @@ class VarispeedEffectsAudioProcessor internal constructor(
             return
         }
 
+        val effect = resolveEffect()
+        if (shouldBypassNative(effect)) {
+            val maxFrames = Int.MAX_VALUE / bytesPerFrame
+            val inputFrames = ((remaining.toLong() + bytesPerFrame - 1L) / bytesPerFrame)
+                .coerceAtMost(maxFrames.toLong())
+                .toInt()
+            ensureOutputCapacityFrames(inputFrames)
+            buffer.clear()
+            buffer.put(inputBuffer)
+            buffer.flip()
+            outputBuffer = buffer
+            return
+        }
+
         val maxFrames = Int.MAX_VALUE / bytesPerFrame
         val requestedFrames = (frames.toLong() * 2L + OutputMarginFrames)
             .coerceAtMost(maxFrames.toLong())
@@ -254,8 +285,8 @@ class VarispeedEffectsAudioProcessor internal constructor(
             sourcePosition = 0
         }
 
-        val effect = resolveEffect()
         val merge = if (hasUnreadOutput()) prepareMergedOutput(buffer.capacity()) else null
+        nativeDirty = true
         val packed = bridge.process(
             handle = handle,
             inputBuf = source,
@@ -293,6 +324,7 @@ class VarispeedEffectsAudioProcessor internal constructor(
         ensureOutputCapacityFrames(MaxNativeInputFrames * 2 + OutputMarginFrames)
         val effect = resolveEffect()
         val merge = if (hasUnreadOutput()) prepareMergedOutput(buffer.capacity()) else null
+        nativeDirty = true
         val packed = bridge.process(
             handle = handle,
             inputBuf = EmptyBuffer,
@@ -391,6 +423,10 @@ class VarispeedEffectsAudioProcessor internal constructor(
     override fun queueEndOfStream() {
         if (inputEnded) return
         inputEnded = true
+        if (!nativeDirty) {
+            nativeEnded = true
+            return
+        }
         nativeEnded = !bridge.isAvailable || handle == 0L
         if (!nativeEnded && outputBuffer === EmptyBuffer) {
             drainEndOfStream()
@@ -414,6 +450,7 @@ class VarispeedEffectsAudioProcessor internal constructor(
         outputBuffer = EmptyBuffer
         inputEnded = false
         nativeEnded = false
+        nativeDirty = false
         if (bridge.isAvailable && handle != 0L) {
             bridge.reset(handle)
         }
@@ -423,6 +460,7 @@ class VarispeedEffectsAudioProcessor internal constructor(
         outputBuffer = EmptyBuffer
         inputEnded = false
         nativeEnded = false
+        nativeDirty = false
         if (handle != 0L) {
             if (bridge.isAvailable) bridge.destroy(handle)
             handle = 0L
