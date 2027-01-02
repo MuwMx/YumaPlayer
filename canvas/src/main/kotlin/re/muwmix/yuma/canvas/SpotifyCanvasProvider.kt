@@ -68,6 +68,9 @@ object SpotifyCanvasProvider {
 
     private val client by lazy {
         HttpClient(OkHttp) {
+            engine {
+                preconfigured = CanvasHttpClients.newOkHttpClient()
+            }
             install(HttpTimeout) {
                 connectTimeoutMillis = 12_000
                 requestTimeoutMillis = 18_000

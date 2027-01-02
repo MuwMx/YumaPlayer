@@ -8,7 +8,7 @@ package re.muwmix.yuma.lrclib
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
-import io.ktor.client.engine.cio.CIO
+import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
@@ -18,6 +18,7 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.Json
+import okhttp3.OkHttpClient
 import re.muwmix.yuma.lrclib.models.Track
 import re.muwmix.yuma.lrclib.models.bestMatchingFor
 import kotlin.math.abs
@@ -26,8 +27,18 @@ object LrcLib {
     private const val MAX_SEARCH_RESULTS = 5
     private const val MAX_DURATION_DELTA_SECONDS = 2
 
+    @Volatile
+    private var baseClient: OkHttpClient = OkHttpClient()
+
+    fun configureBaseClient(client: OkHttpClient) {
+        baseClient = client
+    }
+
     private val client by lazy {
-        HttpClient(CIO) {
+        HttpClient(OkHttp) {
+            engine {
+                preconfigured = baseClient.newBuilder().build()
+            }
             install(ContentNegotiation) {
                 json(
                     Json {

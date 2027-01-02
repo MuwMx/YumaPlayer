@@ -20,6 +20,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.Json
+import okhttp3.OkHttpClient
 import re.muwmix.yuma.unison.models.UnisonEntry
 import re.muwmix.yuma.unison.models.UnisonResponse
 import re.muwmix.yuma.unison.models.UnisonSearchResponse
@@ -36,8 +37,18 @@ object Unison {
         }
     }
 
+    @Volatile
+    private var baseClient: OkHttpClient = OkHttpClient()
+
+    fun configureBaseClient(client: OkHttpClient) {
+        baseClient = client
+    }
+
     private val client by lazy {
         HttpClient(OkHttp) {
+            engine {
+                preconfigured = baseClient.newBuilder().build()
+            }
             install(ContentNegotiation) {
                 json(jsonFormat)
             }

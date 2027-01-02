@@ -13,6 +13,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.content.ByteArrayContent
 import io.ktor.http.isSuccess
 import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.net.SpotifyHttpClients
 import java.util.concurrent.TimeUnit
 
 data class SpotifyClientTokenGrant(
@@ -32,13 +33,14 @@ class SpotifyClientTokenClient(
     private val httpClient by lazy {
         HttpClient(OkHttp) {
             engine {
-                config {
-                    followRedirects(false)
-                    followSslRedirects(false)
-                    connectTimeout(10, TimeUnit.SECONDS)
-                    readTimeout(15, TimeUnit.SECONDS)
-                    writeTimeout(10, TimeUnit.SECONDS)
-                }
+                preconfigured =
+                    SpotifyHttpClients.newOkHttpClient {
+                        followRedirects(false)
+                        followSslRedirects(false)
+                        connectTimeout(10, TimeUnit.SECONDS)
+                        readTimeout(15, TimeUnit.SECONDS)
+                        writeTimeout(10, TimeUnit.SECONDS)
+                    }
             }
             expectSuccess = false
         }

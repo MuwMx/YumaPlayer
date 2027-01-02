@@ -14,6 +14,7 @@ import io.ktor.http.content.ByteArrayContent
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.net.SpotifyHttpClients
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
@@ -447,13 +448,14 @@ class SpotifyLogin5Client(
         fun createHttpClient(): HttpClient =
             HttpClient(OkHttp) {
                 engine {
-                    config {
-                        followRedirects(false)
-                        followSslRedirects(false)
-                        connectTimeout(10, TimeUnit.SECONDS)
-                        readTimeout(15, TimeUnit.SECONDS)
-                        writeTimeout(10, TimeUnit.SECONDS)
-                    }
+                    preconfigured =
+                        SpotifyHttpClients.newOkHttpClient {
+                            followRedirects(false)
+                            followSslRedirects(false)
+                            connectTimeout(10, TimeUnit.SECONDS)
+                            readTimeout(15, TimeUnit.SECONDS)
+                            writeTimeout(10, TimeUnit.SECONDS)
+                        }
                 }
                 expectSuccess = false
             }

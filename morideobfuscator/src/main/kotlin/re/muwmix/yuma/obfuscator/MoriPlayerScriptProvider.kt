@@ -20,6 +20,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.cipher.PlayerScriptProvider
 import re.muwmix.yuma.cipher.RawPlayerScript
+import okhttp3.OkHttpClient
 import java.net.Proxy
 
 class MoriPlayerScriptProvider internal constructor(
@@ -39,8 +40,9 @@ class MoriPlayerScriptProvider internal constructor(
         proxyProvider: () -> Proxy?,
         refreshIntervalMillis: Long = MORI_CIPHER_REFRESH_INTERVAL_MILLIS,
         clock: () -> Long = System::currentTimeMillis,
+        baseOkHttpClient: OkHttpClient? = null,
     ) : this(
-        client = PlayerScriptClient(proxyProvider),
+        client = PlayerScriptClient(proxyProvider, baseOkHttpClient = baseOkHttpClient),
         refreshIntervalMillis = refreshIntervalMillis,
         clock = clock,
     )

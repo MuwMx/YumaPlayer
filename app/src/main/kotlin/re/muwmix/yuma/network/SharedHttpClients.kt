@@ -40,7 +40,12 @@ object SharedHttpClients {
             ),
         )
 
-    private val sharedDispatcher = Dispatcher(sharedExecutor)
+    // Kept at 16 per host to match the pre-sharing InnerTube/Spotify dispatchers;
+    // OkHttp's default of 5 would throttle concurrent requests to the same backend host.
+    private val sharedDispatcher = Dispatcher(sharedExecutor).apply {
+        maxRequests = 64
+        maxRequestsPerHost = 16
+    }
     private val sharedConnectionPool = ConnectionPool()
 
     val baseOkHttpClient: OkHttpClient =

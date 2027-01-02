@@ -213,16 +213,14 @@ internal class YoutubeiHttpClient(
         return synchronized(clientLock) {
             activeClient?.takeIf { it.configuration == configuration }?.client
                 ?: buildClient(configuration).also { client ->
-                    activeClient?.client?.dispatcher?.cancelAll()
-                    activeClient?.client?.connectionPool?.evictAll()
                     activeClient = ActiveClient(configuration, client)
                 }
         }
     }
 
     private fun buildClient(configuration: YoutubeiNetworkConfiguration): OkHttpClient =
-        OkHttpClient
-            .Builder()
+        baseClient
+            .newBuilder()
             .proxy(configuration.proxy ?: Proxy.NO_PROXY)
             .dns(configuration.dns)
             .followRedirects(false)
@@ -393,7 +391,14 @@ internal class YoutubeiHttpClient(
         val client: OkHttpClient,
     )
 
-    private companion object {
+    companion object {
+        @Volatile
+        private var baseClient: OkHttpClient = OkHttpClient()
+
+        fun configureBaseClient(client: OkHttpClient) {
+            baseClient = client
+        }
+
         const val MAX_RESPONSE_BYTES = 8 * 1024 * 1024
         const val MAX_PLAYER_SCRIPT_BYTES = 4 * 1024 * 1024
         const val MAX_REDIRECTS = 5
@@ -428,4 +433,8 @@ internal class YoutubeiHttpClient(
                 "user-agent",
             )
     }
+}
+
+fun configureYoutubeiBaseClient(client: OkHttpClient) {
+    YoutubeiHttpClient.configureBaseClient(client)
 }

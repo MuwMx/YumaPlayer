@@ -24,6 +24,7 @@ import re.muwmix.yuma.spotify.SpotifyGraphqlClient
 import re.muwmix.yuma.spotify.arr
 import re.muwmix.yuma.spotify.int
 import re.muwmix.yuma.spotify.net.SpotifyGqlExecutor
+import re.muwmix.yuma.spotify.net.SpotifyHttpClients
 import re.muwmix.yuma.spotify.obj
 import re.muwmix.yuma.spotify.str
 import java.util.UUID
@@ -47,13 +48,14 @@ object SpotifyWebClientTokenResolver {
     private val httpClient by lazy {
         HttpClient(OkHttp) {
             engine {
-                config {
-                    followRedirects(false)
-                    followSslRedirects(false)
-                    connectTimeout(10, TimeUnit.SECONDS)
-                    readTimeout(15, TimeUnit.SECONDS)
-                    writeTimeout(10, TimeUnit.SECONDS)
-                }
+                preconfigured =
+                    SpotifyHttpClients.newOkHttpClient {
+                        followRedirects(false)
+                        followSslRedirects(false)
+                        connectTimeout(10, TimeUnit.SECONDS)
+                        readTimeout(15, TimeUnit.SECONDS)
+                        writeTimeout(10, TimeUnit.SECONDS)
+                    }
             }
             expectSuccess = false
         }

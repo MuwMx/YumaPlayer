@@ -108,10 +108,10 @@ class BitChordIndexLoader(
         private val excludedCategories = setOf("category:artworks", "category:testing")
 
         private val defaultClient: OkHttpClient by lazy {
-            OkHttpClient.Builder()
-                .connectTimeout(15, TimeUnit.SECONDS)
-                .readTimeout(15, TimeUnit.SECONDS)
-                .build()
+            AddonHttpClients.newOkHttpClient {
+                connectTimeout(15, TimeUnit.SECONDS)
+                readTimeout(15, TimeUnit.SECONDS)
+            }
         }
 
         fun validateUrl(url: String) {

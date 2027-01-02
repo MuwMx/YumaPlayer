@@ -36,10 +36,10 @@ internal fun configureRotateCookiesOkHttp(
     proxyUsername: String?,
     proxyPassword: String?,
     dns: Dns,
-    dispatcher: Dispatcher,
+    dispatcher: Dispatcher? = null,
 ) {
     builder.dns(dns)
-    builder.dispatcher(dispatcher)
+    dispatcher?.let(builder::dispatcher)
     when {
         proxySelector != null -> builder.proxySelector(proxySelector)
         proxy != null -> builder.proxy(proxy)
@@ -107,8 +107,19 @@ class RotateCookiesClient(
         clientKey = null
     }
 
-    private fun buildClient(key: ClientKey): HttpClient =
-        HttpClient(OkHttp) {
+    private fun buildClient(key: ClientKey): HttpClient {
+        val okHttpClient =
+            InnerTubeHttpClients.newOkHttpClient {
+                configureRotateCookiesOkHttp(
+                    builder = this,
+                    proxy = key.proxy,
+                    proxySelector = key.proxySelector,
+                    proxyUsername = key.proxyUsername,
+                    proxyPassword = key.proxyPassword,
+                    dns = key.dns,
+                )
+            }
+        return HttpClient(OkHttp) {
             expectSuccess = false
             followRedirects = false
 
@@ -119,23 +130,10 @@ class RotateCookiesClient(
             }
 
             engine {
-                config {
-                    configureRotateCookiesOkHttp(
-                        builder = this,
-                        proxy = key.proxy,
-                        proxySelector = key.proxySelector,
-                        proxyUsername = key.proxyUsername,
-                        proxyPassword = key.proxyPassword,
-                        dns = key.dns,
-                        dispatcher =
-                            Dispatcher().apply {
-                                maxRequests = 4
-                                maxRequestsPerHost = 4
-                            },
-                    )
-                }
+                preconfigured = okHttpClient
             }
         }
+    }
 
     suspend fun rotate(cookie: String): RotateCookiesResponse {
         val response =

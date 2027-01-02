@@ -219,10 +219,10 @@ class QuickJsAddonRuntime(
         private const val TIMEOUT_MS = 15_000L
 
         private val defaultOkHttpClient: OkHttpClient by lazy {
-            OkHttpClient.Builder()
-                .connectTimeout(15, TimeUnit.SECONDS)
-                .readTimeout(15, TimeUnit.SECONDS)
-                .build()
+            AddonHttpClients.newOkHttpClient {
+                connectTimeout(15, TimeUnit.SECONDS)
+                readTimeout(15, TimeUnit.SECONDS)
+            }
         }
     }
 }

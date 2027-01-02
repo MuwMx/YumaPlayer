@@ -124,7 +124,18 @@ internal class PlayerScriptCache(
 internal class PlayerScriptClient(
     private val proxyProvider: () -> Proxy?,
     private val cache: PlayerScriptCache = sharedCache,
+    private val baseOkHttpClient: OkHttpClient? = null,
 ) {
+    private class CachedClient(
+        val proxy: Proxy,
+        val client: OkHttpClient,
+    )
+
+    private val clientLock = Any()
+
+    @Volatile
+    private var cachedClient: CachedClient? = null
+
     suspend fun fetch(
         videoId: String?,
         force: Boolean = false,
@@ -143,7 +154,7 @@ internal class PlayerScriptClient(
         onStageChanged: (PlayerScriptFetchStage) -> Unit,
     ): PlayerScript =
         withContext(Dispatchers.IO) {
-            val client = createClient()
+            val client = clientFor(proxyProvider() ?: Proxy.NO_PROXY)
             try {
                 println("PlayerScriptClient: 1. DISCOVERING...")
                 onStageChanged(PlayerScriptFetchStage.DISCOVERING)
@@ -200,16 +211,23 @@ internal class PlayerScriptClient(
             } catch (e: Exception) {
                 println("PlayerScriptClient: ERROR -> ${e.javaClass.simpleName}: ${e.message}")
                 throw e
-            } finally {
-                client.connectionPool.evictAll()
-                client.dispatcher.executorService.shutdown()
             }
         }
 
-    private fun createClient(): OkHttpClient =
-        OkHttpClient
-            .Builder()
-            .proxy(proxyProvider() ?: Proxy.NO_PROXY)
+    private fun clientFor(proxy: Proxy): OkHttpClient {
+        cachedClient?.takeIf { it.proxy == proxy }?.let { return it.client }
+        return synchronized(clientLock) {
+            cachedClient?.takeIf { it.proxy == proxy }?.client
+                ?: createClient(proxy).also { client ->
+                    cachedClient = CachedClient(proxy, client)
+                }
+        }
+    }
+
+    private fun createClient(proxy: Proxy): OkHttpClient =
+        (baseOkHttpClient ?: baseClient)
+            .newBuilder()
+            .proxy(proxy)
             .retryOnConnectionFailure(true)
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
@@ -264,6 +282,14 @@ internal class PlayerScriptClient(
 
     internal companion object {
         val sharedCache = PlayerScriptCache()
+
+        @Volatile
+        private var baseClient: OkHttpClient = OkHttpClient()
+
+        fun configureBaseClient(client: OkHttpClient) {
+            baseClient = client
+        }
+
         const val YOUTUBE_ORIGIN = "https://www.youtube.com"
         const val IFRAME_API_URL = "$YOUTUBE_ORIGIN/iframe_api"
         const val MAX_DISCOVERY_BYTES = 1_000_000

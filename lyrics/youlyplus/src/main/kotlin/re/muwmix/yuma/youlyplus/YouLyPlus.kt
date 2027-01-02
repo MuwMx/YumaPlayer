@@ -18,6 +18,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.Json
+import okhttp3.OkHttpClient
 import re.muwmix.yuma.youlyplus.models.YouLyPlusLine
 import re.muwmix.yuma.youlyplus.models.YouLyPlusLyricsResponse
 import re.muwmix.yuma.youlyplus.models.YouLyPlusTtmlResponse
@@ -41,8 +42,18 @@ object YouLyPlus {
         }
     }
 
+    @Volatile
+    private var baseClient: OkHttpClient = OkHttpClient()
+
+    fun configureBaseClient(client: OkHttpClient) {
+        baseClient = client
+    }
+
     private val client by lazy {
         HttpClient(OkHttp) {
+            engine {
+                preconfigured = baseClient.newBuilder().build()
+            }
             install(HttpTimeout) {
                 requestTimeoutMillis = 20000
                 connectTimeoutMillis = 15000

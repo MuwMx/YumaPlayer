@@ -29,6 +29,7 @@ import re.muwmix.yuma.data.repository.UpdateRepositoryImpl
 import re.muwmix.yuma.db.InternalDatabase
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.domain.repository.UpdateRepository
+import re.muwmix.yuma.network.SharedHttpClients
 import re.muwmix.yuma.storage.StorageFolderKind
 import re.muwmix.yuma.storage.StorageLocationRepository
 import re.muwmix.yuma.ui.player.CanvasArtworkPlaybackCache
@@ -256,10 +257,10 @@ object AppModule {
     @Provides
     @QobuzHttpClient
     fun provideQobuzHttpClient(): okhttp3.OkHttpClient {
-        return okhttp3.OkHttpClient.Builder()
-            .connectTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
-            .readTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
-            .build()
+        return SharedHttpClients.newOkHttpClient {
+            connectTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
+            readTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
+        }
     }
 
     @Singleton
@@ -368,10 +369,10 @@ object AppModule {
     @Singleton
     @Provides
     fun provideMonoHttpClient(): re.muwmix.yuma.flaccore.monochrome.MonoHttpClient {
-        val client = okhttp3.OkHttpClient.Builder()
-            .connectTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
-            .readTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
-            .build()
+        val client = SharedHttpClients.newOkHttpClient {
+            connectTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
+            readTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
+        }
         return re.muwmix.yuma.lossless.MonoHttpClientImpl(client)
     }
 

@@ -28,7 +28,9 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import re.muwmix.yuma.addons.AddonHttpClients
 import re.muwmix.yuma.canvas.ArchiveTuneCanvas
+import re.muwmix.yuma.canvas.CanvasHttpClients
 import re.muwmix.yuma.canvas.SpotifyCanvasProvider
 import re.muwmix.yuma.cipher.CipherBootstrap
 import re.muwmix.yuma.cipher.CipherEngineType
@@ -37,14 +39,22 @@ import re.muwmix.yuma.innertube.PlaybackAuthState
 import re.muwmix.yuma.innertube.YouTube
 import re.muwmix.yuma.innertube.models.YouTubeLocale
 import re.muwmix.yuma.innertube.network.AuthSessionStore
+import re.muwmix.yuma.innertube.network.InnerTubeHttpClients
 import re.muwmix.yuma.kugou.KuGou
 import re.muwmix.yuma.lastfm.LastFM
+import re.muwmix.yuma.lrclib.LrcLib
 import re.muwmix.yuma.lyrics.language.Romanizer
+import re.muwmix.yuma.moriextractor.StreamingExtractionManager
+import re.muwmix.yuma.network.SharedHttpClients
+import re.muwmix.yuma.obfuscator.quickjs.youtubei.configureYoutubeiBaseClient
 import re.muwmix.yuma.spotify.Spotify
 import re.muwmix.yuma.spotify.SpotifyGraphqlClient
 import re.muwmix.yuma.spotify.SpotifyHashDiscovery
 import re.muwmix.yuma.spotify.SpotifyHashRefresher
+import re.muwmix.yuma.spotify.net.SpotifyHttpClients
 import re.muwmix.yuma.spotify.sync.SpotifyTokenManager
+import re.muwmix.yuma.unison.Unison
+import re.muwmix.yuma.youlyplus.YouLyPlus
 import re.muwmix.yuma.ui.player.CanvasArtworkPlaybackCache
 import re.muwmix.yuma.ui.screens.settings.graphics.DeviceGraphicsClassifier
 import re.muwmix.yuma.ui.theme.ArtworkPaletteRepository
@@ -139,6 +149,17 @@ class App :
     }
 
     private fun initializeCriticalSync() {
+        val baseHttp = SharedHttpClients.baseOkHttpClient
+        InnerTubeHttpClients.configureBaseClient(baseHttp)
+        StreamingExtractionManager.configureBaseClient(baseHttp)
+        configureYoutubeiBaseClient(baseHttp)
+        SpotifyHttpClients.configureBaseClient(baseHttp)
+        CanvasHttpClients.configureBaseClient(baseHttp)
+        LastFM.configureBaseClient(baseHttp)
+        Unison.configureBaseClient(baseHttp)
+        YouLyPlus.configureBaseClient(baseHttp)
+        LrcLib.configureBaseClient(baseHttp)
+        AddonHttpClients.configureBaseClient(baseHttp)
         AuthSessionStore.cookieRotation.logger = { isWarning, message ->
             YumaAuthLogger.log(isWarning, message)
         }

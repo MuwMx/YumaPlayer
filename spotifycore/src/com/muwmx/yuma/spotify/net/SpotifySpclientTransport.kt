@@ -22,7 +22,6 @@ import kotlinx.coroutines.withContext
 import re.muwmix.yuma.spotify.Spotify
 import re.muwmix.yuma.spotify.SpotifyGraphqlClient
 import re.muwmix.yuma.spotify.auth.SpotifyAndroidIdentity
-import okhttp3.Dispatcher
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
@@ -32,17 +31,12 @@ internal object SpotifySpclientTransport {
     private val client by lazy {
         HttpClient(OkHttp) {
             engine {
-                config {
-                    connectTimeout(15, TimeUnit.SECONDS)
-                    readTimeout(30, TimeUnit.SECONDS)
-                    writeTimeout(15, TimeUnit.SECONDS)
-                    dispatcher(
-                        Dispatcher().apply {
-                            maxRequests = 64
-                            maxRequestsPerHost = 16
-                        },
-                    )
-                }
+                preconfigured =
+                    SpotifyHttpClients.newOkHttpClient {
+                        connectTimeout(15, TimeUnit.SECONDS)
+                        readTimeout(30, TimeUnit.SECONDS)
+                        writeTimeout(15, TimeUnit.SECONDS)
+                    }
             }
             expectSuccess = false
         }

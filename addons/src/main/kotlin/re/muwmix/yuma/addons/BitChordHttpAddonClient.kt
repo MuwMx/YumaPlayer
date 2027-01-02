@@ -165,10 +165,10 @@ class BitChordHttpAddonClient(
         private const val TAG = "BitChordHttpClient"
 
         private val defaultClient: OkHttpClient by lazy {
-            OkHttpClient.Builder()
-                .connectTimeout(15, TimeUnit.SECONDS)
-                .readTimeout(15, TimeUnit.SECONDS)
-                .build()
+            AddonHttpClients.newOkHttpClient {
+                connectTimeout(15, TimeUnit.SECONDS)
+                readTimeout(15, TimeUnit.SECONDS)
+            }
         }
     }
 }

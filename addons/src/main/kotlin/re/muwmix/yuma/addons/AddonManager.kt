@@ -296,7 +296,7 @@ class AddonManager(
     companion object {
         private const val TAG = "AddonManager"
         private val defaultOkHttpClient: OkHttpClient by lazy {
-            OkHttpClient.Builder().build()
+            AddonHttpClients.newOkHttpClient()
         }
     }
 }

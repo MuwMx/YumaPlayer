@@ -75,6 +75,9 @@ object AppleMusicProvider {
 
     private val client by lazy {
         HttpClient(OkHttp) {
+            engine {
+                preconfigured = CanvasHttpClients.newOkHttpClient()
+            }
             install(ContentNegotiation) {
                 json(json)
                 register(ContentType.Text.JavaScript, KotlinxSerializationConverter(json))

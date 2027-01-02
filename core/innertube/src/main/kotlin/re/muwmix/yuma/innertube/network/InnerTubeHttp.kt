@@ -35,7 +35,6 @@ import re.muwmix.yuma.innertube.models.YouTubeLocale
 import re.muwmix.yuma.innertube.proxy.RotatingProxySelector
 import re.muwmix.yuma.innertube.utils.sha1
 import re.muwmix.yuma.innertube.utils.youtubeLoginCookieValue
-import okhttp3.Dispatcher
 import okhttp3.Dns
 import okhttp3.Interceptor
 import java.io.IOException
@@ -102,8 +101,34 @@ internal class InnerTubeHttp(
     }
 
     @OptIn(ExperimentalSerializationApi::class)
-    private fun createClient() =
-        HttpClient(OkHttp) {
+    private fun createClient(): HttpClient {
+        val okHttpClient =
+            InnerTubeHttpClients.newOkHttpClient {
+                testInterceptor?.let(::addInterceptor)
+                addInterceptor(PassiveSetCookieInterceptor())
+                dns(this@InnerTubeHttp.dns)
+                val sel = this@InnerTubeHttp.proxySelector
+                if (sel != null) {
+                    proxySelector(sel)
+                } else if (this@InnerTubeHttp.proxy != null) {
+                    proxy(this@InnerTubeHttp.proxy)
+                }
+                if (!proxyUsername.isNullOrBlank() && !proxyPassword.isNullOrBlank()) {
+                    val authUsername = proxyUsername.orEmpty()
+                    val authPassword = proxyPassword.orEmpty()
+                    proxyAuthenticator { _, response ->
+                        if (response.request.header("Proxy-Authorization") != null) {
+                            return@proxyAuthenticator null
+                        }
+                        val credential = okhttp3.Credentials.basic(authUsername, authPassword)
+                        response.request
+                            .newBuilder()
+                            .header("Proxy-Authorization", credential)
+                            .build()
+                    }
+                }
+            }
+        return HttpClient(OkHttp) {
             expectSuccess = true
 
             install(ContentNegotiation) {
@@ -128,44 +153,14 @@ internal class InnerTubeHttp(
             }
 
             engine {
-                config {
-                    testInterceptor?.let(::addInterceptor)
-                    addInterceptor(PassiveSetCookieInterceptor())
-                    dns(this@InnerTubeHttp.dns)
-                    dispatcher(
-                        Dispatcher().apply {
-                            maxRequests = 64
-                            maxRequestsPerHost = 16
-                        },
-                    )
-                    val sel = this@InnerTubeHttp.proxySelector
-                    if (sel != null) {
-                        proxySelector(sel)
-                    }
-                    if (!proxyUsername.isNullOrBlank() && !proxyPassword.isNullOrBlank()) {
-                        val authUsername = proxyUsername.orEmpty()
-                        val authPassword = proxyPassword.orEmpty()
-                        proxyAuthenticator { _, response ->
-                            if (response.request.header("Proxy-Authorization") != null) {
-                                return@proxyAuthenticator null
-                            }
-                            val credential = okhttp3.Credentials.basic(authUsername, authPassword)
-                            response.request
-                                .newBuilder()
-                                .header("Proxy-Authorization", credential)
-                                .build()
-                        }
-                    }
-                }
-                if (this@InnerTubeHttp.proxySelector == null && this@InnerTubeHttp.proxy != null) {
-                    proxy = this@InnerTubeHttp.proxy
-                }
+                preconfigured = okHttpClient
             }
 
             defaultRequest {
                 url(YouTubeClient.API_URL_YOUTUBE_MUSIC)
             }
         }
+    }
 
     private inner class PassiveSetCookieInterceptor : Interceptor {
         override fun intercept(chain: Interceptor.Chain): okhttp3.Response {

@@ -61,6 +61,9 @@ object ArchiveTuneCanvas {
 
     private val client by lazy {
         HttpClient(OkHttp) {
+            engine {
+                preconfigured = CanvasHttpClients.newOkHttpClient()
+            }
             install(ContentNegotiation) { json(json) }
             install(HttpTimeout) {
                 connectTimeoutMillis = 12_000

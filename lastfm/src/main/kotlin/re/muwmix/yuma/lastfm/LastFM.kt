@@ -19,6 +19,7 @@ import io.ktor.http.Parameters
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
+import okhttp3.OkHttpClient
 import re.muwmix.yuma.lastfm.models.Authentication
 import re.muwmix.yuma.lastfm.models.LastFmError
 import re.muwmix.yuma.lastfm.models.TokenResponse
@@ -59,8 +60,18 @@ object LastFM {
             ignoreUnknownKeys = true
         }
 
+    @Volatile
+    private var baseClient: OkHttpClient = OkHttpClient()
+
+    fun configureBaseClient(client: OkHttpClient) {
+        baseClient = client
+    }
+
     private val client by lazy {
         HttpClient(OkHttp) {
+            engine {
+                preconfigured = baseClient.newBuilder().build()
+            }
             install(ContentNegotiation) {
                 json(json)
             }

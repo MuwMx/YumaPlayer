@@ -29,8 +29,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import okhttp3.Headers.Companion.toHeaders
-import okhttp3.OkHttpClient
 import okhttp3.RequestBody.Companion.toRequestBody
+import re.muwmix.yuma.network.SharedHttpClients
 import timber.log.Timber
 import java.time.Instant
 import java.time.temporal.ChronoUnit
@@ -85,10 +85,9 @@ object BotGuardTokenGenerator {
     private const val PLAYER_TOKEN_CACHE_SIZE = 200
 
     private val httpClient =
-        OkHttpClient
-            .Builder()
-            .callTimeout(20, TimeUnit.SECONDS)
-            .build()
+        SharedHttpClients.newOkHttpClient {
+            callTimeout(20, TimeUnit.SECONDS)
+        }
 
     // ── state ────────────────────────────────────────────────────────
     private var appContext: Context? = null

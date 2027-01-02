@@ -31,7 +31,6 @@ import re.muwmix.yuma.innertube.models.response.AccountMenuResponse
 import re.muwmix.yuma.innertube.proxy.RotatingProxyClient
 import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.OkHttpClient
 import okhttp3.dnsoverhttps.DnsOverHttps
 import java.net.Proxy
 
@@ -193,7 +192,7 @@ object AuthSessionStore {
     fun currentPlaybackAuthState(): PlaybackAuthState = authState
 
     fun createDnsOverHttps(url: String): Dns {
-        val bootstrapClient = OkHttpClient.Builder().build()
+        val bootstrapClient = InnerTubeHttpClients.newOkHttpClient()
         return DnsOverHttps
             .Builder()
             .client(bootstrapClient)

@@ -35,7 +35,6 @@ import re.muwmix.yuma.spotify.auth.SpotifyAndroidIdentity
 import re.muwmix.yuma.spotify.auth.SpotifyWebClientTokenResolver
 import re.muwmix.yuma.spotify.obj
 import re.muwmix.yuma.spotify.str
-import okhttp3.Dispatcher
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
@@ -62,6 +61,9 @@ object SpotifyGqlExecutor {
 
     val restClient by lazy {
         HttpClient(OkHttp) {
+            engine {
+                preconfigured = SpotifyHttpClients.newOkHttpClient()
+            }
             install(ContentNegotiation) { json(json) }
             defaultRequest {
                 url("https://api.spotify.com/v1/")
@@ -77,17 +79,12 @@ object SpotifyGqlExecutor {
     val gqlClient by lazy {
         HttpClient(OkHttp) {
             engine {
-                config {
-                    connectTimeout(15, TimeUnit.SECONDS)
-                    readTimeout(30, TimeUnit.SECONDS)
-                    writeTimeout(15, TimeUnit.SECONDS)
-                    dispatcher(
-                        Dispatcher().apply {
-                            maxRequests = 64
-                            maxRequestsPerHost = 16
-                        },
-                    )
-                }
+                preconfigured =
+                    SpotifyHttpClients.newOkHttpClient {
+                        connectTimeout(15, TimeUnit.SECONDS)
+                        readTimeout(30, TimeUnit.SECONDS)
+                        writeTimeout(15, TimeUnit.SECONDS)
+                    }
             }
             defaultRequest {
                 header("Accept", "application/json")

@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import okhttp3.OkHttpClient
 import java.net.URI
 import java.util.concurrent.TimeUnit
 
@@ -37,12 +38,14 @@ class StreamingExtractionManager(
     private val httpClient =
         HttpClient(OkHttp) {
             engine {
-                config {
-                    connectTimeout(15, TimeUnit.SECONDS)
-                    readTimeout(45, TimeUnit.SECONDS)
-                    writeTimeout(15, TimeUnit.SECONDS)
-                    retryOnConnectionFailure(true)
-                }
+                preconfigured =
+                    baseClient
+                        .newBuilder()
+                        .connectTimeout(15, TimeUnit.SECONDS)
+                        .readTimeout(45, TimeUnit.SECONDS)
+                        .writeTimeout(15, TimeUnit.SECONDS)
+                        .retryOnConnectionFailure(true)
+                        .build()
             }
         }
 
@@ -131,8 +134,15 @@ class StreamingExtractionManager(
         return (scheme == "http" || scheme == "https") && !uri.host.isNullOrBlank()
     }
 
-    private companion object {
-        const val BackendBaseUrl = "https://extractor.koiiverse.cloud"
+    companion object {
+        private const val BackendBaseUrl = "https://extractor.koiiverse.cloud"
+
+        @Volatile
+        private var baseClient: OkHttpClient = OkHttpClient()
+
+        fun configureBaseClient(client: OkHttpClient) {
+            baseClient = client
+        }
     }
 }
 
