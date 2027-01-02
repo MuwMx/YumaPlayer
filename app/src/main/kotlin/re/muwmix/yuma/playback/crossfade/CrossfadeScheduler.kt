@@ -31,6 +31,7 @@ import re.muwmix.yuma.playback.bumpCrossfadePlanGeneration
 import re.muwmix.yuma.playback.crossfadePlanGeneration
 import re.muwmix.yuma.playback.crossfade.effectiveCrossfadeDuration
 import re.muwmix.yuma.playback.audio.isPlayerInitialized
+import re.muwmix.yuma.playback.isCastConnected
 import re.muwmix.yuma.playback.smart.TrackAnalyzer
 import timber.log.Timber
 import kotlin.time.Duration.Companion.milliseconds
@@ -43,6 +44,10 @@ internal fun MusicService.scheduleCrossfade() {
         if (isCrossmixDirectorInitialized && !crossfadeState.isCrossfading) {
             crossmixDirector.schedule()
         }
+        return
+    }
+    if (isCastConnected()) {
+        cancelCrossfade(resetVolume = true, resetPauseAtEnd = true)
         return
     }
     if (!crossfadeState.crossfadeEnabled) {

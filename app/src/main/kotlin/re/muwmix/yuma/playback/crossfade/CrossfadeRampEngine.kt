@@ -36,6 +36,7 @@ import re.muwmix.yuma.playback.bumpCrossfadePlanGeneration
 import re.muwmix.yuma.playback.audio.currentEffectivePlayerVolume
 import re.muwmix.yuma.playback.audio.currentEffectivePlayerVolumeForMediaId
 import re.muwmix.yuma.playback.crossfade.requiredCrossfadeStartBufferMs
+import re.muwmix.yuma.playback.isCastConnected
 import re.muwmix.yuma.playback.smart.TrackAnalyzer
 import timber.log.Timber
 import kotlin.time.Duration.Companion.milliseconds
@@ -50,6 +51,10 @@ internal fun MusicService.startCrossfade(
     triggerAtMs: Long? = null,
 ) {
     if (crossfadeState.isCrossfading || !crossfadeState.crossfadeEnabled) return
+    if (isCastConnected()) {
+        cancelCrossfade(resetVolume = true, resetPauseAtEnd = true)
+        return
+    }
     if (crossfadeState.secondaryPreparationFailedMediaId == target.mediaId) return
 
     val incomingAnalysis = if (crossfadeState.automixEnabled) TrackAnalyzer.getCached(target.mediaId) else null

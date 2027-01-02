@@ -9,11 +9,29 @@ package re.muwmix.yuma.cast
 import android.content.Context
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
-import androidx.media3.exoplayer.ExoPlayer
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 fun interface CastMediaItemResolver {
     fun resolveForCast(mediaItem: MediaItem): MediaItem
+}
+
+internal class CastResolvedMediaItemCache(
+    resolvedMediaItem: MediaItem? = null,
+) {
+    private val resolutionMutex = Mutex()
+
+    @Volatile
+    private var resolvedMediaItem: MediaItem? = resolvedMediaItem
+
+    suspend fun resolve(
+        mediaItem: MediaItem,
+        resolver: CastMediaItemResolver,
+    ): MediaItem =
+        resolvedMediaItem ?: resolutionMutex.withLock {
+            resolvedMediaItem ?: resolver.resolveForCast(mediaItem).also { resolvedMediaItem = it }
+        }
 }
 
 object CastMediaExtras {
@@ -26,7 +44,7 @@ interface CastPlaybackRepository {
 
     fun createPlayer(
         context: Context,
-        localPlayer: ExoPlayer,
+        localPlayer: Player,
         mediaItemResolver: CastMediaItemResolver,
     ): Player
 
