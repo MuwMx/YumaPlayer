@@ -82,7 +82,6 @@ import re.muwmix.yuma.ui.screens.spotifyhome.SpotifyRecentPanel
 import re.muwmix.yuma.ui.screens.spotifyhome.SpotifyTrackCardSectionRow
 import re.muwmix.yuma.ui.screens.spotifyhome.SpotifyTrackSectionRow
 import re.muwmix.yuma.ui.screens.spotifyhome.resolveSpotifySectionTitle
-import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -111,23 +110,23 @@ fun SpotifyHomeScreen(
     val revealSeenState = rememberRevealSeenState()
     val (spotifyAccountName) = rememberPreference(SpotifyAccountNameKey, "")
     val (spotifyAvatarUrl) = rememberPreference(SpotifyAccountAvatarUrlKey, "")
-    val currentYear = remember { LocalDate.now().year }
+    val recapYear = remember { RecapRepository.resolveHomeEntryYear() }
     var dismissedYear by rememberPreference(RecapDismissedYearKey, 0)
-    var recapSummary by remember(database, currentYear, dismissedYear, spotifyAccountName) {
+    var recapSummary by remember(database, recapYear, dismissedYear, spotifyAccountName) {
         mutableStateOf(
-            if (dismissedYear == currentYear) {
+            if (recapYear == null || dismissedYear == recapYear) {
                 null
             } else {
-                RecapRepository.cachedHomeEntrySummary(database, currentYear, spotifyAccountName)
+                RecapRepository.cachedHomeEntrySummary(database, recapYear, spotifyAccountName)
             }
         )
     }
 
-    LaunchedEffect(database, currentYear, dismissedYear, spotifyAccountName) {
-        recapSummary = if (dismissedYear == currentYear) {
+    LaunchedEffect(database, recapYear, dismissedYear, spotifyAccountName) {
+        recapSummary = if (recapYear == null || dismissedYear == recapYear) {
             null
         } else {
-            RecapRepository.homeEntrySummary(database, currentYear, spotifyAccountName)
+            RecapRepository.homeEntrySummary(database, recapYear, spotifyAccountName)
         }
     }
 
@@ -317,8 +316,8 @@ fun SpotifyHomeScreen(
                             )
                         }
 
-                        val activeRecapSummary = if (dismissedYear != currentYear) recapSummary else null
-                        if (activeRecapSummary != null) {
+                        val activeRecapSummary = if (recapYear != null && dismissedYear != recapYear) recapSummary else null
+                        if (activeRecapSummary != null && recapYear != null) {
                             item(
                                 key = "spotify_recap_entry",
                                 contentType = "recap_entry",
@@ -329,7 +328,7 @@ fun SpotifyHomeScreen(
                                     onOpen = { cardBounds, avatarBounds ->
                                         RecapTransitionState.open(activeRecapSummary.year, cardBounds, avatarBounds)
                                     },
-                                    onDismiss = { dismissedYear = currentYear },
+                                    onDismiss = { dismissedYear = recapYear },
                                     modifier = Modifier.animateItem(),
                                 )
                             }
