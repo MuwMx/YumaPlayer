@@ -479,7 +479,7 @@ private class LocalCastMediaServer(
                 uri = uri,
                 mimeType = mimeType,
                 mediaItemResolver = mediaItemResolver,
-                resolvedMediaItem = preResolved,
+                resolutionCache = CastResolvedMediaItemCache(preResolved),
             )
         return mediaItem
             .withReceiverArtwork(host)
@@ -601,7 +601,7 @@ private class LocalCastMediaServer(
         }
     }
 
-    private fun openSource(
+    private suspend fun openSource(
         item: ServedItem,
         rangeHeader: String?,
     ): OpenSource? {
@@ -676,21 +676,20 @@ private class LocalCastMediaServer(
         )
     }
 
-    private fun openResolvedRemoteSource(
+    private suspend fun openResolvedRemoteSource(
         item: ServedItem,
         rangeHeader: String?,
     ): OpenSource? {
         val resolved =
-            synchronized(item) {
-                item.resolvedMediaItem ?: try {
-                    item.mediaItemResolver?.resolveForCast(item.mediaItem)?.also { item.resolvedMediaItem = it }
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (error: Exception) {
-                    reportException(error)
-                    Timber.tag("Cast").w(error, "Unable to resolve Cast stream")
-                    null
+            try {
+                item.mediaItemResolver?.let { resolver ->
+                    item.resolutionCache.resolve(item.mediaItem, resolver)
                 }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Timber.tag("Cast").w(error, "Unable to resolve Cast stream")
+                null
             }
         val resolvedUri =
             resolved?.localConfiguration?.uri
@@ -867,7 +866,7 @@ private class LocalCastMediaServer(
         val uri: Uri,
         val mimeType: String,
         val mediaItemResolver: CastMediaItemResolver?,
-        @Volatile var resolvedMediaItem: MediaItem? = null,
+        val resolutionCache: CastResolvedMediaItemCache,
     )
 
     private data class ServedAsset(
