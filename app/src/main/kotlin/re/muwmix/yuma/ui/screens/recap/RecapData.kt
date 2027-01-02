@@ -28,10 +28,7 @@ internal const val RecapMinSongs = 10
 /** ...and not before this day of the month: on the 1st and 2nd the previous month is shown instead. */
 internal const val RecapFirstDay = 3
 
-/** Minimum distinct songs required before showing the yearly recap banner on Home. */
 internal const val RecapHomeEntryMinSongs = 10
-
-/** Minimum total listening time required before showing the yearly recap banner on Home. */
 internal const val RecapHomeEntryMinPlayTimeMs = 30 * 60_000L
 
 internal object RecapRepository {
