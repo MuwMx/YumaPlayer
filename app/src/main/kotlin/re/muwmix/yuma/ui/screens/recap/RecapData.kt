@@ -28,7 +28,25 @@ internal const val RecapMinSongs = 10
 /** ...and not before this day of the month: on the 1st and 2nd the previous month is shown instead. */
 internal const val RecapFirstDay = 3
 
+/** Minimum distinct songs required before showing the yearly recap banner on Home. */
+internal const val RecapHomeEntryMinSongs = 10
+
+/** Minimum total listening time required before showing the yearly recap banner on Home. */
+internal const val RecapHomeEntryMinPlayTimeMs = 30 * 60_000L
+
 internal object RecapRepository {
+
+    /**
+     * Returns which year's recap banner should be eligible on Home:
+     * - December: current year ([now].year)
+     * - January: previous year ([now].year - 1) so users can still view last year's recap
+     * - February through November: null
+     */
+    fun resolveHomeEntryYear(now: LocalDate = LocalDate.now()): Int? = when (now.monthValue) {
+        12 -> now.year
+        1 -> now.year - 1
+        else -> null
+    }
 
     private data class HomeEntryCacheKey(
         val dbHash: Int,
@@ -51,8 +69,13 @@ internal object RecapRepository {
         db: MusicDatabase,
         year: Int,
         accountKey: String = "",
+        now: LocalDate = LocalDate.now(),
     ): RecapHomeEntrySummary? = withContext(Dispatchers.IO) {
         val cacheKey = HomeEntryCacheKey(System.identityHashCode(db), year, accountKey)
+        if (year != resolveHomeEntryYear(now)) {
+            homeEntryCache[cacheKey] = CachedHomeEntry(null)
+            return@withContext null
+        }
         val range = StatsRange(StatsRange.Kind.Year, year)
         val events = db.recapEvents(range.start.toStoredMillis(), range.endExclusive.toStoredMillis())
         if (events.isEmpty()) {
@@ -67,7 +90,7 @@ internal object RecapRepository {
             totalMs += ms
             perSongMs[e.songId] = (perSongMs[e.songId] ?: 0L) + ms
         }
-        if (perSongMs.size < 5 || totalMs < 60_000L) {
+        if (perSongMs.size < RecapHomeEntryMinSongs || totalMs < RecapHomeEntryMinPlayTimeMs) {
             homeEntryCache[cacheKey] = CachedHomeEntry(null)
             return@withContext null
         }

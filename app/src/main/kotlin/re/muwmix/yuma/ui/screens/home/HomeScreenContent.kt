@@ -55,7 +55,6 @@ import re.muwmix.yuma.ui.screens.recap.RecapStoryOverlay
 import re.muwmix.yuma.ui.screens.recap.RecapTransitionState
 import re.muwmix.yuma.ui.utils.SnapLayoutInfoProvider
 import re.muwmix.yuma.utils.rememberPreference
-import java.time.LocalDate
 
 @OptIn(
     ExperimentalFoundationApi::class,
@@ -78,19 +77,19 @@ internal fun HomeContent(
     headerScrollConnection: NestedScrollConnection? = null,
 ) {
     val db = LocalDatabase.current
-    val currentYear = remember { LocalDate.now().year }
+    val recapYear = remember { RecapRepository.resolveHomeEntryYear() }
     var dismissedYear by rememberPreference(RecapDismissedYearKey, 0)
     val (spotifyAvatarUrl) = rememberPreference(SpotifyAccountAvatarUrlKey, "")
     val (spotifyAccountName) = rememberPreference(SpotifyAccountNameKey, "")
     val effectiveRecapAvatar = uiState.accountImageUrl?.takeIf { it.isNotBlank() }
         ?: spotifyAvatarUrl.takeIf { it.isNotBlank() }
     val effectiveRecapName = uiState.accountName.takeIf { it.isNotBlank() } ?: spotifyAccountName
-    var recapSummary by remember(db, currentYear, dismissedYear, effectiveRecapName) {
+    var recapSummary by remember(db, recapYear, dismissedYear, effectiveRecapName) {
         mutableStateOf(
-            if (dismissedYear == currentYear) {
+            if (recapYear == null || dismissedYear == recapYear) {
                 null
             } else {
-                RecapRepository.cachedHomeEntrySummary(db, currentYear, effectiveRecapName)
+                RecapRepository.cachedHomeEntrySummary(db, recapYear, effectiveRecapName)
             }
         )
     }
@@ -99,11 +98,11 @@ internal fun HomeContent(
         revealSeenState.completeFirstPass()
     }
 
-    LaunchedEffect(db, currentYear, dismissedYear, effectiveRecapName) {
-        recapSummary = if (dismissedYear == currentYear) {
+    LaunchedEffect(db, recapYear, dismissedYear, effectiveRecapName) {
+        recapSummary = if (recapYear == null || dismissedYear == recapYear) {
             null
         } else {
-            RecapRepository.homeEntrySummary(db, currentYear, effectiveRecapName)
+            RecapRepository.homeEntrySummary(db, recapYear, effectiveRecapName)
         }
     }
 
@@ -172,8 +171,8 @@ internal fun HomeContent(
                         )
                     }
 
-                    val activeRecapSummary = if (!isFilterActive && dismissedYear != currentYear) recapSummary else null
-                    if (!isHeroPresent && activeRecapSummary != null) {
+                    val activeRecapSummary = if (!isFilterActive && recapYear != null && dismissedYear != recapYear) recapSummary else null
+                    if (!isHeroPresent && activeRecapSummary != null && recapYear != null) {
                         item(
                             key = "home_recap_entry",
                             contentType = "recap_entry",
@@ -184,7 +183,7 @@ internal fun HomeContent(
                                 onOpen = { cardBounds, avatarBounds ->
                                     RecapTransitionState.open(activeRecapSummary.year, cardBounds, avatarBounds)
                                 },
-                                onDismiss = { dismissedYear = currentYear },
+                                onDismiss = { dismissedYear = recapYear },
                                 modifier = homeShelfAnimateItem(revealSeenState.isFirstPass),
                             )
                         }
@@ -227,7 +226,7 @@ internal fun HomeContent(
                         )
                     }
 
-                    if (isHeroPresent && activeRecapSummary != null) {
+                    if (isHeroPresent && activeRecapSummary != null && recapYear != null) {
                         sectionSpacer("recap_entry")
                         item(
                             key = "home_recap_entry",
@@ -239,7 +238,7 @@ internal fun HomeContent(
                                 onOpen = { cardBounds, avatarBounds ->
                                     RecapTransitionState.open(activeRecapSummary.year, cardBounds, avatarBounds)
                                 },
-                                onDismiss = { dismissedYear = currentYear },
+                                onDismiss = { dismissedYear = recapYear },
                                 modifier = homeShelfAnimateItem(revealSeenState.isFirstPass),
                             )
                         }
