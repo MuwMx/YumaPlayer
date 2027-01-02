@@ -16,7 +16,7 @@ object CipherBridge : CipherEngine {
     private val engines = ConcurrentHashMap<CipherEngineType, CipherEngine>()
 
     @Volatile
-    private var selectedType: CipherEngineType = CipherEngineType.RHINO
+    private var selectedType: CipherEngineType = CipherEngineType.QUICKJS
 
     fun registerFactory(type: CipherEngineType, factory: () -> CipherEngine) {
         val existing = factories.putIfAbsent(type, factory)
@@ -34,7 +34,7 @@ object CipherBridge : CipherEngine {
     fun resetForTesting() {
         factories.clear()
         engines.clear()
-        selectedType = CipherEngineType.RHINO
+        selectedType = CipherEngineType.QUICKJS
     }
 
     private fun getEngine(type: CipherEngineType): CipherEngine {
@@ -48,32 +48,7 @@ object CipherBridge : CipherEngine {
     private suspend fun <T> executeWithFallback(
         operationName: String,
         operation: suspend (CipherEngine) -> Result<T>,
-    ): Result<T> {
-        val primaryType = selectedType
-        val primaryResult = executeOn(primaryType, operationName, operation)
-        currentCoroutineContext().ensureActive()
-        if (primaryResult.isSuccess || primaryType != CipherEngineType.QUICKJS) {
-            return primaryResult
-        }
-
-        CipherTrace.log(
-            "FALLBACK",
-            "operation=$operationName from=$primaryType to=${CipherEngineType.RHINO}",
-        )
-
-        val fallbackResult = executeOn(CipherEngineType.RHINO, operationName, operation)
-        currentCoroutineContext().ensureActive()
-        if (fallbackResult.isSuccess) {
-            return fallbackResult
-        }
-
-        val primaryError = primaryResult.exceptionOrNull()
-        val fallbackError = fallbackResult.exceptionOrNull()
-        if (fallbackError != null && primaryError != null && fallbackError !== primaryError) {
-            fallbackError.addSuppressed(primaryError)
-        }
-        return fallbackResult
-    }
+    ): Result<T> = executeOn(selectedType, operationName, operation)
 
     private suspend fun <T> executeOn(
         type: CipherEngineType,

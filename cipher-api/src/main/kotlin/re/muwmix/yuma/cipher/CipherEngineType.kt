@@ -8,6 +8,11 @@
 package re.muwmix.yuma.cipher
 
 enum class CipherEngineType {
-    RHINO,
     QUICKJS,
+    ;
+
+    companion object {
+        @Suppress("UNUSED_PARAMETER")
+        fun fromStoredValue(raw: String?): CipherEngineType = QUICKJS
+    }
 }

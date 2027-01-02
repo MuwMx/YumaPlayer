@@ -10,7 +10,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.nio.file.Files
 import java.util.concurrent.atomic.AtomicInteger
 
 class MoriPlayerScriptProviderTest {
@@ -21,12 +20,6 @@ class MoriPlayerScriptProviderTest {
             source = "/* $id */",
         )
 
-    private fun createTempStore(): CipherArtifactStore {
-        val dir = Files.createTempDirectory("mori_script_test").toFile()
-        dir.deleteOnExit()
-        return CipherArtifactStore(dir)
-    }
-
     @Test
     fun `repeated requests within ttl reuse cached script`() =
         runBlocking {
@@ -35,7 +28,6 @@ class MoriPlayerScriptProviderTest {
             val provider =
                 MoriPlayerScriptProvider(
                     client = PlayerScriptClient(proxyProvider = { null }, cache = PlayerScriptCache { now }),
-                    store = createTempStore(),
                     refreshIntervalMillis = 60_000L,
                     clock = { now },
                     fetcher = { _, _ ->
@@ -58,7 +50,6 @@ class MoriPlayerScriptProviderTest {
             val provider =
                 MoriPlayerScriptProvider(
                     client = PlayerScriptClient(proxyProvider = { null }, cache = PlayerScriptCache()),
-                    store = createTempStore(),
                     refreshIntervalMillis = 60_000L,
                     fetcher = { _, _ ->
                         val attempt = fetches.incrementAndGet()
@@ -84,7 +75,6 @@ class MoriPlayerScriptProviderTest {
             val provider =
                 MoriPlayerScriptProvider(
                     client = PlayerScriptClient(proxyProvider = { null }, cache = PlayerScriptCache { now }),
-                    store = createTempStore(),
                     refreshIntervalMillis = 60_000L,
                     clock = { now },
                     fetcher = { _, _ ->
@@ -149,7 +139,6 @@ class MoriPlayerScriptProviderTest {
             val provider =
                 MoriPlayerScriptProvider(
                     client = PlayerScriptClient(proxyProvider = { null }, cache = PlayerScriptCache { now }),
-                    store = createTempStore(),
                     refreshIntervalMillis = 60_000L,
                     clock = { now },
                     fetcher = { _, force ->
@@ -190,7 +179,6 @@ class MoriPlayerScriptProviderTest {
             val provider =
                 MoriPlayerScriptProvider(
                     client = PlayerScriptClient(proxyProvider = { null }, cache = PlayerScriptCache()),
-                    store = createTempStore(),
                     refreshIntervalMillis = 60_000L,
                     fetcher = { _, _ ->
                         val attempt = fetches.incrementAndGet()

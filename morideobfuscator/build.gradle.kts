@@ -1,5 +1,4 @@
 plugins {
-    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.jvm)
 }
 
@@ -9,11 +8,8 @@ kotlin {
 
 dependencies {
     implementation(project(":cipher-api"))
-    implementation(libs.ktor.client.core)
-    implementation(libs.ktor.client.okhttp)
-    implementation(libs.ktor.serialization.json)
+    implementation(libs.kotlinx.coroutines.core)
     implementation(libs.okhttp)
-    implementation(libs.rhino)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

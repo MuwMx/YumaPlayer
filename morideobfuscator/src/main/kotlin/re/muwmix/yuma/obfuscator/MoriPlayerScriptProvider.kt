@@ -20,12 +20,10 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.cipher.PlayerScriptProvider
 import re.muwmix.yuma.cipher.RawPlayerScript
-import java.io.File
 import java.net.Proxy
 
 class MoriPlayerScriptProvider internal constructor(
     private val client: PlayerScriptClient,
-    private val store: CipherArtifactStore,
     private val refreshIntervalMillis: Long = MORI_CIPHER_REFRESH_INTERVAL_MILLIS,
     private val clock: () -> Long = System::currentTimeMillis,
     private val fetcher: suspend (String?, Boolean) -> PlayerScript = { vid, force ->
@@ -38,13 +36,11 @@ class MoriPlayerScriptProvider internal constructor(
 ) : PlayerScriptProvider {
 
     constructor(
-        cacheDirectory: File,
         proxyProvider: () -> Proxy?,
         refreshIntervalMillis: Long = MORI_CIPHER_REFRESH_INTERVAL_MILLIS,
         clock: () -> Long = System::currentTimeMillis,
     ) : this(
         client = PlayerScriptClient(proxyProvider),
-        store = CipherArtifactStore(cacheDirectory),
         refreshIntervalMillis = refreshIntervalMillis,
         clock = clock,
     )
@@ -103,25 +99,6 @@ class MoriPlayerScriptProvider internal constructor(
         if (isInitiator) {
             scope.launch {
                 try {
-                    if (!force) {
-                        val artifact = store.read()
-                        val diskNow = clock()
-                        if (
-                            artifact != null &&
-                            artifact.playerJavaScript.isNotBlank() &&
-                            diskNow - artifact.plan.createdAtMillis < refreshIntervalMillis
-                        ) {
-                            val script = RawPlayerScript(
-                                playerId = artifact.plan.playerId,
-                                source = artifact.playerJavaScript,
-                                url = artifact.plan.playerUrl,
-                            )
-                            storeMemoryEntryAndClear(fetch, script, artifact.plan.createdAtMillis)
-                            fetch.deferred.complete(script)
-                            return@launch
-                        }
-                    }
-
                     val fetched = fetcher(videoId, force)
                     val script = RawPlayerScript(
                         playerId = fetched.playerId,
