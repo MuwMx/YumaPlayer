@@ -36,6 +36,7 @@ import re.muwmix.yuma.utils.reportException
 import re.muwmix.yuma.utils.toPlaybackAuthState
 import okhttp3.Dns
 import timber.log.Timber
+import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
 import java.net.Proxy
@@ -52,6 +53,13 @@ internal fun App.initializeDeferredAsync() {
     AuthSessionStore.cookieRotation.onPersistVisitorData = { visitorData ->
         dataStore.edit { preferences ->
             preferences[VisitorDataKey] = visitorData
+        }
+    }
+
+    applicationScope.launch(Dispatchers.IO) {
+        runCatching {
+            val legacy = File(noBackupFilesDir, "mori_cipher")
+            if (legacy.exists()) legacy.deleteRecursively()
         }
     }
 

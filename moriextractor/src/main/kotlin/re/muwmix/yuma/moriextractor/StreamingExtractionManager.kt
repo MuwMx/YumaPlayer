@@ -35,11 +35,11 @@ class StreamingExtractionManager(
             coerceInputValues = true
         }
 
-    private val httpClient =
+    private val httpClient by lazy {
         HttpClient(OkHttp) {
             engine {
                 preconfigured =
-                    baseClient
+                    (baseClient ?: defaultBaseClient)
                         .newBuilder()
                         .connectTimeout(15, TimeUnit.SECONDS)
                         .readTimeout(45, TimeUnit.SECONDS)
@@ -48,6 +48,7 @@ class StreamingExtractionManager(
                         .build()
             }
         }
+    }
 
     private val _extractorState = MutableStateFlow<ExtractorState>(ExtractorState.Idle)
     val extractorState: StateFlow<ExtractorState> = _extractorState
@@ -138,7 +139,8 @@ class StreamingExtractionManager(
         private const val BackendBaseUrl = "https://extractor.koiiverse.cloud"
 
         @Volatile
-        private var baseClient: OkHttpClient = OkHttpClient()
+        private var baseClient: OkHttpClient? = null
+        private val defaultBaseClient: OkHttpClient by lazy { OkHttpClient() }
 
         fun configureBaseClient(client: OkHttpClient) {
             baseClient = client

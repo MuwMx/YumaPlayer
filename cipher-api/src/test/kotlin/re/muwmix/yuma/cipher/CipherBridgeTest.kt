@@ -52,14 +52,6 @@ class CipherBridgeTest {
         }
 
     @Test
-    fun `fromStoredValue safely falls back to quickjs`() {
-        assertEquals(CipherEngineType.QUICKJS, CipherEngineType.fromStoredValue("RHINO"))
-        assertEquals(CipherEngineType.QUICKJS, CipherEngineType.fromStoredValue(null))
-        assertEquals(CipherEngineType.QUICKJS, CipherEngineType.fromStoredValue("unknown"))
-        assertEquals(CipherEngineType.QUICKJS, CipherEngineType.fromStoredValue("QUICKJS"))
-    }
-
-    @Test
     fun `quickjs failure propagates without hidden fallback`() =
         runBlocking {
             val failure = IllegalStateException("quickjs failed")

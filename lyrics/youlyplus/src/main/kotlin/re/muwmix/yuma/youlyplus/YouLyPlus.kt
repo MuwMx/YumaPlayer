@@ -43,7 +43,8 @@ object YouLyPlus {
     }
 
     @Volatile
-    private var baseClient: OkHttpClient = OkHttpClient()
+    private var baseClient: OkHttpClient? = null
+    private val defaultBaseClient: OkHttpClient by lazy { OkHttpClient() }
 
     fun configureBaseClient(client: OkHttpClient) {
         baseClient = client
@@ -52,7 +53,7 @@ object YouLyPlus {
     private val client by lazy {
         HttpClient(OkHttp) {
             engine {
-                preconfigured = baseClient.newBuilder().build()
+                preconfigured = (baseClient ?: defaultBaseClient).newBuilder().build()
             }
             install(HttpTimeout) {
                 requestTimeoutMillis = 20000

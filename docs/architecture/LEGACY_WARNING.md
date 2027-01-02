@@ -43,7 +43,7 @@ Example:
 
 ### A3. Low-level engines `:moriextractor`, `:morideobfuscator`, headless BotGuard WebView
 - **Paths:** `moriextractor/src/main/kotlin/re/muwmix/yuma/moriextractor/StreamingExtractionManager.kt`, `moriextractor/src/main/kotlin/re/muwmix/yuma/moriextractor/BackendExtractorResponse.kt`, `morideobfuscator/` (module), `app/src/main/kotlin/re/muwmix/yuma/utils/potoken/BotGuardTokenGenerator.kt`, `app/src/main/kotlin/re/muwmix/yuma/App.kt` (`BotGuardTokenGenerator.initialize` / `preWarm`)
-- **Debt:** Obfuscated stream deciphering plus PoToken generation inside a headless WebView (~50 MB, released in `onAppBackgrounded`). Initialized in `App.initializeCriticalSync()` via `MoriCipherRuntime.initialize(cacheDirectory=noBackupFilesDir/mori_cipher, proxyProvider={YouTube.streamProxy})`. Fragile coupling: proxy or `visitorData` rotation invalidates the cache (`YTPlayerUtils.clearPlaybackAuthCaches()`).
+- **Debt:** Obfuscated stream deciphering plus PoToken generation inside a headless WebView (~50 MB, released in `onAppBackgrounded`). Initialized in `App.initializeCriticalSync()` via `CipherBootstrap.init(...)`, which registers `MoriPlayerScriptProvider` with `QuickJsCipher`. Fragile coupling: proxy or `visitorData` rotation invalidates the cache (`YTPlayerUtils.clearPlaybackAuthCaches()`).
 - **Do not touch:** A mistake produces a silent fallback to YouTube or permanent `STATE_BUFFERING`; WebView leaks are invisible to unit tests.
 - **Refactor criterion:** Isolate behind a `StreamingResolver` interface plus an integration rig with recorded and replayed challenges. See also ADR-009.
 

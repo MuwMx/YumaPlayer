@@ -219,7 +219,7 @@ internal class YoutubeiHttpClient(
     }
 
     private fun buildClient(configuration: YoutubeiNetworkConfiguration): OkHttpClient =
-        baseClient
+        (baseClient ?: defaultBaseClient)
             .newBuilder()
             .proxy(configuration.proxy ?: Proxy.NO_PROXY)
             .dns(configuration.dns)
@@ -393,7 +393,8 @@ internal class YoutubeiHttpClient(
 
     companion object {
         @Volatile
-        private var baseClient: OkHttpClient = OkHttpClient()
+        private var baseClient: OkHttpClient? = null
+        private val defaultBaseClient: OkHttpClient by lazy { OkHttpClient() }
 
         fun configureBaseClient(client: OkHttpClient) {
             baseClient = client

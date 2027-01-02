@@ -45,11 +45,6 @@ object CipherBridge : CipherEngine {
         }
     }
 
-    private suspend fun <T> executeWithFallback(
-        operationName: String,
-        operation: suspend (CipherEngine) -> Result<T>,
-    ): Result<T> = executeOn(selectedType, operationName, operation)
-
     private suspend fun <T> executeOn(
         type: CipherEngineType,
         operationName: String,
@@ -105,19 +100,19 @@ object CipherBridge : CipherEngine {
     }
 
     override suspend fun signatureTimestamp(videoId: String): Result<Int?> {
-        return executeWithFallback("ST") { engine ->
+        return executeOn(selectedType, "ST") { engine ->
             engine.signatureTimestamp(videoId)
         }
     }
 
     override suspend fun resolveStreamUrl(videoId: String, signatureCipher: String): Result<String> {
-        return executeWithFallback("SIGNATURE") { engine ->
+        return executeOn(selectedType, "SIGNATURE") { engine ->
             engine.resolveStreamUrl(videoId, signatureCipher)
         }
     }
 
     override suspend fun transformN(videoId: String, url: String): Result<String> {
-        return executeWithFallback("N_TRANSFORM") { engine ->
+        return executeOn(selectedType, "N_TRANSFORM") { engine ->
             engine.transformN(videoId, url)
         }
     }

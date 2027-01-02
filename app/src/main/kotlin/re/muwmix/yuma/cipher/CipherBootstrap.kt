@@ -15,7 +15,6 @@ import re.muwmix.yuma.obfuscator.MoriPlayerScriptProvider
 import re.muwmix.yuma.obfuscator.quickjs.QuickJsCipher
 import re.muwmix.yuma.obfuscator.quickjs.QuickJsCipherAdapter
 import re.muwmix.yuma.obfuscator.quickjs.asQuickJsProvider
-import re.muwmix.yuma.obfuscator.quickjs.youtubei.configureYoutubeiBaseClient
 
 object CipherBootstrap {
     private var initialized = false
@@ -37,7 +36,6 @@ object CipherBootstrap {
         }
 
         val appContext = context.applicationContext
-        configureYoutubeiBaseClient(SharedHttpClients.baseOkHttpClient)
 
         CipherBridge.registerFactory(CipherEngineType.QUICKJS) {
             val provider =
